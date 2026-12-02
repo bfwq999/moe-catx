@@ -57,7 +57,8 @@
 - 边界：`DeviceDetailScreen` 四块渲染（F-10）↔ `devices` 镜像（名称/ID，台账）↔ `moecat-app` 机制层 `device` 分区（online/battery/charging/model/version/mac，只读）↔ sim 通道推送的 `state`/`hello` 帧（真实经 Comm → 分区写入，不经页面直喂 props）。
 - 缺口状态：0（新增 IT-19 承接；覆盖分区字段到达、未知态、边界钳制、既有交互零回退四组断言）。
 - 真实依赖：真渲染 Store → Comm(sim) → Navigator → DeviceDetailScreen；帧经真实推送通道注入分区（不得测试直写分区）；不新增帧形状、不新增接口。
-- 变更记录：`20261202_device-info-align/TC-CHA-05`｜状态 `pending-impl-sync`｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48。
+- 变更记录：`20261202_device-info-align/TC-CHA-05`｜状态 `done`｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48。
+- 裁定回写：`20261202_device-info-align/TC-CHA-06`｜状态 `done`｜7a 全按推荐：DEC-1 分区只读零新帧、CHK-3 两入口本期不做断言（AC-45/AC-46）确认，IT-19 六组断言口径维持。
 
 ## 集成测试（IT-n）
 

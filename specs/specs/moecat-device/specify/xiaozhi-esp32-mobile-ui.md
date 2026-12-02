@@ -21,7 +21,8 @@
 
 - **新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.battery.unknown`、`device.detail.charging`、`device.detail.not_charging`、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.bluetooth`、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`。
 - **新增资源登记**：`device.info.avatar`（DEC-2 待裁定），落 `assets/registry.entries.ts`，owner=`20261202_device-info-align`。
-- **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `pending-impl-sync`｜对端需求份 F-10 / AC-42~AC-48；§1.2 既有规格（切换按钮 / 行级编辑 / 硬件卡）零回退。
+- **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `done`｜对端需求份 F-10 / AC-42~AC-48；§1.2 既有规格（切换按钮 / 行级编辑 / 硬件卡）零回退。
+- **裁定回写**：`20261202_device-info-align/UI-CHA-06`｜状态 `done`｜7a 全按推荐：CHK-2 蓝牙/Wi-Fi 未知态、CHK-4 保留切换按钮不新增「+」、CHK-5 固定容量文案、DEC-2 `device.info.avatar` 专属登记——§1.0 表格原按推荐撰写，仅去条件标注。
 
 ### 1.1 设备注册屏（DeviceRegister）
 

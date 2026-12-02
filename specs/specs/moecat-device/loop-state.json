@@ -2,8 +2,8 @@
   "feature": "moecat-device",
   "component_path": "specs/specs/moecat-device",
   "subproject": "xiaozhi-esp32-mobile",
-  "status": "spec_in_progress",
-  "currentStep": "SPEC",
+  "status": "spec_frozen",
+  "currentStep": "IMPLEMENT",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
@@ -11,21 +11,24 @@
     "reviewPath": "review/review.md",
     "loopRound": "20261202_device-info-align",
     "designReady": true,
-    "note": "F-10 新增 + AC-42~AC-48 + P-8；原型四块展示补齐，无新接口/DDL；CHK-1~5/DEC-1~2 待裁定"
+    "note": "F-10 新增 + AC-42~AC-48 + P-8；原型四块展示补齐，无新接口/DDL；CHK-1~5/DEC-1~2 全按推荐回流闭环，checklist 本需求分节删空"
   },
   "pendingSteps": [
-    "SPEC 7a 呈报 CHK-1~5 / DEC-1~2 待人工裁定",
-    "7b 结论回流需求份/设计份并逐条删除（checklist 分节清空）",
-    "7c 二次确认后进 IMPLEMENT",
-    "交付闸门自动合并主干 + ④代码审核 + ⑤用户验收"
+    "③ IMPLEMENT 阶段 A 拆任务",
+    "阶段 B 编码 + AC 单测 + IT-19",
+    "阶段 C 完工归档 + 自动合并主干 + ④代码审核 + ⑤用户验收"
   ],
   "pendingChangeIds": [
     "F-CHA-06",
+    "F-CHA-07",
     "D-CHA-06",
+    "D-CHA-07",
     "UI-CHA-05",
-    "TC-CHA-05"
+    "UI-CHA-06",
+    "TC-CHA-05",
+    "TC-CHA-06"
   ],
-  "changeSeq": 6,
+  "changeSeq": 7,
   "codeLocation": {
     "state": "worktree",
     "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-device-info",
@@ -33,21 +36,18 @@
     "note": "旧 worktree xiaozhi-esp32-moecat-ai 已不存在、代码实际在主干；本需求新建 worktree，从 master 4fe19ad0 创建"
   },
   "init_note": "20261202 本需求新建 worktree；原 implement_done 状态的 codeLocation 为过期登记，已按实际刷新",
-  "openBatch": {
-    "batchId": "20261202_device-info-align-01",
-    "lifecycle": "open",
-    "startedAt": "2026-12-02",
-    "members": ["F-CHA-06"],
-    "designMembers": ["D-CHA-06", "UI-CHA-05", "TC-CHA-05"]
-  },
+  "openBatch": null,
   "frozenBatch": {
-    "batchId": "20261121_ai-settings-relocate-01",
+    "batchId": "20261202_device-info-align-01",
     "lifecycle": "frozen",
-    "frozenAt": "2026-11-22"
+    "startedAt": "2026-12-02",
+    "frozenAt": "2026-12-02",
+    "members": ["F-CHA-06", "F-CHA-07"],
+    "designMembers": ["D-CHA-06", "D-CHA-07", "UI-CHA-05", "UI-CHA-06", "TC-CHA-05", "TC-CHA-06"]
   },
   "lastVerify": {
-    "round": "20261202 SPEC 步骤 4~6 AI 自查",
-    "result": "PENDING（CHK/DEC 待裁定）",
-    "note": "需求份五处 + 设计份四份已落盘；types/格式自检通过；待 7a 裁定"
+    "round": "20261202 SPEC 出口自检",
+    "result": "PASS（7a 全按推荐、7b 回流到位、7c 用户『进入实现阶段』显式确认；集成点矩阵 IP-19 缺口 0；checklist 本需求分节删空）",
+    "note": "契约冻结：服务端/协议/DB 零改动；仅 mobile 展示层 + 文案/资源登记"
   }
 }
