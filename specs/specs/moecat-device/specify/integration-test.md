@@ -52,7 +52,22 @@
 - 缺口状态：0（新增 IT-7/IT-8 承接；跨组件耦合点与 xiaozhi-service IP-17/IT-17 对账——该点验屏交互与 api 封装，本组件验编排链与调用序列，两侧断言不重复）。
 - 真实依赖：真渲染两屏导航往返（草稿经 `role` 分区真实读写，不桩掉 store）。
 
+### IP-19 我的设备屏展示链路（20261202_device-info-align：DeviceDetail ↔ 台账镜像 + 机制层 `device` 分区 + sim 推送帧）
+
+- 边界：`DeviceDetailScreen` 四块渲染（F-10）↔ `devices` 镜像（名称/ID，台账）↔ `moecat-app` 机制层 `device` 分区（online/battery/charging/model/version/mac，只读）↔ sim 通道推送的 `state`/`hello` 帧（真实经 Comm → 分区写入，不经页面直喂 props）。
+- 缺口状态：0（新增 IT-19 承接；覆盖分区字段到达、未知态、边界钳制、既有交互零回退四组断言）。
+- 真实依赖：真渲染 Store → Comm(sim) → Navigator → DeviceDetailScreen；帧经真实推送通道注入分区（不得测试直写分区）；不新增帧形状、不新增接口。
+- 变更记录：`20261202_device-info-align/TC-CHA-05`｜状态 `pending-impl-sync`｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48。
+
 ## 集成测试（IT-n）
+
+### IT-19 `DeviceInfoDisplayIT`（jest，移动端 sim 真装配）
+
+- 范围：AC-42（设备卡电量/在线/充电字段 + 边界 + 未知态）、AC-43（头像资源登记呈现）、AC-44（信息卡七行行序与字段映射 + 开发者模式跳转）、AC-45（OTA 卡版本呈现 + 无升级按钮）、AC-46（无恢复出厂按钮 + 解绑仍在）、AC-47（切换/名称编辑/解绑零回退）、AC-48（零字面量静态扫描）。
+- 断言（6 组）：① sim 注入 `state{battery:66,online:true,charging:false}` 帧 → 设备卡呈现 `66%`、进度条 66%、在线徽标、未充电文本；充电 true → 文本切换；② 注入 `battery:-5`/`NaN`/字符串 → 未知态、条 0、不崩溃；无字段 → 未知态；③ 台账样本 + 分区 `model/version` → 七行按序呈现对应值，蓝牙/Wi-Fi 两行未知态、无写死演示值；点开发者模式 → 当前屏 `DevMode`；④ OTA 卡版本文本取分区 `version`、渲染树无「立即升级」按钮与进度条节点；⑤ 底部无恢复出厂按钮、解绑按钮存在且二次确认可用；⑥ 切换按钮 / 名称行编辑图标仍存在、点击分别走 AC-10 / AC-33 调用序列。
+- 为什么单元测试抓不到：单测可断言单个组件渲染，但「分区字段经真实推送通道写入 → 屏渲染即时刷新」「跨台账 + 分区双源拼接七行」「既有交互节点在新增四块后仍未被覆盖」只在真装配链下暴露。
+- 装配同构声明：真渲染 Store → Comm(sim) → Navigator → DeviceDetailScreen（与生产同构）；帧经 Comm 真实通道注入，不桩掉 store 或直写分区。
+- 执行策略：移动端 jest；sim 通道回环、端口动态分配（本 IT 不监听端口）、测毕清理。
 
 ### IT-1 `DeviceApiIT`（jest，移动端）
 - 测试类回填（2026-11-08 实落）：`__tests__/it/DeviceApiIT.test.tsx`（sim 通道真实回环 + 服务端语义有状态应答；六用例全落地实跑通过）。

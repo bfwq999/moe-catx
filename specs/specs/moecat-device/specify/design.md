@@ -1,5 +1,15 @@
 # moecat-device · 设计主纲（design.md）
 
+## 20261202_device-info-align 增量：我的设备屏信息展示对齐原型
+
+- **结论**：详情屏按原型 `DeviceInfo.dc.html` 补齐四块展示（设备卡 / OTA 卡 / 七行信息卡 / 底部解绑）。展示数据全部取自既有真相——台账默认设备项（名称 / ID）与机制层 `device` 实时状态分区（online / battery / charging / model / version / mac）；本组件对分区只读、零写入、零新增字段、零新增接口、零 DDL、零 vp-config。
+- **分区字段消费**：`online:boolean?` / `battery:number 0-100?`（非数值或越界 → 未知态，`clamp` 口径与 `moecat-home` 一致）/ `charging:boolean?` / `model,version,mac:string?`（缺省 → 未知态）。蓝牙名称与 Wi-Fi 网络两行无数据源 → 渲染行 + 未知态文案，不写死演示值（CHK-2 待裁定）。
+- **本期不做（升级条件登记）**：OTA 升级按钮 / 进度条（需 App 侧版本查询 + 升级触发接口，现存 `/xiaozhi/ota/` 为设备端固件下载）、恢复出厂设置按钮（需 App 侧恢复出厂接口）——两入口渲染树节点数 0（AC-45/AC-46）；底座提供能力后另立需求。
+- **资源与文案**：头像新增 `device.info.avatar` 资源登记项（DEC-2 待裁定）；新增文案键落 `device.detail.*` 域（zh/en 两译文），零色值 / 零文案字面量（AC-48）。
+- **复用既有**：框架外壳标题 + 返回、右上角「切换设备」按钮、名称行级编辑、解绑二次确认、空态注册兜底全部零回退（AC-47）；开发者模式行跳既有 `DevMode` 占位屏，零新屏。
+- **基线符合性**：零新增表、零 DDL、零 vp-config、零第三方（workspace 规则）；验证走 mobile jest（单测带 AC 号 + IT sim 回环），端口动态分配；基线见本文件 §5 与各 AGENTS.md。
+- **变更记录**：`20261202_device-info-align/D-CHA-06`｜状态 `pending-impl-sync`｜方向：新需求输入→设计｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48（F-CHA-06）。
+
 ## 20261111_device-switch-online 增量：切换状态衔接
 
 - **结论**：切换默认设备成功后，除既有「刷新台账镜像」外，由服务端补推新默认设备一帧 `state`；移动端切换链路零新增按钮 / 弹层 / 文案，只承接该帧的到达（归属过滤归 `moecat-app` 机制层）。

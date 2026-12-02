@@ -7,6 +7,22 @@
 
 ## 1. 设备屏视觉规格
 
+### 1.0 我的设备屏信息展示对齐原型（20261202_device-info-align，UI-CHA-05 待裁定）
+
+> 布局对账原型 `DeviceInfo.dc.html`：四块自上而下；本表为对 §1.2 详情屏的增量覆盖（不另起屏、不新增路由）。文案键落 `device.detail.*`（新增键见下），零色值 / 零文案字面量（AC-48）；颜色一律取令牌键。
+
+| 区块 | 视觉口径（原型对账） | 数据源 / 行为 | 回链 |
+|---|---|---|---|
+| ① 设备卡 | 圆形头像（`device.info.avatar` 登记资源，DEC-2 待裁定）+ 名称（18px 粗）+ 在线徽标（在线绿 / 离线灰）+ 进度条（渐变填充，按百分比）+ 百分比文本 + 充电文本「充电中/未充电 · 2000mAh 电池」 | 名称取台账；在线/电量/充电取机制层 `device` 分区只读；电量非数值→未知态、条 0；容量固定文案（CHK-5） | AC-42/AC-43 |
+| ② OTA 卡 | 卡片（渐变描边）：更新图标 + 当前版本标题 `v{version}` + 更新说明占位文本 + 「升级约 2 分钟，期间请保持设备通电」提示 | 版本取 `device` 分区 `version`，缺省未知态；**立即升级按钮 / 进度条本期不渲染**（AC-45，升级条件=底座提供 App 侧能力） | AC-45 |
+| ③ 信息卡 ×7 行 | 行序固定：设备名称 / 蓝牙名称 / Wi-Fi 网络 / 设备型号 / 固件版本 / 设备 ID / 开发者模式；标签取 `subText`、值取 `text`、无值取 `hint`；开发者模式行尾箭头可点 | 名称/ID 取台账；型号/固件取分区 `model`/`version`；蓝牙名/Wi-Fi 无数据源→未知态不写死（CHK-2）；开发者模式 → `navigateTo('DevMode')` | AC-44 |
+| ④ 底部按钮 | 「解绑设备」按钮（描边 `err`、文字 `err`）位；恢复出厂设置按钮本期不渲染 | 解绑沿用 AC-9 二次确认；恢复出厂升级条件登记（AC-46） | AC-46/AC-47 |
+| 顶部 | 外壳标题 + 返回 + 右上角「切换设备」按钮保持现状，不新增「+」图标（CHK-4） | 切换 → `navigateTo('DeviceSwitch')`（AC-10） | AC-47 |
+
+- **新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.battery.unknown`、`device.detail.charging`、`device.detail.not_charging`、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.bluetooth`、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`。
+- **新增资源登记**：`device.info.avatar`（DEC-2 待裁定），落 `assets/registry.entries.ts`，owner=`20261202_device-info-align`。
+- **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `pending-impl-sync`｜对端需求份 F-10 / AC-42~AC-48；§1.2 既有规格（切换按钮 / 行级编辑 / 硬件卡）零回退。
+
 ### 1.1 设备注册屏（DeviceRegister）
 
 | 项 | 取值 / 口径 |

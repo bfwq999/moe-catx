@@ -2,49 +2,52 @@
   "feature": "moecat-device",
   "component_path": "specs/specs/moecat-device",
   "subproject": "xiaozhi-esp32-mobile",
-  "status": "implement_done",
-  "currentStep": "IMPLEMENT_DELIVERED",
+  "status": "spec_in_progress",
+  "currentStep": "SPEC",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
     "tasksPath": "tasks/tasks.md",
     "reviewPath": "review/review.md",
-    "loopRound": "20261121_ai-settings-relocate",
+    "loopRound": "20261202_device-info-align",
     "designReady": true,
-    "note": "F-2精简/F-3编辑入口迁移/F-9收窄冻结：CHK-9 详情屏保留展示删编辑图标、AC-34/35废止（2026-11-22 用户「全部按推荐」）"
+    "note": "F-10 新增 + AC-42~AC-48 + P-8；原型四块展示补齐，无新接口/DDL；CHK-1~5/DEC-1~2 待裁定"
   },
   "pendingSteps": [
-    "待交付闸门合并主干（worktree xiaozhi-esp32-moecat-ai）",
-    "④ 代码审核",
-    "⑤ 用户验收测试"
+    "SPEC 7a 呈报 CHK-1~5 / DEC-1~2 待人工裁定",
+    "7b 结论回流需求份/设计份并逐条删除（checklist 分节清空）",
+    "7c 二次确认后进 IMPLEMENT",
+    "交付闸门自动合并主干 + ④代码审核 + ⑤用户验收"
   ],
   "pendingChangeIds": [
-    "20261121_ai-settings-relocate"
+    "F-CHA-06",
+    "D-CHA-06",
+    "UI-CHA-05",
+    "TC-CHA-05"
   ],
+  "changeSeq": 6,
   "codeLocation": {
     "state": "worktree",
-    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moecat-ai",
-    "branch": "xiaozhi-esp32-moecat-ai",
-    "note": "本需求在 worktree 内推进"
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-device-info",
+    "branch": "xiaozhi-esp32-device-info",
+    "note": "旧 worktree xiaozhi-esp32-moecat-ai 已不存在、代码实际在主干；本需求新建 worktree，从 master 4fe19ad0 创建"
   },
-  "init_note": "20261122 本需求补建初版（历史批次 loop-state 交付即删）",
+  "init_note": "20261202 本需求新建 worktree；原 implement_done 状态的 codeLocation 为过期登记，已按实际刷新",
+  "openBatch": {
+    "batchId": "20261202_device-info-align-01",
+    "lifecycle": "open",
+    "startedAt": "2026-12-02",
+    "members": ["F-CHA-06"],
+    "designMembers": ["D-CHA-06", "UI-CHA-05", "TC-CHA-05"]
+  },
   "frozenBatch": {
     "batchId": "20261121_ai-settings-relocate-01",
     "lifecycle": "frozen",
-    "startedAt": "2026-11-22",
-    "members": [
-      "F-CHA-05"
-    ],
-    "designMembers": [
-      "D-CHA-05",
-      "UI-CHA-03",
-      "TC-CHA-03"
-    ],
     "frozenAt": "2026-11-22"
   },
   "lastVerify": {
-    "round": "20261121_ai-settings-relocate ③ IMPLEMENT 阶段 C 完工检查",
-    "result": "PASS（worktree 内；待交付闸门合并主干）",
-    "note": "服务端 pytest 67 passed（批1）；embedded2 host UT 6 例 + idf.py build EXIT=0（批1）；mobile jest 本次相关全绿（DeviceRegister 10 / DeviceDetail 17 / ai it 25 + DeviceRegisterRoleIT 3 / DeviceHardwareIT 6 / DeviceInlineEditIT 6），既有基线失败 3 套件与本次无关（header-shell 屏注册机判 22→23 / OfflineForm 电池 / SleepScreenIT 28→29，属 registry 历史漂移，留待对应需求回补）；tsc 错误全部位于本次未触碰文件（TS2741 status 必填 / request.ts TS2352，既有基线）；批2 commit 见 git log"
+    "round": "20261202 SPEC 步骤 4~6 AI 自查",
+    "result": "PENDING（CHK/DEC 待裁定）",
+    "note": "需求份五处 + 设计份四份已落盘；types/格式自检通过；待 7a 裁定"
   }
 }
