@@ -71,21 +71,29 @@ afterEach(() => {
 });
 
 describe('IP-8 MoeCatChannelIT', () => {
-  test('IP-8① AC-34 静态扫描零设备直连：src/moecat 与 package.json 无蓝牙/设备地址类符号与依赖', () => {
+  test('IP-8① AC-34 静态扫描零设备直连（20261202_ble-provisioning 配网例外）：除 src/moecat/pairing/ 外无蓝牙/设备地址类符号与依赖', () => {
     const walk = (dir: string): string[] => {
       const files: string[] = [];
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) files.push(...walk(full));
-        else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
+        // 配网向导存续期是 INV-10 的唯一受控例外（spec.md INV-2），其余业务域恒守零直连
+        if (entry.isDirectory() && entry.name !== 'pairing') files.push(...walk(full));
+        else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name)) files.push(full);
       }
       return files;
     };
     const pattern = /bluetooth|espnow|ble_|gatt|device_ip|device_addr/i;
     for (const file of walk('src/moecat')) {
-      expect(pattern.test(fs.readFileSync(file, 'utf8'))).toBe(false);
+      // locales 中 pair.* 文案属配网域（例外），剥离后再扫其余业务文案
+      const src = file.includes('/locales/')
+        ? fs.readFileSync(file, 'utf8').split('\n').filter((l) => !/^\s*'pair\./.test(l)).join('\n')
+        : fs.readFileSync(file, 'utf8');
+      expect(pattern.test(src)).toBe(false);
     }
-    expect(/bluetooth|\bble\b|espnow|udp/i.test(fs.readFileSync('package.json', 'utf8'))).toBe(false);
+    // package.json 允许 react-native-ble-plx（仅配网域使用），其余蓝牙/直连依赖仍禁
+    const pkg = fs.readFileSync('package.json', 'utf8');
+    const allowed = pkg.replace(/"react-native-ble-plx"\s*:\s*"[^"]+"/g, '');
+    expect(/bluetooth|\bble\b|espnow|udp/i.test(allowed)).toBe(false);
   });
 
   test('IP-8② AC-34 上行目的地址单一：fetch 桩发出的 URL 均以服务端基址开头', async () => {

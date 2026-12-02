@@ -28,6 +28,11 @@ import { PrivacyScreen } from '../me/PrivacyScreen'; // 20261102_moecat-me：隐
 import { HelpScreen } from '../me/HelpScreen'; // 20261102_moecat-me：帮助与反馈屏接线
 import { AboutScreen } from '../me/AboutScreen'; // 20261102_moecat-me：关于我们屏接线
 import { DeviceRegisterScreen } from '../device/DeviceRegisterScreen'; // 20261107_device_manage：设备注册屏
+// 20261202_ble-provisioning：配网向导四屏接线（直引屏文件，同 HomeScreen 口径避免桶循环）
+import { Pair1Screen } from '../pairing/Pair1Screen';
+import { Pair2Screen } from '../pairing/Pair2Screen';
+import { Pair3Screen } from '../pairing/Pair3Screen';
+import { Pair4Screen } from '../pairing/Pair4Screen';
 import { DeviceDetailScreen } from '../device/DeviceDetailScreen'; // 20261107_device_manage：设备详情屏
 import { RoleSelectScreen } from '../screens/role/RoleSelectScreen'; // 20261115_xiaozhi-role：角色选择屏（直引屏文件，同 AIScreen 口径）
 import { WatchScreen } from '../watch/WatchScreen'; // 20261102_moecat-expr-watch：时钟表盘屏接线（替换占位骨架）
@@ -72,10 +77,10 @@ export const MOECAT_SCREENS: readonly MoeCatScreenDef[] = [
   { id: 'Expr', titleKey: 'nav.title.Expr', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261106_dh-expr-pack-ui', component: ExprScreen },
   { id: 'Trigger', titleKey: 'nav.title.Trigger', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-expr-watch', component: null },
   { id: 'Watch', titleKey: 'nav.title.Watch', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-expr-watch', component: WatchScreen },
-  { id: 'Pair1', titleKey: 'nav.title.Pair1', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-pairing', component: null },
-  { id: 'Pair2', titleKey: 'nav.title.Pair2', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-pairing', component: null },
-  { id: 'Pair3', titleKey: 'nav.title.Pair3', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-pairing', component: null },
-  { id: 'Pair4', titleKey: 'nav.title.Pair4', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261102_moecat-pairing', component: null },
+  { id: 'Pair1', titleKey: 'nav.title.Pair1', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261202_ble-provisioning', component: Pair1Screen },
+  { id: 'Pair2', titleKey: 'nav.title.Pair2', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261202_ble-provisioning', component: Pair2Screen },
+  { id: 'Pair3', titleKey: 'nav.title.Pair3', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261202_ble-provisioning', component: Pair3Screen },
+  { id: 'Pair4', titleKey: 'nav.title.Pair4', header: 'title-back', kind: 'sub', tab: 'home', owner: '20261202_ble-provisioning', component: Pair4Screen },
   { id: 'DeviceInfo', titleKey: 'nav.title.DeviceInfo', header: 'title-back', kind: 'sub', tab: 'me', owner: '20261102_moecat-pairing', component: null },
   // 20261107_device_manage：设备管理能力（注册 / 详情 / 切换），独立于 pairing 硬件信息页
   { id: 'DeviceRegister', titleKey: 'nav.title.DeviceRegister', header: 'title-back', kind: 'sub', tab: 'me', owner: 'moecat-device', component: DeviceRegisterScreen },
