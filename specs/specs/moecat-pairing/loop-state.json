@@ -2,7 +2,7 @@
   "feature": "moecat-pairing",
   "component_path": "specs/specs/moecat-pairing",
   "subproject": "xiaozhi-esp32-mobile",
-  "currentStep": "IMPLEMENT",
+  "currentStep": "IMPLEMENT_DONE",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
@@ -21,7 +21,7 @@
     ]
   },
   "pendingSteps": [
-    "步骤7c：呈报 7b 回流结果摘要，待用户二次确认后进 IMPLEMENT（7c 前严禁冻结契约/批次、严禁 currentStep=IMPLEMENT）"
+    "人工裁决合并方式：clean-master 与需求分支历史不相关，未执行合并；worktree 保留"
   ],
   "pendingChangeIds": [
     "20261202_ble-provisioning"
@@ -33,20 +33,25 @@
   },
   "changeSeq": 2,
   "lastVerify": {
-    "round": "SPEC 步骤4~6 落盘自查",
-    "result": "PENDING",
-    "note": "待步骤7 人工裁定 CHK/DEC"
+    "round": "阶段C完工检查",
+    "result": "PASSED",
+    "note": "AC-1~16全覆盖、IP-1~4落地、本次22/22+补测7/7全绿、4套件基线失败已排除、三方一致性通过"
   },
   "codeLocation": {
     "state": "worktree",
     "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moecat-pairing",
-    "branch": "xiaozhi-esp32-moecat-pairing"
+    "branch": "xiaozhi-esp32-moecat-pairing",
+    "note": "交付闸门通过；合并 clean-master 报 unrelated histories，worktree 保留待人工裁决"
   },
   "openBatch": null,
   "frozenBatch": {
     "batchId": "20261202_ble-provisioning-b1",
     "lifecycle": "frozen",
-    "members": ["F-1", "F-2", "F-3"],
+    "members": [
+      "F-1",
+      "F-2",
+      "F-3"
+    ],
     "startedAt": "2026-12-02",
     "frozenAt": "2026-12-02",
     "reason": "SPEC 设计出口 7c 用户显式确认；CHK/DEC 全闭环并回流；集成点矩阵缺口 0"
