@@ -17,6 +17,7 @@ import { SLEEP_TEXT_KEYS } from '../sleep/i18n-entries'; // 20261102_moecat-slee
 import { DEVICE_TEXT_KEYS } from '../device/i18n-entries'; // 20261107_device_manage registration
 import { WATCH_TEXT_KEYS } from '../watch/i18n-entries'; // 20261102_moecat-expr-watch（Watch 屏并入 clock-theme）
 import { NAV_TEXT_KEYS } from '../nav/i18n-entries'; // 20261110_moecat-header registration（统一外壳标题/返回）
+import { PAIR_TEXT_KEYS } from '../pairing/i18n-entries'; // 20261202_ble-provisioning registration（配网向导）
 
 import { REMIND_TEXT_KEYS } from '../remind/i18n-entries'; // 20261102_moecat-remind registration
 import { ROLE_TEXT_KEYS } from '../screens/role/i18n-entries'; // 20261115_xiaozhi-role registration
@@ -32,6 +33,7 @@ export type MoeCatTextKey =
   | (typeof REMIND_TEXT_KEYS)[number]
   | (typeof WATCH_TEXT_KEYS)[number]
   | (typeof NAV_TEXT_KEYS)[number]
+  | (typeof PAIR_TEXT_KEYS)[number]
   | (typeof ROLE_TEXT_KEYS)[number];
 
 
