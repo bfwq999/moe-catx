@@ -5,11 +5,12 @@
 - **结论**：详情屏按原型 `DeviceInfo.dc.html` 补齐四块展示（设备卡 / OTA 卡 / 七行信息卡 / 底部解绑）。展示数据全部取自既有真相——台账默认设备项（名称 / ID）与机制层 `device` 实时状态分区（online / battery / charging / model / version / mac）；本组件对分区只读、零写入、零新增字段、零新增接口、零 DDL、零 vp-config。
 - **分区字段消费**：`online:boolean?` / `battery:number 0-100?`（非数值或越界 → 未知态，`clamp` 口径与 `moecat-home` 一致）/ `charging:boolean?` / `model,version,mac:string?`（缺省 → 未知态）。蓝牙名称与 Wi-Fi 网络两行无数据源 → 渲染行 + 未知态文案，不写死演示值（CHK-2 按推荐裁定：展示行 + 未知态）。
 - **本期不做（升级条件登记）**：OTA 升级按钮 / 进度条（需 App 侧版本查询 + 升级触发接口，现存 `/xiaozhi/ota/` 为设备端固件下载）、恢复出厂设置按钮（需 App 侧恢复出厂接口）——两入口渲染树节点数 0（AC-45/AC-46）；底座提供能力后另立需求（CHK-3 按推荐裁定）。
-- **资源与文案**：头像新增 `device.info.avatar` 资源登记项（DEC-2 按推荐裁定：新增专属登记项，不复用 `home.hero`）；新增文案键落 `device.detail.*` 域（zh/en 两译文），零色值 / 零文案字面量（AC-48）；充电文本容量固定 2000mAh 文案（CHK-5 按推荐裁定）。
+- **资源与文案**：头像新增 `device.info.avatar` 资源登记项（DEC-2 按推荐裁定：新增专属登记项，不复用 `home.hero`）；新增文案键落 `device.detail.*` 域（zh/en 两译文），零色值 / 零文案字面量（AC-48）；充电文本只显示「充电中 / 未充电」状态词、**不显示电池容量**（20261202 用户纠偏 CHK-5：原 2000mAh 固定文案结论作废）。
 - **复用既有**：框架外壳标题 + 返回、右上角「切换设备」按钮、名称行级编辑、解绑二次确认、空态注册兜底全部零回退（AC-47）；开发者模式行跳既有 `DevMode` 占位屏，零新屏。
 - **基线符合性**：零新增表、零 DDL、零 vp-config、零第三方（workspace 规则）；验证走 mobile jest（单测带 AC 号 + IT sim 回环），端口动态分配；基线见本文件 §5 与各 AGENTS.md。
 - **变更记录**：`20261202_device-info-align/D-CHA-06`｜状态 `done`｜方向：新需求输入→设计｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48（F-CHA-06）。
 - **裁定回写**：`20261202_device-info-align/D-CHA-07`｜状态 `done`｜方向：7a 答复→设计（用户 2026-12-02「全部按推荐，进入实现阶段」）｜变更项：CHK-2/3/5、DEC-1/2 结论落定（分区只读 / 未知态 / 本期不做升级与恢复出厂 / 专属头像资源 / 固定容量文案）｜batchId `20261202_device-info-align-01`｜对端需求份：F-10 / AC-42~AC-48。
+- **用户纠偏回写**：`20261202_device-info-align/D-CHA-08`｜状态 `done`｜方向：用户纠偏→设计（用户 2026-12-02「CHK-5 不显示充电文本容量」）｜变更项：充电文本由「充电中/未充电 · 2000mAh 电池」改为仅状态词、容量字样全部去除，F-10/AC-42/UI 对账同步｜batchId `20261202_device-info-align-02`｜对端需求份：F-10 / AC-42（F-CHA-08）。
 
 ## 20261111_device-switch-online 增量：切换状态衔接
 

@@ -11,43 +11,38 @@
     "reviewPath": "review/review.md",
     "loopRound": "20261202_device-info-align",
     "designReady": true,
-    "note": "F-10 新增 + AC-42~AC-48 + P-8；原型四块展示补齐，无新接口/DDL；CHK-1~5/DEC-1~2 全按推荐回流闭环，checklist 本需求分节删空"
+    "note": "F-10 + AC-42~AC-48 + P-8；CHK-1~5/DEC-1~2 全按推荐闭环；用户纠偏 CHK-5 去充电文本容量（F-CHA-08/D-CHA-08/UI-CHA-07/TC-CHA-07）已回流冻结"
   },
   "pendingSteps": [
-    "③ IMPLEMENT 阶段 A 拆任务",
+    "③ IMPLEMENT 阶段 A 拆任务（充电文本仅状态词、无容量）",
     "阶段 B 编码 + AC 单测 + IT-19",
     "阶段 C 完工归档 + 自动合并主干 + ④代码审核 + ⑤用户验收"
   ],
   "pendingChangeIds": [
-    "F-CHA-06",
-    "F-CHA-07",
-    "D-CHA-06",
-    "D-CHA-07",
-    "UI-CHA-05",
-    "UI-CHA-06",
-    "TC-CHA-05",
-    "TC-CHA-06"
+    "F-CHA-08",
+    "D-CHA-08",
+    "UI-CHA-07",
+    "TC-CHA-07"
   ],
-  "changeSeq": 7,
+  "changeSeq": 8,
   "codeLocation": {
     "state": "worktree",
     "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-device-info",
     "branch": "xiaozhi-esp32-device-info",
-    "note": "旧 worktree xiaozhi-esp32-moecat-ai 已不存在、代码实际在主干；本需求新建 worktree，从 master 4fe19ad0 创建"
+    "note": "沿用本需求 worktree（基线 master 4fe19ad0）；旧 moecat-ai worktree 已不存在"
   },
-  "init_note": "20261202 本需求新建 worktree；原 implement_done 状态的 codeLocation 为过期登记，已按实际刷新",
   "openBatch": null,
   "frozenBatch": {
-    "batchId": "20261202_device-info-align-01",
+    "batchId": "20261202_device-info-align-02",
     "lifecycle": "frozen",
     "startedAt": "2026-12-02",
     "frozenAt": "2026-12-02",
-    "members": ["F-CHA-06", "F-CHA-07"],
-    "designMembers": ["D-CHA-06", "D-CHA-07", "UI-CHA-05", "UI-CHA-06", "TC-CHA-05", "TC-CHA-06"]
+    "members": ["F-CHA-08"],
+    "designMembers": ["D-CHA-08", "UI-CHA-07", "TC-CHA-07"]
   },
   "lastVerify": {
-    "round": "20261202 SPEC 出口自检",
-    "result": "PASS（7a 全按推荐、7b 回流到位、7c 用户『进入实现阶段』显式确认；集成点矩阵 IP-19 缺口 0；checklist 本需求分节删空）",
-    "note": "契约冻结：服务端/协议/DB 零改动；仅 mobile 展示层 + 文案/资源登记"
+    "round": "20261202 CHK-5 纠偏回流自检",
+    "result": "PASS（F-10/AC-42/design/ui/IT-19 四处容量字样已清除；批次 -02 冻结；集成点矩阵 IP-19 缺口 0）",
+    "note": "实现尚未开工（阶段 A 入口），无需代码回退"
   }
 }
