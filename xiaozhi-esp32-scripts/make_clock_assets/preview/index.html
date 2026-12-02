@@ -1,0 +1,405 @@
+<title>猫咪星期表盘</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* 布局: 左边一块"桌面"放手表实物大小的预览, 右边是星期切换和说明; 窄屏上下排列 */
+:root {
+  --bg: #120f17;
+  --panel: #1b1722;
+  --line: #2d2737;
+  --fg: #efe9f5;
+  --muted: #a79fb3;
+  --accent: #cdb4ff;
+  --display: "M PLUS Rounded 1c", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--fg); }
+body {
+  font-family: var(--body);
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+header h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+
+.desk {
+  display: grid; place-items: center; padding: 32px 12px;
+  border-radius: 28px;
+  background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--panel);
+  transition: background .6s;
+}
+.watch {
+  position: relative; width: min(420px, 100%); aspect-ratio: 1; max-width: 100%;
+  border-radius: 50%; padding: 14px;
+  background: conic-gradient(from 210deg, #3a3444, #15121a, #4a4356, #18151d, #3a3444);
+  box-shadow: 0 30px 60px -20px #000, inset 0 0 0 1px #ffffff14;
+}
+.watch canvas { width: 100%; height: 100%; display: block; border-radius: 50%; background: #000; }
+
+.side { display: grid; gap: 22px; min-width: 0; }
+.label { font-size: .78rem; letter-spacing: .12em; color: var(--muted); margin: 0 0 8px; }
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.days button {
+  font: 500 .95rem var(--display); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 0; cursor: pointer; position: relative;
+}
+.days button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.days button .today { position: absolute; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.days button:focus-visible, .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switches { display: grid; gap: 10px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch span { width: 42px; height: 24px; border-radius: 12px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--fg); transition: transform .2s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(18px); background: var(--bg); }
+.clock { font: 800 1.05rem var(--display); color: var(--fg) !important; font-variant-numeric: tabular-nums; color: var(--muted); }
+.fx { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fx li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; }
+.fx b { font-weight: 600; color: var(--accent); }
+.note { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: .85em; color: var(--fg); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>猫咪星期表盘</h1>
+    <p>ESP32-S3 固件的效果预览：时间取自这台电脑的时钟，每天自动换一张猫咪背景。</p>
+  </header>
+
+  <div class="stage">
+    <div class="desk"><div class="watch"><canvas id="face" width="466" height="466" aria-label="表盘预览"></canvas></div></div>
+
+    <div class="side">
+      <div>
+        <p class="label">背景（圆点是今天，时间日期始终跟电脑同步）</p>
+        <div class="days" id="days"></div>
+      </div>
+      <div class="switches">
+        <label class="switch" for="fast">加速时间（1 秒走 1 分钟） <input id="fast" type="checkbox" autocomplete="off"><span></span></label>
+        <label class="switch" for="offline">模拟还没联网对时 <input id="offline" type="checkbox" autocomplete="off"><span></span></label>
+        <div class="clock" id="clock"></div>
+      </div>
+      <div>
+        <p class="label" id="fxTitle">设备上的动态效果</p>
+        <ul class="fx">
+          <li><b>眼睛</b><span id="fxEye"></span></li>
+          <li><b>发光</b><span id="fxGlow"></span></li>
+          <li id="fxExtraRow" hidden><b id="fxExtraName"></b><span id="fxExtra"></span></li>
+          <li><b>联网对时</b><span>开机连 WiFi 后自动同步北京时间，之后每小时校准一次；没对上时显示 --:--。</span></li>
+        </ul>
+      </div>
+      <p class="note">预览和固件用的是同一套素材和同一套参数，屏幕上看到的就是这个样子。分辨率 466×466，240×240 小圆屏上内容一致。</p>
+    </div>
+  </div>
+</div>
+
+<script src="assets.js"></script>
+<script>
+(() => {
+  const WF = window.WF, S = WF.size;
+  const NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  const canvas = document.getElementById('face');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+  // 给白色 alpha 图着色
+  function tinted(img, color) {
+    const c = mk(img.width, img.height), x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = rgb(color); x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  // 时间数字的渐变色场: 4x6 色格双线性放大到时间区域 (和固件同一个算法)
+  function tintField(day) {
+    const g = day.grid, gw = 8, gh = 6;
+    const small = mk(gw, gh), sx = small.getContext('2d'), id = sx.createImageData(gw, gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      const c = g[Math.min(3, Math.max(0, y - 1))][Math.min(5, Math.max(0, x - 1))], o = (y * gw + x) * 4;
+      id.data[o] = c[0]; id.data[o + 1] = c[1]; id.data[o + 2] = c[2]; id.data[o + 3] = 255;
+    }
+    sx.putImageData(id, 0, 0);
+    const [x0, y0, x1, y1] = day.time.box, cw = (x1 - x0) / 6, ch = (y1 - y0) / 4;
+    const f = mk(S, S), fx = f.getContext('2d');
+    fx.imageSmoothingEnabled = true;
+    fx.drawImage(small, 0, 0, gw, gh, x0 - cw, y0 - ch, cw * gw, ch * gh);
+    // 色格外面用边缘色填满, 让发光边也有颜色
+    fx.globalCompositeOperation = 'destination-over';
+    fx.drawImage(small, 1, 1, 6, 4, x0 - S, y0 - S, (x1 - x0) + 2 * S, (y1 - y0) + 2 * S);
+    return f;
+  }
+
+  function pixelsOf(img) {
+    const c = mk(img.width, img.height), x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    return x.getImageData(0, 0, img.width, img.height).data;
+  }
+  function alphaOf(img) {
+    const p = pixelsOf(img), a = new Uint8Array(img.width * img.height);
+    for (let i = 0; i < a.length; i++) a[i] = p[i * 4 + 3];
+    return a;
+  }
+  // 地面植物随风摇: 和固件 drawWave() 同一个算法
+  function drawWave(D, w, t) {
+    const img = ctx.getImageData(w.x, w.y, w.w, w.h), px = img.data, bg = D.bgPx;
+    for (let j = 0; j < w.h; j++) {
+      const py = w.y + j;
+      const k = Math.min(1, Math.max(0, (w.ground - py) / w.h));
+      const s = Math.sin(t * 2 * Math.PI / 3.2 - py * 0.035) + 0.35 * Math.sin(t * 2 * Math.PI / 1.7 + py * 0.05);
+      const fx = w.amp * k * s, dx = Math.floor(fx), fr = fx - dx;
+      if (dx === 0 && fr === 0) continue;
+      for (let i = 0; i < w.w; i++) {
+        const a = w.a[j * w.w + i] / 255;
+        if (!a) continue;
+        const sx = w.x + i - dx - 1;
+        if (sx < 0 || sx + 1 >= S) continue;
+        const o = (j * w.w + i) * 4, b0 = (py * S + sx) * 4, b1 = b0 + 4;
+        for (let c = 0; c < 3; c++) {
+          const v = bg[b1 + c] * (1 - fr) + bg[b0 + c] * fr;
+          px[o + c] = px[o + c] * (1 - a) + v * a;
+        }
+      }
+    }
+    ctx.putImageData(img, w.x, w.y);
+  }
+
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function drawSteam(st, t) {
+    const T = 3.2, p = [0, 1].map(L => (t / T + L * 0.5) % 1), w0 = 1 - Math.abs(2 * p[0] - 1);
+    const flicker = 0.9 + 0.1 * Math.sin(t * 2.3);
+    const img = ctx.getImageData(st.x, st.y, st.w, st.h), o = img.data, tx = st.px;
+    for (let j = 0; j < st.h; j++) {
+      const v = j / st.h, fade = smooth(0, 0.35, v) * (1 - 0.5 * smooth(0.9, 1, v)) * flicker;
+      if (fade <= 0) continue;
+      const sy = [0, 1].map(L => (j + Math.trunc(p[L] * st.h * 0.45)) % st.h);
+      const off = [0, 1].map(L => Math.trunc(st.w * 0.09 * (1 - v) * Math.sin(j * 0.11 - t * 1.6 + L * 1.7)));
+      for (let i = 0; i < st.w; i++) {
+        let r = 0, g = 0, b = 0;
+        for (let L = 0; L < 2; L++) {
+          const sx = i + off[L];
+          if (sx < 0 || sx >= st.w) continue;
+          const q = (sy[L] * st.w + sx) * 4, wl = L ? 1 - w0 : w0;
+          r += tx[q] * wl; g += tx[q + 1] * wl; b += tx[q + 2] * wl;
+        }
+        const k = (j * st.w + i) * 4;
+        o[k] = Math.min(255, o[k] + r * fade); o[k + 1] = Math.min(255, o[k + 1] + g * fade); o[k + 2] = Math.min(255, o[k + 2] + b * fade);
+      }
+    }
+    ctx.putImageData(img, st.x, st.y);
+  }
+
+  const scratch = mk(200, 200), sctx = scratch.getContext('2d');
+  let days = [], sprites = {};
+
+  async function init() {
+    const wg = await Promise.all(WF.weekGlyphs.map(u => load(u)));
+    for (const d of WF.days) {
+      const bg = await load(d.bg), tg = await load(d.tglyphs), dg = await load(d.dglyphs);
+      const glows = [];
+      for (const g of d.glows) glows.push({ ...g, im: await load(g.img) });
+      const sway = [];
+      for (const f of d.sway) sway.push({ ...f, im: await load(f.img) });
+      days.push({
+        d, bg, tg, field: tintField(d),
+        steamTex: d.steam ? { x: d.steam.x, y: d.steam.y, ...(await (async () => { const im = await load(d.steam.img); return { w: im.width, h: im.height, px: pixelsOf(im) }; })()) } : null,
+        colonAtlas: tinted(tg, d.colon), dateAtlas: tinted(dg, d.datecol),
+        eyes: d.eyes ? { ...d.eyes, im: await load(d.eyes.img) } : null, glows, sway,
+        waves: await Promise.all(d.waves.map(async w => ({ ...w, a: alphaOf(await load(w.img)) }))),
+        bgPx: pixelsOf(bg),
+        // 星期字形：新设计预渲染的 7 个星期字形(白底alpha)，按各自框贴图，
+        // 名字/位置/渐变与固件 drawLabel 100% 一致（避免自绘字体错位）。
+        wk: wg,
+      });
+    }
+    buildDays();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- 状态 ----
+  const todayIdx = () => (new Date().getDay() + 6) % 7;
+  let sel = todayIdx();
+  const fast = document.getElementById('fast'), offline = document.getElementById('offline');
+  let lastDay = -1, fastBase = null;
+
+  function buildDays() {
+    const box = document.getElementById('days');
+    box.innerHTML = '';
+    NAMES.forEach((n, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = 'day' + i; b.textContent = n;
+      b.setAttribute('aria-pressed', i === sel);
+      if (i === todayIdx()) { const s = document.createElement('i'); s.className = 'today'; b.appendChild(s); }
+      b.onclick = () => { sel = i; buildDays(); };
+      box.appendChild(b);
+    });
+    const c = WF.days[sel].colon;
+    document.documentElement.style.setProperty('--accent', rgb(c));
+  }
+  // 没手动选过 (或选回今天) 时, 过了零点自动换到新一天的背景
+  let follow = true;
+  setInterval(() => { if (follow && sel !== todayIdx()) { sel = todayIdx(); buildDays(); } }, 1000);
+  document.getElementById('days').addEventListener('click', () => { follow = sel === todayIdx(); });
+  // 浏览器刷新时会记住开关状态, 这里每次打开都复位成实时模式
+  fast.checked = false; offline.checked = false;
+
+  function now() {
+    const real = new Date();
+    if (!fast.checked) { fastBase = null; return real; }
+    if (!fastBase) fastBase = { real: real.getTime(), perf: performance.now() };
+    return new Date(fastBase.real + (performance.now() - fastBase.perf) * 60);   // 1 秒 = 1 分钟
+  }
+
+  function drawGlyph(atlas, cw, ch, idx, x, y, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(atlas, idx * cw, 0, cw, ch, x, y, cw, ch);
+    ctx.globalAlpha = 1;
+  }
+  // 星期：用新设计预渲染字形按真实星期贴图（名字/位置/渐变与固件 drawLabel 100% 一致）。
+  function gradLabel(d, lab, img) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    const g = x.createLinearGradient(0, d.wgrad[0] - lab.y, 0, d.wgrad[1] - lab.y);
+    g.addColorStop(0, rgb(d.wtop)); g.addColorStop(1, rgb(d.wbot));
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    return { x: lab.x, y: lab.y, im: c };
+  }
+  function drawWeekday(D, synced, shown) {
+    const d = D.d;
+    if (!d.weekBox) return;
+    const k = synced ? (shown.getDay() + 6) % 7 : sel;
+    const lab = gradLabel(d, { x: d.weekBox.x, y: d.weekBox.y }, D.wk[k]);
+    ctx.drawImage(lab.im, lab.x, lab.y);
+  }
+  function drawTimeGlyph(D, c, x, y, alpha) {
+    if (alpha <= 0.01) return;
+    const t = D.d.time, idx = WF.timeChars.indexOf(c);
+    sctx.globalCompositeOperation = 'copy';
+    sctx.drawImage(D.tg, idx * t.cw, 0, t.cw, t.ch, 0, 0, t.cw, t.ch);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.drawImage(D.field, x, y, t.cw, t.ch, 0, 0, t.cw, t.ch);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(scratch, 0, 0, t.cw, t.ch, x, y, t.cw, t.ch);
+    ctx.globalAlpha = 1;
+  }
+  // 眨眼: IT-8② 固件 clock_face.h EyeAlpha() 的 0.09 短窗版本（逐字重演）
+  //   开眼态(open=true): ph = (t/period) % 1, 衰减 alpha = 255*(1 - ph/0.09)  —— 周期初短暂闭合
+  //   闭眼态(open=false): ph = (t/period + 0.81) % 1, 升腾 alpha = 255*(ph/0.09) —— 周期内短暂睁开
+  //   窗长 0.09 且窗内线性，与固件的 uint8 截断一致（Math.floor）。
+  // 此前用的是 start/hold/fade 三角窗（窗长 0.9~1.44 且带缓动），与设备完全不同。
+  function eyeAlpha(open, t) {
+    const P = WF.blinkPeriod;
+    let ph = ((open ? t / P : t / P + 0.81) % 1 + 1) % 1;
+    const t2 = ph / 0.09;
+    if (t2 >= 1) return 0;
+    const a = open ? 255 * (1 - t2) : 255 * t2;
+    if (a <= 0) return 0;
+    return Math.min(255, Math.floor(a));
+  }
+
+  const FX = [
+    ['半睁着眼，每 4 秒闭一下眼', '月亮、星星发光，「重启中」发亮', null],
+    ['半睁着眼，每 4 秒闭一下眼', '「咖啡续命」字里面微微发亮', ['热气', '杯口一直缓缓冒出热气，越往上越散越淡']],
+    ['半睁着眼，每 4 秒闭一下眼', '月亮、星星、进度条前半段、「进度50%」和小爪子微微发光', null],
+    ['睁着眼，每 4 秒眨一下眼', '「快看到光」和项圈上的星星微微发亮，太阳和植物都不动', null],
+    ['闭着眼，不动', '「快乐上线」发亮，星星、爱心、烟花、皇冠发光（「周末加载中」两边的星星不发光）', null],
+    ['睡觉闭眼，不动', '爱心、插头闪电、「自由充电」微微发亮', null],
+    ['睁着眼，眼睛微微发光', '月亮、星星、「周末慢一点」微微发光', null],
+  ];
+  function describe() {
+    const f = FX[sel];
+    document.getElementById('fxTitle').textContent = NAMES[sel] + '表盘的动态（其他元素静止）';
+    document.getElementById('fxEye').textContent = f[0];
+    document.getElementById('fxGlow').textContent = f[1];
+    const row = document.getElementById('fxExtraRow');
+    row.hidden = !f[2];
+    if (f[2]) { document.getElementById('fxExtraName').textContent = f[2][0]; document.getElementById('fxExtra').textContent = f[2][1]; }
+  }
+
+  function sprite(img, x, y, a) {
+    if (a <= 0.01) return;
+    ctx.globalAlpha = a;
+    ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(ts) {
+    const D = days[sel], d = D.d;
+    const ms = reduceMotion ? 0 : ts, t = ms / 1000;
+    const synced = !offline.checked;
+    if (sel !== lastDay) { lastDay = sel; describe(); }
+
+    // 时间和日期始终跟电脑时钟走, 切换背景只换图
+    const base = now(), shown = base;
+    ctx.drawImage(D.bg, 0, 0);
+    for (const w of D.waves) drawWave(D, w, t);
+
+    // 发光 (加法叠加, 和固件同一个公式)
+    ctx.globalCompositeOperation = 'lighter';
+    for (const g of D.glows) {
+      // IT-8①: 固件 clock_face.h DrawGlow 的呼吸驱动是 sin 版：0.5 + 0.5*sin(t*2π/period + phase)。
+      // 此前误写成 cos 版（0.5 - 0.5*cos），等价于相位差半个周期 ⇒ 亮暗节奏与设备相反。
+      const k = g.lo + (g.hi - g.lo) * (0.5 + 0.5 * Math.sin(2 * Math.PI * t / g.period + g.phase));
+      if (k > 0.01) { ctx.globalAlpha = k; ctx.drawImage(g.im, g.x, g.y); }
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+
+    // 小草摇摆
+    if (D.sway.length) {
+      const s = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI / 2.6);
+      const f = D.sway[Math.floor(s * (D.sway.length - 1) + 0.5)];
+      ctx.drawImage(f.im, f.x, f.y);
+    }
+
+    // 咖啡热气 (和固件 drawSteam() 同一个算法)
+    if (D.steamTex) drawSteam(D.steamTex, t);
+
+    // 眨眼
+    const ea = D.eyes ? eyeAlpha(d.eyeOpen, t) : 0;
+    // eyeAlpha 与固件同为 uint8 口径 (0..255)，canvas 的 globalAlpha 需换算到 0..1
+    if (ea > 0) { ctx.globalAlpha = ea / 255; ctx.drawImage(D.eyes.im, D.eyes.x, D.eyes.y); ctx.globalAlpha = 1; }
+
+    // 时间
+    const pad = n => String(n).padStart(2, '0');
+    const hm = synced ? pad(shown.getHours()) + pad(shown.getMinutes()) : '----';
+    const T = d.time;
+    for (let i = 0; i < 4; i++) drawTimeGlyph(D, hm[i], T.x[i], T.y, 1);
+    drawGlyph(D.colonAtlas, T.cw, T.ch, WF.timeChars.indexOf(':'), T.colon_x, T.y, 1);
+
+    // 日期
+    const Dt = d.date, md = synced ? pad(shown.getMonth() + 1) + '/' + pad(shown.getDate()) : '--/--';
+    const adv = c => c === '/' ? Dt.advs : Dt.adv;
+    let cx = Dt.x;
+    for (let i = 0; i < 5; i++) {
+      drawGlyph(D.dateAtlas, Dt.cw, Dt.ch, WF.dateChars.indexOf(md[i]), cx - Math.floor(Dt.cw / 2), Dt.y, 1);
+      if (i < 4) cx += Math.floor((adv(md[i]) + adv(md[i + 1])) / 2);
+    }
+
+    // 星期：动态，跟随真实星期（未对时占位 "--"），与固件 DrawTextOverlay 一致
+    drawWeekday(D, synced, shown);
+
+    document.getElementById('clock').textContent =
+      (fast.checked ? '加速演示 · ' : offline.checked ? '模拟未联网 · ' : '已同步电脑时间 · ') +
+      base.toLocaleDateString('zh-CN') + ' ' + NAMES[(base.getDay() + 6) % 7] + ' ' + base.toLocaleTimeString('zh-CN', { hour12: false });
+    requestAnimationFrame(frame);
+  }
+
+  init();
+})();
+</script>

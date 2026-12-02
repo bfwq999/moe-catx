@@ -1,0 +1,79 @@
+{
+  "feature": "board-moe",
+  "component_path": "specs/specs/board-moe",
+  "status": "implemented",
+  "currentStep": "IMPLEMENT-DONE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "frCount": 9,
+    "designReady": true,
+    "note": "2026-11-24 self-echo-loop 轮：DEC-B1~B4 全按推荐冻结（门槛 0.50 / 恢复窗 2000ms / 板级查询接口 / 热路径日志纪律）、AC-25 修订/AC-26/AC-27 契约冻结、checklists 分节删空移除；随对端 xiaozhi-service 用户授权进 ③ IMPLEMENT"
+  },
+  "planState": {
+    "note": "硬件契约与配置项见 specify/data-model.md；实现契约与偏差记录见 specify/xiaozhi-esp32-embedded2-api.md（§8 校准收紧 / §9 self-echo-loop 增量 / §9.1 热路径日志纪律）；验证命令见 specify/quickstart.md"
+  },
+  "pendingSteps": [
+    {
+      "step": "④ 代码审核（随对端 xiaozhi-service 需求分支合并后复核；AC-25/26/27 静态断言面已全绿）",
+      "status": "pending",
+      "dependsOn": "③ IMPLEMENT 已收口（T40~T44 全勾选，board-moe 提交含 moe 构建 EXIT=0）",
+      "outputs": [
+        "review/ 评审问题清单"
+      ]
+    },
+    {
+      "step": "⑤ 用户验收测试（真机条件项：wdt 不复抓 / 播完 2s 内无 37.5dB 恢复日志 / mic_slot 统计行在位）",
+      "status": "pending",
+      "dependsOn": "④ 代码审核通过 + 真机烧录",
+      "outputs": [
+        "真机复测结论"
+      ]
+    }
+  ],
+  "lastVerify": {
+    "round": "20261128_wake-stop-race ③ IMPLEMENT 收口轮",
+    "result": "DONE",
+    "note": "T47~T49 全交付：moe_wake 启停加递归互斥（StateLock RAII）+ running_/task_ 同临界区 + eTaskGetState/DeleteWithCaps 前 null 守卫 + 有界等待 WaitSuspended（100 ticks）+ 超时分支同样走门面回收并置空（AC-28）。check_task_caps.sh 新增规则9 三条全 OK（基线既有 2 处 FAIL=afe_engine_boot/waveshare_pmu 未新增）；XIAOZHI_BOARD=moe idf.py -B build_moe build EXIT=0。真机播报期高频启停无 eTaskGetState 断言为运行级条件项（⑤ UAT 待用户烧录复验）。"
+  },
+  "pendingChangeIds": [
+    "D-CHA-02",
+    "D-CHA-19",
+    "F-CHA-01"
+  ],
+  "openBatch": {
+    "batchId": "20261124_self-echo-loop-01",
+    "lifecycle": "frozen",
+    "members": [
+      "AC-25（修订）",
+      "AC-26",
+      "AC-27"
+    ],
+    "frozenAt": "2026-11-24"
+  },
+  "draftingChange": {
+    "changeId": "20261128_speaking-half-duplex-wake",
+    "batchId": "20261128_speaking-half-duplex-wake-01",
+    "status": "frozen",
+    "note": "草稿已落：F-5 变更记录追加 20261128 登记（AC-25/26/27 资产保留但播报期不参与）、checklists.md 衔接分节；DEC-4 裁定后回写。旧需求 20261124_self-echo-loop 的 ④⑤ pendingSteps 与本 codeLocation 保持不变直至其收口。 【2026-11-28 已裁定冻结 CHK-8~11/DEC-4 全取 A】"
+  },
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moe",
+    "branch": "xiaozhi-esp32-moe",
+    "mergedAt": null,
+    "note": "20261128_wake-stop-race 修复落 moe worktree（用户拍板「方案 A + moe worktree」）；moe 板 15:40 崩溃的 backtrace 经该 worktree 15:13 构建 ELF 逐帧解析坐实；旧 self-echo-loop worktree 已不存在，本条为其后继真源"
+  },
+  "implementation": {
+    "allTasksDone": true,
+    "commits": [
+      "dd990de3",
+      "a58996f8",
+      "26518bf4",
+      "53fe9d2e"
+    ],
+    "verification": "host 25 模块绿(clock SKIPPED env)、moe/qemu 构建绿、server abort 定向 9 passed",
+    "next": "⑤ 用户验收测试 / 真机运行级条件项待补"
+  }
+}

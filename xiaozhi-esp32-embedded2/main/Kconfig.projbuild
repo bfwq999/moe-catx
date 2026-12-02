@@ -1,0 +1,17 @@
+# 主工程（应用）项目级配置（specs/ota REQ-1）。
+#
+# 仅承载「板级无关的项目级配置」；板特有参数仍内聚在各板组件 components/board_<x>/ 内
+# （REQ-19：主工程不承载任何板级参数）。本文件由 ESP-IDF 作为 main 组件的 Kconfig.projbuild
+# 自动加载，配置项经 idf.py menuconfig 的 "Xiaozhi Assistant" 菜单修改。
+
+menu "Xiaozhi Assistant"
+
+config OTA_URL
+    string "Default OTA URL"
+    default "http://192.168.1.3:8003/xiaozhi/ota/"
+    help
+        设备获取云端配置（WebSocket 连接参数）的服务端地址，所有板型共用。
+        本地 / 私有部署在此改为自建服务端地址，无需改代码。
+        云端配置内容（WebSocket 地址 / 令牌 / 版本等）由服务端下发，本地不预置。
+
+endmenu

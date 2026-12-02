@@ -1,0 +1,30 @@
+{
+  "feature": "app-manager",
+  "status": "done",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPaths": [
+      "specs/specs/app-manager/specify/spec.md",
+      "specs/specs/app-manager/specify/checklists.md",
+      "specs/specs/app-manager/specify/design.md",
+      "specs/specs/app-manager/specify/data-model.md",
+      "specs/specs/app-manager/specify/quickstart.md",
+      "specs/specs/app-manager/specify/integration-test.md",
+      "specs/specs/app-manager/specify/xiaozhi-esp32-embedded2-api.md"
+    ],
+    "frCount": 11,
+    "scCount": 2,
+    "loopRound": "done",
+    "designReady": true
+  },
+  "planState": {
+    "architecture": "应用框架层（Application 抽象基类 + AppManager）统一编排前台应用切换；状态机为唯一事实源，管理器只据 to==previous 决定 Resume/Start",
+    "contracts": "app_interface.h / app_manager.h（C++ 头文件契约）；运行入口态 boot_config.h 单点定义；呈现层 EnterDigitalHuman 会话特判共存边界"
+  },
+  "pendingSteps": [],
+  "lastVerify": {
+    "round": "done",
+    "result": "PASS",
+    "note": "idf.py build 通过 + QEMU 冒烟 AC-11~15 全 PASS（2026-10-16 loop 2）；host 单测因环境无 C++ 编译器未跑，以 build+审查+冒烟兜底（design.md 偏差②）"
+  }
+}

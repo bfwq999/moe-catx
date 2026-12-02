@@ -1,0 +1,4 @@
+[
+  { "id": "zh", "name": "中文", "icon": "language-zh" },
+  { "id": "en", "name": "英文", "icon": "language-en" }
+]

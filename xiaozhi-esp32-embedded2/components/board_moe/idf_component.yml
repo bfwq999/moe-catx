@@ -1,0 +1,17 @@
+## 板级专有依赖声明（REQ-19：板特有内容随板组件走）。
+##
+## espressif/esp_codec_dev 提供 ES8311 / ES7210 的 codec 控制面（与原始工程
+## MOE_CAT_XD_HARDWARE_TEST_V1 实机验证所用组件同源）。
+## espressif/led_strip 提供 WS2812 RMT 驱动（D10 灯具颜色下发，20261106_split-device-settings
+## 批 B3；版本与原始工程同款 ~3.0.2）。
+## wake_word 为本地组件（components/wake_word），承载 esp-sr 的 WakeNet 检测。
+## 只有被选中的板组件参与构建，故 QEMU 板与 1.75C 板不会拿到这些依赖。
+dependencies:
+  espressif/esp_codec_dev:
+    version: "^1.5.11"
+  espressif/led_strip:
+    version: "~3.0.2"
+  wake_word:
+    path: ../wake_word
+
+

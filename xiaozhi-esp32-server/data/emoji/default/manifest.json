@@ -1,0 +1,27 @@
+{
+    "name": "测试1",
+    "version": "1.0.0",
+    "author": "创作者ID",
+    "description": "包含最新热门梗图，适用于聊天评论场景",
+    "bundle":{
+        "font":"font.bin",
+        "icons":"icons.bin",
+        "emotes":"emotes.bin",
+        "model":"model.bin"
+    },
+    "tags": [
+        "搞笑",
+        "热门"
+    ],
+    "cover": "images/Happy.gif",
+    "images":[
+        {
+            "name":"开心",
+            "path":"images/Happy.gif"
+        },
+        {
+            "name":"困惑",
+            "path":"images/confused.gif"
+        }
+    ]
+}

@@ -1,0 +1,58 @@
+{
+	"folders": [
+		{
+			"name": "xiaozhi-esp32",
+			"path": "."
+		},
+		{
+			"path": "xiaozhi-esp32-embedded2"
+		},
+		{
+			"name": "xiaozhi-esp32-server",
+			"path": "xiaozhi-esp32-server"
+		},
+		{
+			"name": "xiaozhi-esp32-mobile",
+			"path": "xiaozhi-esp32-mobile"
+		},
+		{
+			"name": "xiaozhi-esp32-server",
+			"path": "xiaozhi-esp32-server"
+		},
+		{
+			"name": "xiaozhi-esp32-scripts",
+			"path": "xiaozhi-esp32-scripts"
+		},
+		{
+			"path": "../qemu"
+		},
+		{
+			"path": "../vp-speckit"
+		}
+	],
+	"settings": {
+		"terminal.integrated.commandsToSkipShell": [
+			"kill",
+			"pkill"
+		],
+		"terminal.integrated.env.linux": {},
+		"idf.monitorPort": "",
+		"idf.port": "",
+		"python-envs.pythonProjects": [
+			{
+				"path": ".",
+				"envManager": "ms-python.python:venv",
+				"packageManager": "ms-python.python:pip"
+			},
+			{
+				"path": "scripts/Image_Converter/pngs2bin.py",
+				"envManager": "ms-python.python:venv",
+				"packageManager": "ms-python.python:pip",
+				"workspace": "xiaozhi-esp32-embedded"
+			}
+		],
+		"chat.checkpoints.showFileChanges": false,
+		"git.detectWorktrees": true,
+		"git.detectWorktreesLimit": 50
+	}
+}

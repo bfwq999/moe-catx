@@ -1,0 +1,50 @@
+{
+  "feature": "wake",
+  "component_path": "specs/specs/wake",
+  "status": "implemented",
+  "currentStep": "IMPLEMENT-DONE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "frCount": 0,
+    "designReady": true,
+    "note": "20261128_speaking-half-duplex-wake：F-1 追加播报态开检测口径、新增 AC-30（待裁定）；无本组件待澄清项，跨组件衔接登记于 checklists.md 同需求分节"
+  },
+  "changeState": {
+    "changeId": "20261129_playback-wake-unify",
+    "status": "specifying",
+    "batchId": "20261129_playback-wake-unify-01",
+    "note": "20261128_speaking-half-duplex-wake 已闭环（CHK-9/DEC-4 全按推荐、AC-30 冻结、D-CHA-19 随轮关闭）；20261129 真机复盘新轮待 CHK-1/DEC-1/DEC-2 裁定（checklists.md 待裁定分节）"
+  },
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-xiaozhi-service",
+    "branch": "xiaozhi-esp32-xiaozhi-service",
+    "note": "随主组件 xiaozhi-service 需求 worktree 同步（20261117_qemu-wake 先例：不另建 wake 分支）"
+  },
+  "pendingSteps": [
+    {
+      "step": "② SPEC：20261129_playback-wake-unify CHK-1/DEC-1/DEC-2 用户裁定 → 结论回写 spec.md/design.md（反转 AC-170/AC-30 口径）→ 契约冻结",
+      "status": "pending",
+      "dependsOn": "用户裁定（checklists.md 待裁定分节）",
+      "outputs": [
+        "spec.md F-1/AC-30 口径改写",
+        "design.md 播放期 AFE 统一通路设计增量",
+        "checklists.md 分节删空"
+      ]
+    }
+  ],
+  "pendingChangeIds": [],
+  "implementation": {
+    "allTasksDone": true,
+    "commits": [
+      "dd990de3",
+      "a58996f8",
+      "26518bf4",
+      "53fe9d2e"
+    ],
+    "verification": "host 25 模块绿(clock SKIPPED env)、moe/qemu 构建绿、server abort 定向 9 passed",
+    "next": "⑤ 用户验收测试 / 真机运行级条件项待补"
+  }
+}

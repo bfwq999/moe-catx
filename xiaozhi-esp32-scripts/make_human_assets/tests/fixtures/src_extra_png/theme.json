@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "theme_id": "rigtest-min",
+    "name": "MIN",
+    "version": 3,
+    "engine": "rig/v3",
+    "logic_size": [
+      64,
+      64
+    ]
+  },
+  "parameters": [
+    {
+      "name": "OpenAmt",
+      "min": 0,
+      "max": 1,
+      "neutral": 1
+    },
+    {
+      "name": "ShiftX",
+      "min": -1,
+      "max": 1,
+      "neutral": 0,
+      "group": "lid"
+    },
+    {
+      "name": "WhichFace",
+      "min": 0,
+      "max": 1,
+      "neutral": 0,
+      "discrete": true
+    }
+  ],
+  "derived": [
+    {
+      "name": "OpenEff",
+      "op": "mul",
+      "of": [
+        "OpenAmt"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "plate",
+      "image": "assets/plate.png",
+      "place": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "z": 0,
+      "locked": true
+    },
+    {
+      "id": "lidgrp",
+      "z": 5
+    },
+    {
+      "id": "window",
+      "type": "mask",
+      "parent": "lidgrp",
+      "z": 10,
+      "feather": 1,
+      "columns": {
+        "x0": 8,
+        "step": 1,
+        "n": 16
+      },
+      "shapes": {
+        "open": {
+          "top": [
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16,
+            16
+          ],
+          "bot": [
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48,
+            48
+          ]
+        },
+        "shut": {
+          "top": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "bot": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ]
+        }
+      },
+      "base": "open"
+    },
+    {
+      "id": "pupil",
+      "parent": "lidgrp",
+      "image": "assets/pupil.png",
+      "place": [
+        16,
+        24,
+        32,
+        16
+      ],
+      "clip": "window",
+      "z": 11
+    },
+    {
+      "id": "brows",
+      "parent": "lidgrp",
+      "frames": {
+        "a": {
+          "image": "assets/brow_a.png",
+          "place": [
+            8,
+            8,
+            16,
+            8
+          ]
+        },
+        "b": {
+          "image": "assets/brow_b.png",
+          "place": [
+            8,
+            8,
+            16,
+            8
+          ]
+        }
+      },
+      "frame": "a",
+      "fade_ms": 80,
+      "z": 12,
+      "follow": {
+        "mask": "window",
+        "edge": "top"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "param": "WhichFace",
+      "part": "brows",
+      "prop": "frame",
+      "map": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "param": "OpenEff",
+      "part": "window",
+      "prop": "shape",
+      "key": "shut",
+      "curve": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "param": "ShiftX",
+      "part": "pupil",
+      "prop": "tx",
+      "scale": 8
+    }
+  ],
+  "expressions": {
+    "CALM": {
+      "levels": {
+        "H": {
+          "params": {
+            "OpenAmt": 1,
+            "ShiftX": 0,
+            "WhichFace": 0
+          }
+        }
+      }
+    },
+    "BLINKish": {
+      "levels": {
+        "H": {
+          "params": {
+            "OpenAmt": 0,
+            "WhichFace": 1
+          }
+        }
+      },
+      "timing": {
+        "in_ms": 100,
+        "hold_ms": 200,
+        "out_ms": 100
+      }
+    }
+  },
+  "behaviors": [
+    {
+      "id": "tick",
+      "type": "pulse",
+      "param": "OpenAmt",
+      "interval_ms": [
+        1000,
+        2000
+      ],
+      "dur_ms": 100,
+      "rise": 0.5
+    }
+  ],
+  "commands": {
+    "touch:left": {
+      "expression": "BLINKish",
+      "level": "H"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+    "name": "壁炉模式",
+    "version": "1.0.0",
+    "author": "创作者ID",
+    "description": "壁炉模式（服务端真实资源；音乐复用 rain/rain.mp3 真实音源字节，用于三端真实联调验证）",
+    "music": "fireplace.mp3",
+    "bg": "clock.bin"
+}

@@ -1,0 +1,85 @@
+{
+  "clocks": [
+    {
+      "id": "monday",
+      "name": "星期一",
+      "path": "default",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "tuesday",
+      "name": "星期二",
+      "path": "tuesday",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "wednesday",
+      "name": "星期三",
+      "path": "wednesday",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "thursday",
+      "name": "星期四",
+      "path": "thursday",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "friday",
+      "name": "星期五",
+      "path": "friday",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "saturday",
+      "name": "星期六",
+      "path": "saturday",
+      "cover": "cover.jpg"
+    },
+    {
+      "id": "sunday",
+      "name": "星期日",
+      "path": "sunday",
+      "cover": "cover.jpg"
+    }
+  ],
+  "packages": [
+    {
+      "id": "cat-week-7d",
+      "name": "猫娘七天（自动切换）",
+      "cover": "cover.jpg",
+      "package_type": "week",
+      "default_theme_id": "monday",
+      "weekdays": {
+        "1": "monday",
+        "2": "tuesday",
+        "3": "wednesday",
+        "4": "thursday",
+        "5": "friday",
+        "6": "saturday",
+        "7": "sunday"
+      }
+    },
+    {
+      "id": "cat-wednesday-only",
+      "name": "周三单主题（切换测试）",
+      "cover": "cover.jpg",
+      "package_type": "normal",
+      "default_theme_id": "wednesday"
+    },
+    {
+      "id": "cat-classic",
+      "name": "经典款",
+      "cover": "cover.jpg",
+      "package_type": "normal",
+      "default_theme_id": "monday"
+    },
+    {
+      "id": "cat-minimal",
+      "name": "极简款",
+      "cover": "cover.jpg",
+      "package_type": "normal",
+      "default_theme_id": "sunday"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+    "name": "咖啡馆模式",
+    "version": "1.0.0",
+    "author": "PAOPAO",
+    "description": "咖啡馆模式（咖啡馆环境音；音源提取自 PAOPAO SleepOS 场景包 SNZ1 白噪音，20261202_sleep-six-scenes）",
+    "music": "cafe.mp3",
+    "bg": "sleep_cafe.jpg"
+}

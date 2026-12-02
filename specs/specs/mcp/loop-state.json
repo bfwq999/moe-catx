@@ -1,0 +1,21 @@
+{
+  "feature": "mcp",
+  "component_path": "specs/specs/mcp",
+  "status": "done",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "设计单点真源在 specify/（design.md 主纲 + 双 api + data-model + quickstart + integration-test）"
+  },
+  "pendingSteps": [],
+  "lastVerify": {
+    "round": "20261020_mcp 结构迁移 + 实现对齐",
+    "result": "PARTIAL",
+    "note": "机制+host/pytest 双门禁收敛 PASS（AC-1~8/10/12/13~18/20，末次复跑 2026-10-18）；AC-11/AC-12 运行侧/AC-19 冒烟与 V13 联调 SKIPPED(server-unreachable)、L2 SKIPPED(environment-flaky) 且 10/12（2 项既有数字人渲染遗留）——条件项不计 FAIL。20261028_specs-rewrite 为纯文档结构迁移，未执行构建/测试；旧 spec/、plan/ 目录待主控删除。"
+  }
+}

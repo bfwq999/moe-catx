@@ -1,0 +1,246 @@
+Adding "qemu"'s dependency "all" to list of commands with default set of options.
+Executing action: all (aliases: build)
+Running ninja in directory /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build
+Executing "ninja all"...
+[1/5] cd /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build && /home/leiyf/.espressif/tools/python/v6.0.2/venv/bin/python3 /home/leiyf/.espressif/v6.0.2/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/partition_table/partition-table.bin /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/embedded2.bin
+embedded2.bin binary size 0x1fe240 bytes. Smallest app partition is 0x3f0000 bytes. 0x1f1dc0 bytes (49%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] cd /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/bootloader && /home/leiyf/.espressif/tools/python/v6.0.2/venv/bin/python3 /home/leiyf/.espressif/v6.0.2/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/bootloader/bootloader.bin
+Bootloader binary size 0x5440 bytes. 0x2bc0 bytes (34%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[5/5] cd /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2 && bash /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/main/assets/mkstorageimg/build.sh && /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/main/assets/mkstorageimg/mkstorageimg --size 0x800000 --src /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/main/assets /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/assets.bin
+build.sh: built ./mkstorageimg
+mkstorageimg: wrote 8388608-byte littlefs image (disk v0x20001) to /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/assets.bin
+Executing action: qemu
+[0;33mUsing provided flash image: /tmp/qemu_human_clock_flash.bin[0m
+[0;33mUsing existing efuse image: /home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/qemu_efuse.bin[0m
+[0;33mRunning qemu (fg): qemu-system-xtensa -M esp32s3 -m 32M -drive file=/tmp/qemu_human_clock_flash.bin,if=mtd,format=raw -drive file=/home/leiyf/esp/xiaozhi-esp32-event-xiaozhi/xiaozhi-esp32-embedded2/build/qemu_efuse.bin,if=none,format=raw,id=efuse -global driver=nvram.esp32s3.efuse,property=drive,value=efuse -global driver=timer.esp32s3.timg,property=wdt_disable,value=true -global driver=ssi_psram,property=is_octal,value=true -display sdl -serial mon:stdio -m 16M -nic user -audio none -serial tcp::5595,server,wait=off -monitor tcp::5598,server,wait=off[0m
+Adding SPI flash device
+[ESP RGB] timer created=0x62e660f2b0f0
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x11e8
+load:0x403c8700,len:0x12e8
+load:0x403cb700,len:0x2f14
+entry 0x403c8924
+I (207) boot: ESP-IDF v6.0.2-dirty 2nd stage bootloader
+I (212) boot: compile time Nov  1 2026 15:38:57
+I (213) boot: Multicore bootloader
+I (223) boot: chip revision: v0.3
+I (224) boot: efuse block revision: v0.0
+I (229) boot.esp32s3: Boot SPI Speed : 80MHz
+I (230) boot.esp32s3: SPI Mode       : SLOW READ
+I (231) boot.esp32s3: SPI Flash Size : 16MB
+I (236) boot: Enabling RNG early entropy source...
+I (245) boot: Partition Table:
+I (246) boot: ## Label            Usage          Type ST Offset   Length
+I (248) boot:  0 nvs              WiFi data        01 02 00009000 00004000
+I (250) boot:  1 otadata          OTA data         01 00 0000d000 00002000
+I (251) boot:  2 phy_init         RF data          01 01 0000f000 00001000
+I (252) boot:  3 ota_0            OTA app          00 10 00020000 003f0000
+I (254) boot:  4 ota_1            OTA app          00 11 00410000 003f0000
+I (255) boot:  5 assets           Unknown data     01 83 00800000 00800000
+I (257) boot: End of partition table
+I (262) esp_image: segment 0: paddr=00020020 vaddr=3c180020 size=68ce4h (429284) map
+I (492) esp_image: segment 1: paddr=00088d0c vaddr=3fc9f200 size=071d4h ( 29140) load
+I (511) esp_image: segment 2: paddr=0008fee8 vaddr=40374000 size=00130h (   304) load
+I (515) esp_image: segment 3: paddr=00090020 vaddr=42000020 size=173190h (1520016) map
+[ESP RGB] timer fired=120 update_area=0 con=0x62e660f2ae50
+I (1369) esp_image: segment 4: paddr=002031b8 vaddr=40374130 size=1b034h (110644) load
+I (1430) esp_image: segment 5: paddr=0021e1f4 vaddr=50000000 size=00024h (    36) load
+I (1435) boot: Loaded app from partition at offset 0x20000
+I (1436) boot: Disabling RNG early entropy source...
+W (2918) rtcinit: o_code calibration fail
+
+D (1462) rtcinit: core voltage not decided in efuse, use default value.
+D (1481) octal_psram: exp_data: 0x5a6b7c8d
+D (1482) octal_psram: ref_data: 0x5a6b7c8d
+I (1484) octal_psram: vendor id    : 0x0d (AP)
+I (1485) octal_psram: dev id       : 0x02 (generation 3)
+I (1486) octal_psram: density      : 0x05 (128 Mbit)
+I (1486) octal_psram: good-die     : 0x01 (Pass)
+I (1487) octal_psram: Latency      : 0x01 (Fixed)
+I (1488) octal_psram: VCC          : 0x00 (1.8V)
+I (1488) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (1489) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (1490) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (1491) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (1492) octal_psram: DriveStrength: 0x00 (1/1)
+I (1493) MSPI Timing: Enter psram timing tuning
+D MSPI Timing: test nums: 1, test result: [id][good/bad][good_times]:
+D MSPI Timing: [0][good][1] 
+D MSPI Timing: [1][good][1] 
+D MSPI Timing: [2][good][1] 
+D MSPI Timing: [3][good][1] 
+D MSPI Timing: [4][good][1] 
+D MSPI Timing: [5][good][1] 
+D MSPI Timing: [6][good][1] 
+D MSPI Timing: [7][good][1] 
+D MSPI Timing: [8][good][1] 
+D MSPI Timing: [9][good][1] 
+D MSPI Timing: [10][good][1] 
+D MSPI Timing: [11][good][1] 
+D MSPI Timing: [12][good][1] 
+D MSPI Timing: [13][good][1] 
+W MSPI Timing: tuning fail, best point is fallen back to index 5
+D MSPI Timing: PSRAM timing tuning index: 5
+I (1512) esp_psram: Found 16MB PSRAM device
+I (1513) esp_psram: Speed: 80MHz
+I (1516) cpu_start: Multicore app
+D (1517) cpu_start: Pro cpu up
+D (1518) cpu_start: Starting app cpu, entry point is 0x40375b24
+D (1521) cpu_start: App cpu up
+I (1530) esp_psram: SPI SRAM memory test OK
+D (1539) clk: RTC_SLOW_CLK calibration value: 3855053
+I (1542) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+D (1549) cpu_start: calling init function: 0x42002f80 on core: 0
+D (1549) cpu_start: calling init function: 0x42003d48 on core: 0
+I (1549) cpu_start: Pro cpu start user code
+I (1549) cpu_start: cpu freq: 160000000 Hz
+D (1549) cpu_start: calling init function: 0x42002ee0 on core: 0
+I (1549) app_init: Application information:
+I (1550) app_init: Project name:     embedded2
+I (1550) app_init: App version:      79ce23f-dirty
+I (1550) app_init: Compile time:     Nov  1 2026 17:01:35
+I (1550) app_init: ELF file SHA256:  d71664ce5...
+I (1550) app_init: ESP-IDF:          v6.0.2-dirty
+D (1550) cpu_start: calling init function: 0x42002fb8 on core: 0
+I (1550) efuse_init: Min chip rev:     v0.0
+I (1551) efuse_init: Max chip rev:     v0.99 
+I (1551) efuse_init: Chip rev:         v0.3
+D (1551) cpu_start: calling init function: 0x42005270 on core: 0
+D (1551) memory_layout: Checking 7 reserved memory ranges:
+D (1552) memory_layout: Reserved memory range 0x3c000000 - 0x3e000000
+D (1552) memory_layout: Reserved memory range 0x3fc84000 - 0x3fc9f200
+D (1552) memory_layout: Reserved memory range 0x3fc9f200 - 0x3fcad8b0
+D (1552) memory_layout: Reserved memory range 0x3fceee34 - 0x3fcf0000
+D (1552) memory_layout: Reserved memory range 0x40374000 - 0x4038f200
+D (1553) memory_layout: Reserved memory range 0x600fe000 - 0x600fe000
+D (1553) memory_layout: Reserved memory range 0x600fffe8 - 0x60100000
+D (1553) memory_layout: Building list of available memory regions:
+D (1553) memory_layout: Available memory region 0x3fcad8b0 - 0x3fcb0000
+D (1553) memory_layout: Available memory region 0x3fcb0000 - 0x3fcc0000
+D (1554) memory_layout: Available memory region 0x3fcc0000 - 0x3fcd0000
+D (1554) memory_layout: Available memory region 0x3fcd0000 - 0x3fce0000
+D (1554) memory_layout: Available memory region 0x3fce0000 - 0x3fce9710
+D (1554) memory_layout: Available memory region 0x3fce9710 - 0x3fceee34
+D (1554) memory_layout: Available memory region 0x3fcf0000 - 0x3fcf8000
+D (1555) memory_layout: Available memory region 0x600fe000 - 0x600fffe8
+I (1555) heap_init: Initializing. RAM available for dynamic allocation:
+D (1556) heap_init: New heap initialised at 0x3fcad8b0
+I (1556) heap_init: At 3FCAD8B0 len 0003BE60 (239 KiB): RAM
+I (1556) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+D (1556) heap_init: New heap initialised at 0x3fcf0000
+I (1556) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+D (1556) heap_init: New heap initialised at 0x600fe000
+I (1557) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+D (1558) cpu_start: calling init function: 0x4200337c on core: 0
+D (1559) cpu_start: calling init function: 0x42008e84 on core: 0
+D (1560) cpu_start: calling init function: 0x4200e58c on core: 0
+I (1560) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+D (1561) cpu_start: calling init function: 0x42003d78 on core: 0
+D (1563) intr_alloc: Connected src 39 to int 1 (cpu 0)
+D (1563) cpu_start: calling init function: 0x42003d88 on core: 0
+D (1564) cpu_start: calling init function: 0x4200ee3c on core: 0
+D (1564) cpu_start: calling init function: 0x4200f588 on core: 0
+D (1564) cpu_start: calling init function: 0x42010c74 on core: 0
+D (1565) cpu_start: calling init function: 0x42002e28 on core: 0
+D (1565) cpu_start: calling init function: 0x42008e90 on core: 0
+D (1566) cpu_start: calling init function: 0x420036a4 on core: 0
+D (1570) spi_flash: trying chip: issi
+I (1570) spi_flash: detected chip: issi
+I (1571) spi_flash: flash io: dio
+D (1571) cpu_start: calling init function: 0x42002f94 on core: 0
+D (1572) stack_chk: Initialize random stack guard
+D (1574) C++ init: Setting C++ exception emergency pool to 0.
+D (1574) cpu_start: calling init function: 0x420a3678 on core: 0
+D (1575) intr_alloc: Connected src 59 to int 2 (cpu 0)
+D (1575) cpu_start: calling init function: 0x42158388 on core: 0
+D (1576) cpu_start: calling init function: 0x420d15a8 on core: 0
+D (1577) cpu_start: calling init function: 0x42006650 on core: 0
+I (1577) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1578) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+D (1578) cpu_start: calling init function: 0x42003d94 on core: 0
+D (1579) cpu_start: calling init function: 0x4200eefc on core: 0
+D (1579) cpu_start: calling init function: 0x42003da0 on core: 0
+D (1581) intr_alloc: Connected src 79 to int 3 (cpu 0)
+D (1581) app_start: Starting scheduler on CPU0
+D (1582) intr_alloc: Connected src 57 to int 5 (cpu 0)
+I (1584) main_task: Started on CPU0
+D (815) intr_alloc: Connected src 80 to int 0 (cpu 1)
+D (816) app_start: Starting scheduler on CPU1
+D (816) intr_alloc: Connected src 58 to int 1 (cpu 1)
+D (1587) heap_init: New heap initialised at 0x3fce9710
+I (1587) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+D (1588) esp_psram: Allocating block of size 32768 bytes
+D (1589) intr_alloc: Connected src 52 to int 8 (cpu 0)
+I (1590) main_task: Calling app_main()
+D (1606) nvs: nvs_open_from_partition nvs 1
+I (1641) display_font: tiny_ttf font ready, size=40 line_height=46 ascent=37
+[ESP RGB] timer fired=240 update_area=0 con=0x62e660f2ae50
+I (2178) display_font: cjk tiny_ttf font ready, size=40
+I (2179) theme: update task ready（预创建，等待 update 命令）
+I (2183) clock_app: 今日主题入口：http://192.168.1.3:8003/xiaozhi/clock/today
+I (2186) FW-MSG: subscribe audio route=0 (id=1, 订阅数=1)
+I (2186) FW-MSG: subscribe type=ping (id=2, 订阅数=1)
+I (2187) FW-MSG: 注册握手扩展字段提供者（token=1，共 1 个）
+I (2187) xiaozhi: xiaozhi 会话服务已启动（协议版本 1）
+I (2188) FW-MSG: subscribe type=llm (id=3, 订阅数=2)
+I (2188) FW-MSG: subscribe type=emote (id=4, 订阅数=3)
+I (2188) FW-MSG: subscribe type=xiaozhi (id=5, 订阅数=4)
+I (2188) FW-MSG: subscribe type=tts (id=6, 订阅数=5)
+I (2189) FW-MSG: subscribe type=stt (id=7, 订阅数=6)
+I (2189) FW-MSG: subscribe type=mcp (id=8, 订阅数=7)
+D (2190) nvs: nvs_get_str_or_blob sleep_theme
+D (2191) nvs: nvs_get sleep_duration 4
+D (2192) nvs: nvs_get sleep_brightness 4
+D (2192) nvs: nvs_get sleep_auto_enter 1
+D (2192) nvs: nvs_get_str_or_blob sleep_auto_hhmm
+D (2192) nvs: nvs_get sleep_theme_slot 4
+I (2194) FW-MSG: subscribe type=music (id=9, 订阅数=8)
+I (2195) sleep_audio: audio task loop enter route=2
+I (2196) sleep_audio: opus dec open ok (16000Hz/60ms)
+D (2199) gpio: GPIO[3]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+D (2199) nvs: nvs_get volume 4
+I (2201) xiaozhi-svc: OPUS 编码器就绪 (in=1920 out=250)
+I (2202) xiaozhi-svc: OPUS 解码器就绪 (16000Hz/60ms, 960 样本/帧)
+D (2203) i2c.common: new bus(0) at 0x3c30d3bc
+D (2204) i2c.common: bus clock source frequency: 40000000hz
+D (2207) intr_alloc: Connected src 42 to int 9 (cpu 0)
+[ESP RGB] timer fired=360 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=480 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=600 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=720 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=840 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=960 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1080 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1200 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1320 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1440 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1560 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1680 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1800 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=1920 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2040 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2160 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2280 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2400 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2520 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2640 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2760 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=2880 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3000 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3120 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3240 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3360 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3480 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3600 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3720 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3840 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=3960 update_area=0 con=0x62e660f2ae50
+[ESP RGB] timer fired=4080 update_area=0 con=0x62e660f2ae50
+Done

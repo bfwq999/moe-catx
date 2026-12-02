@@ -1,0 +1,14 @@
+# ESP-IDF Partition Table
+# Name,   Type, SubType, Offset,  Size, Flags
+# 本板分区表（2026-09-26）：对齐 175c 真机，使用 16MB Flash。
+# 2026-10-19（V20，specs/digital-human design §18.3）：主题资源由「9 个预计算精灵」改为
+# 「单文件资源包（PNG 部件解码为 RGBA8888）」，单包约 5.1MiB，另有时钟主题 1.4MiB + 字体 1.1MiB，
+# 原 7.625MiB assets 装不下。故把 ota_0/ota_1 由 0x420000 收到 0x300000（3MiB；实测 app 仅
+# ~2.0MiB，余量充足），assets 扩为 0x9E0000（9.87MiB），总占用仍为 16MB。
+# littlefs 由 framework::storage::Storage::Init() 挂载于 /assets（按分区标签 "assets" 查找）。
+nvs,      data, nvs,     0x9000,    0x4000,
+otadata,  data, ota,     0xd000,    0x2000,
+phy_init, data, phy,     0xf000,    0x1000,
+ota_0,    app,  ota_0,   0x20000,   0x300000,
+ota_1,    app,  ota_1,   ,          0x300000,
+assets,   data, littlefs,  ,        0x9E0000

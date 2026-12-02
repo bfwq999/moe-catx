@@ -1,0 +1,40 @@
+# QEMU 虚拟板板级参数（REQ-19 / REQ-10）。
+#
+# 板级参数符号统一前缀 CONFIG_BOARD_QEMU_*，由工程根 CMakeLists.txt 合并本目录
+# sdkconfig.defaults 进主 sdkconfig（REQ-19）；不可变硬件常量另见 config.h（BOARD_* 宏）。
+
+menu "Board: QEMU (board_qemu)"
+
+config BOARD_QEMU_PROVISIONING
+    bool "Enable provisioning mode (enter provisioning when no WiFi credential)"
+    default n
+    help
+        QEMU 板配网模式开关（默认关闭）。
+        QEMU 是虚拟以太网环境（无真实 WiFi），开发期默认以太网直连、自动跳过配网态，
+        直接进运行态联网，无需手动配网/跳过。
+        开启：启动时读 NVS 是否有 WiFi 凭据——无凭据则进入配网态、保留以太网供
+              配置页、不主动连云端；有凭据则进入运行态并联网。用于验证配网链路本身。
+        关闭（默认）：以太网直连、永不进配网态（行为等价于原「以太网直连」设备）。
+
+config BOARD_QEMU_CONSOLE_REPL
+    bool "Enable interactive console REPL on UART1"
+    default y
+    help
+        QEMU 板交互式控制台 REPL 开关（默认开启，specs/qemu REQ-7）。
+        开启：在 UART1 上起 esp_console REPL（QEMU 第 2 个 -serial，用户侧 tcp::5557），
+              提供 version / heap / tasks / restart 诊断命令，以及 wake / screen / power /
+              skip / ok / prov 语义输入命令（归一为板级事件后广播）。
+        关闭：不启动 REPL、不引入 console 组件开销，其余板级功能不受影响。
+
+config BOARD_QEMU_MIC_INPUT_GAIN_PCT
+    int "Microphone input gain percentage (applied before OPUS encoding)"
+    range 1 200
+    default 50
+    help
+        采集软件增益（百分比，1~200，默认 50%）。在成帧后、编码前对 PCM 施加并限幅到 int16。
+        QEMU 无 AEC 且宿主（Windows/WSLg）麦克风增益可能偏高，采集常削波到 32768（满幅），
+        直接编码会让服务端 VAD/ASR 收到爆音、误识别。调小本值可压低电平避免削波；
+        环境安静/识别偏小可适当调大（不超过 200）。
+        说话时日志出现 "采集峰值过大" WARN 即提示本值偏高，应在 menuconfig 调小后重新构建。
+
+endmenu

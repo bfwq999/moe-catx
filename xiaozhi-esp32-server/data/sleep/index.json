@@ -1,0 +1,42 @@
+{
+    "assets": [
+        {
+            "id": "rain",
+            "name": "雨夜",
+            "path": "rain",
+            "cover": "sleep_rain.jpg",
+            "pack": "sleep_rain.sltp"
+        },
+        {
+            "id": "fireplace",
+            "name": "壁炉",
+            "path": "fireplace",
+            "cover": "sleep_fireplace.jpg",
+            "pack": "sleep_fireplace.sltp"
+        },
+        {
+            "id": "cafe",
+            "name": "咖啡馆",
+            "path": "cafe",
+            "cover": "sleep_cafe.jpg"
+        },
+        {
+            "id": "forest",
+            "name": "森林",
+            "path": "forest",
+            "cover": "sleep_forest.jpg"
+        },
+        {
+            "id": "ocean",
+            "name": "海浪",
+            "path": "ocean",
+            "cover": "sleep_ocean.jpg"
+        },
+        {
+            "id": "purr",
+            "name": "呼噜",
+            "path": "purr",
+            "cover": "sleep_purr.jpg"
+        }
+    ]
+}

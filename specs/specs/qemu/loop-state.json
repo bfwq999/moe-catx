@@ -1,0 +1,28 @@
+{
+  "feature": "qemu",
+  "component_path": "specs/specs/qemu",
+  "status": "implemented",
+  "currentStep": "IMPLEMENT-DONE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "designReady": true,
+    "note": "20261128_speaking-half-duplex-wake CHK-11 取 A 连带回退：F-9 播报期全双工撤销、AC-13 断言作废改写"
+  },
+  "pendingChangeIds": [
+    "D-CHA-19"
+  ],
+  "openBatch": {
+    "batchId": "20261128_speaking-half-duplex-wake-01",
+    "lifecycle": "frozen",
+    "members": [
+      "AC-13（改写）"
+    ],
+    "frozenAt": "2026-11-28"
+  },
+  "implementation": {
+    "allTasksDone": true,
+    "verification": "qemu 板构建 EXIT=0",
+    "next": "随主组件验收"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "feature": "transport",
+  "component_path": "specs/specs/transport",
+  "status": "done",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": { "note": "见 specify/design.md 与各设计份" },
+  "pendingSteps": [],
+  "lastVerify": {
+    "round": "20261020_transport 结构迁移 + 实现对齐；2026-10-28 结构重写为文档对齐、未复跑验证",
+    "result": "PASS",
+    "note": "REQ-1~22 全部落地闭环（历史 V1~V20 留档，2026-10-16/18 两轮 VERIFY 全 PASS）；运行级条件项（AC-15/AC-21/AC-27-C 轴）SKIPPED(server-unreachable) 不判 FAIL；AC-29 生产挂接为契约预留待 ota F-5 门控（tasks V-c 如实登记）。本轮为文档结构迁移，未复跑任何验证。历史细节见 review/review.md 与台账。"
+  }
+}

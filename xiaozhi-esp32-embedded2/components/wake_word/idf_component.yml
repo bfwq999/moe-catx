@@ -1,0 +1,8 @@
+## 共享唤醒词检测组件（板级无关，依赖 esp-sr）。
+##
+## EspWakeWord 把 WakeNet 模型加载与 PCM 喂入 / 命中检测收敛在此，供各板级 WakeDevice 复用，
+## 避免每板重复实现（REQ-6：物理层随板替换，但 WakeNet 算法本身板级无关）。
+## 框架组件 framework 保持板级无关、不依赖 esp-sr；本组件承载 esp-sr 依赖。
+dependencies:
+  espressif/esp-sr:
+    version: "~2.4.6"

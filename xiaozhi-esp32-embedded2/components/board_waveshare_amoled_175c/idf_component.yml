@@ -1,0 +1,13 @@
+## 板级专有依赖声明（REQ-19：板特有内容随板组件走）。
+##
+## espressif/esp_lcd_co5300 提供 CO5300 QSPI AMOLED 面板驱动（面板创建 / vendor 初始化 /
+## 整屏刷新）。与 xiaozhi-esp32-embedded 的 1.75C 板使用同一组件（同源、同版本线）。
+## 只有被选中的板组件参与构建，故 QEMU 板不会拿到该依赖。
+dependencies:
+  espressif/esp_lcd_co5300:
+    version: ^2.0.3
+  ## waveshare/esp_lcd_touch_cst9217：CST9217 电容触摸驱动（从机地址 0x5A 内置宏；
+  ## 与参考工程 xiaozhi-esp32-embedded 1.75 板同源同版本线，20261025_touch-wake）。
+  waveshare/esp_lcd_touch_cst9217:
+    version: ^1.0.3
+

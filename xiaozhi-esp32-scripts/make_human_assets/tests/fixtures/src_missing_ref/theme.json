@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "theme_id": "rigtest-min",
+    "name": "MIN",
+    "version": 3,
+    "engine": "rig/v3",
+    "logic_size": [
+      64,
+      64
+    ]
+  },
+  "parameters": [
+    {
+      "name": "OpenAmt",
+      "min": 0,
+      "max": 1,
+      "neutral": 1
+    },
+    {
+      "name": "ShiftX",
+      "min": -1,
+      "max": 1,
+      "neutral": 0,
+      "group": "lid"
+    },
+    {
+      "name": "WhichFace",
+      "min": 0,
+      "max": 1,
+      "neutral": 0,
+      "discrete": true
+    }
+  ],
+  "derived": [
+    {
+      "name": "OpenEff",
+      "op": "mul",
+      "of": [
+        "OpenAmt"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "param": "WhichFace",
+      "part": "brows",
+      "prop": "frame",
+      "map": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "param": "OpenEff",
+      "part": "window",
+      "prop": "shape",
+      "key": "shut",
+      "curve": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "param": "ShiftX",
+      "part": "pupil",
+      "prop": "tx",
+      "scale": 8
+    }
+  ],
+  "expressions": {
+    "CALM": {
+      "levels": {
+        "H": {
+          "params": {
+            "OpenAmt": 1,
+            "ShiftX": 0,
+            "WhichFace": 0
+          }
+        }
+      }
+    },
+    "BLINKish": {
+      "levels": {
+        "H": {
+          "params": {
+            "OpenAmt": 0,
+            "WhichFace": 1
+          }
+        }
+      },
+      "timing": {
+        "in_ms": 100,
+        "hold_ms": 200,
+        "out_ms": 100
+      }
+    }
+  },
+  "behaviors": [
+    {
+      "id": "tick",
+      "type": "pulse",
+      "param": "OpenAmt",
+      "interval_ms": [
+        1000,
+        2000
+      ],
+      "dur_ms": 100,
+      "rise": 0.5
+    }
+  ],
+  "commands": {
+    "touch:left": {
+      "expression": "BLINKish",
+      "level": "H"
+    }
+  }
+}

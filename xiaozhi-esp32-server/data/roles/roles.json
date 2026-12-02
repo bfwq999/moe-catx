@@ -1,0 +1,11 @@
+[
+  { "id": 1, "name": "豆豆", "gender": "male", "age_tier": "infant", "personality_tags": ["活泼", "暖心"], "persona_note": null, "enabled": true, "prompt_file": "豆豆.md" },
+  { "id": 2, "name": "糖糖", "gender": "female", "age_tier": "infant", "personality_tags": ["温柔", "元气"], "persona_note": null, "enabled": true, "prompt_file": "糖糖.md" },
+  { "id": 3, "name": "皮皮", "gender": "male", "age_tier": "child", "personality_tags": ["活泼", "幽默"], "persona_note": null, "enabled": true, "prompt_file": "皮皮.md" },
+  { "id": 4, "name": "朵朵", "gender": "female", "age_tier": "child", "personality_tags": ["温柔", "元气"], "persona_note": null, "enabled": true, "prompt_file": "朵朵.md" },
+  { "id": 5, "name": "阿哲", "gender": "male", "age_tier": "teen", "personality_tags": ["幽默", "毒舌"], "persona_note": null, "enabled": true, "prompt_file": "阿哲.md" },
+  { "id": 6, "name": "小雨", "gender": "female", "age_tier": "youth", "personality_tags": ["温柔", "暖心"], "persona_note": null, "enabled": true, "prompt_file": "小雨.md" },
+  { "id": 7, "name": "老周", "gender": "male", "age_tier": "middle", "personality_tags": ["冷静", "幽默"], "persona_note": null, "enabled": true, "prompt_file": "老周.md" },
+  { "id": 8, "name": "梅姨", "gender": "female", "age_tier": "senior", "personality_tags": ["暖心", "温柔"], "persona_note": null, "enabled": true, "prompt_file": "梅姨.md" },
+  { "id": 9, "name": "莉莉老师", "gender": "female", "age_tier": "youth", "personality_tags": ["温柔", "暖心"], "persona_note": null, "enabled": true, "prompt_file": "莉莉老师.md" }
+]

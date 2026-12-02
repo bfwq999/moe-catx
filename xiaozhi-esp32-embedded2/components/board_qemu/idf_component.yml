@@ -1,0 +1,21 @@
+## 板级专有依赖声明（REQ-19：板特有内容随板组件走；REQ-37：QEMU 虚拟显示通路）。
+##
+## espressif/esp_lcd_qemu_rgb 提供 QEMU 虚拟 RGB 面板驱动：面板创建、线性帧缓冲获取、
+## 整屏刷新。与 xiaozhi-esp32-embedded 的 QEMU 板使用同一组件（同源、同版本线），
+## 只有被选中的板组件参与构建，故真机板不会拿到该依赖。
+dependencies:
+  espressif/esp_lcd_qemu_rgb:
+    version: ^1.0.2
+  # 78/esp-ml307：WebSocket/TCP 传输栈（EspNetwork）。与 embedded 同源同版本线，
+  # 提供 NetworkInterface::CreateWebSocket，使板级能向上层暴露 WebSocket 能力
+  # （REQ-1 websocket2）。仅选中本板时参与构建。
+  #
+  # override_path（REQ-21 / AC-21 / T20 第七轮）：受管组件 managed_components/78__esp-ml307
+  # 一律不就地修改（idf.py reconfigure / 换机都会覆盖，且违反受管组件不可编辑约束）。
+  # 上游 3.7.3 的建连失败路径存在资源泄漏（握手超时后接收任务永久阻塞在 recv()、socket 与
+  # 任务泄漏，累积后 lwIP socket 耗尽导致设备永久不可连），故把源码 vendor 化到
+  # components/esp_ml307/ 并在其上修复。组件名与 `REQUIRES esp-ml307` 口径均不变。
+  78/esp-ml307:
+    version: ^3.6.6
+    override_path: ../78__esp-ml307
+

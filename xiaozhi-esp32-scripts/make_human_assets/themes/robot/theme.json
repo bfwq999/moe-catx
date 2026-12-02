@@ -1,0 +1,498 @@
+{
+  "meta": {
+    "theme_id": "robot",
+    "name": "ROBOT",
+    "version": 3,
+    "engine": "rig/v3",
+    "logic_size": [
+      360,
+      360
+    ]
+  },
+  "parameters": [
+    {
+      "name": "RoboEyeOpen",
+      "min": 0,
+      "max": 1,
+      "neutral": 1
+    },
+    {
+      "name": "RoboBlink",
+      "min": 0,
+      "max": 1,
+      "neutral": 0,
+      "discrete": true
+    },
+    {
+      "name": "RoboMouth",
+      "min": 0,
+      "max": 2,
+      "neutral": 0,
+      "discrete": true
+    },
+    {
+      "name": "RoboCheek",
+      "min": 0,
+      "max": 1,
+      "neutral": 0
+    },
+    {
+      "name": "RoboLean",
+      "min": -1,
+      "max": 1,
+      "neutral": 0
+    },
+    {
+      "name": "RoboGlow",
+      "min": 0,
+      "max": 1,
+      "neutral": 1
+    }
+  ],
+  "derived": [
+    {
+      "name": "RoboEyeEff",
+      "op": "mul",
+      "of": [
+        "RoboEyeOpen"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "bg",
+      "image": "assets/bg.png",
+      "place": [
+        0,
+        0,
+        360,
+        360
+      ],
+      "z": 0,
+      "locked": true
+    },
+    {
+      "id": "botgrp",
+      "z": 5
+    },
+    {
+      "id": "antenna",
+      "parent": "botgrp",
+      "image": "assets/antenna.png",
+      "place": [
+        174,
+        12,
+        12,
+        44
+      ],
+      "z": 6
+    },
+    {
+      "id": "bulb",
+      "parent": "botgrp",
+      "image": "assets/bulb.png",
+      "place": [
+        166,
+        0,
+        28,
+        28
+      ],
+      "z": 7
+    },
+    {
+      "id": "head",
+      "parent": "botgrp",
+      "image": "assets/head.png",
+      "place": [
+        40,
+        40,
+        280,
+        280
+      ],
+      "z": 10
+    },
+    {
+      "id": "visor",
+      "parent": "botgrp",
+      "image": "assets/visor.png",
+      "place": [
+        55,
+        118,
+        250,
+        100
+      ],
+      "z": 20
+    },
+    {
+      "id": "bolt_l",
+      "parent": "botgrp",
+      "image": "assets/bolt.png",
+      "place": [
+        54,
+        56,
+        20,
+        20
+      ],
+      "z": 15
+    },
+    {
+      "id": "bolt_r",
+      "parent": "botgrp",
+      "image": "assets/bolt.png",
+      "place": [
+        286,
+        56,
+        20,
+        20
+      ],
+      "z": 15
+    },
+    {
+      "id": "cheek_l",
+      "parent": "botgrp",
+      "image": "assets/cheek.png",
+      "place": [
+        72,
+        214,
+        60,
+        30
+      ],
+      "z": 22
+    },
+    {
+      "id": "cheek_r",
+      "parent": "botgrp",
+      "image": "assets/cheek.png",
+      "place": [
+        228,
+        214,
+        60,
+        30
+      ],
+      "z": 22
+    },
+    {
+      "id": "eye_l",
+      "parent": "botgrp",
+      "z": 30,
+      "frame": "open",
+      "fade_ms": 60,
+      "frames": {
+        "open": {
+          "image": "assets/eye_open.png",
+          "place": [
+            98,
+            146,
+            72,
+            72
+          ]
+        },
+        "shut": {
+          "image": "assets/eye_shut.png",
+          "place": [
+            98,
+            146,
+            72,
+            72
+          ]
+        }
+      }
+    },
+    {
+      "id": "eye_r",
+      "parent": "botgrp",
+      "z": 30,
+      "frame": "open",
+      "fade_ms": 60,
+      "frames": {
+        "open": {
+          "image": "assets/eye_open.png",
+          "place": [
+            190,
+            146,
+            72,
+            72
+          ]
+        },
+        "shut": {
+          "image": "assets/eye_shut.png",
+          "place": [
+            190,
+            146,
+            72,
+            72
+          ]
+        }
+      }
+    },
+    {
+      "id": "mouth",
+      "parent": "botgrp",
+      "z": 30,
+      "frame": "line",
+      "fade_ms": 40,
+      "frames": {
+        "line": {
+          "image": "assets/mouth_line.png",
+          "place": [
+            120,
+            236,
+            120,
+            40
+          ]
+        },
+        "smile": {
+          "image": "assets/mouth_smile.png",
+          "place": [
+            120,
+            236,
+            120,
+            40
+          ]
+        },
+        "open": {
+          "image": "assets/mouth_open.png",
+          "place": [
+            120,
+            236,
+            120,
+            40
+          ]
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "param": "RoboEyeEff",
+      "part": "eye_l",
+      "prop": "alpha",
+      "curve": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "param": "RoboEyeEff",
+      "part": "eye_r",
+      "prop": "alpha",
+      "curve": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "param": "RoboBlink",
+      "part": "eye_l",
+      "prop": "frame",
+      "map": [
+        "open",
+        "shut"
+      ]
+    },
+    {
+      "param": "RoboBlink",
+      "part": "eye_r",
+      "prop": "frame",
+      "map": [
+        "open",
+        "shut"
+      ]
+    },
+    {
+      "param": "RoboMouth",
+      "part": "mouth",
+      "prop": "frame",
+      "map": [
+        "line",
+        "smile",
+        "open"
+      ]
+    },
+    {
+      "param": "RoboCheek",
+      "part": "cheek_l",
+      "prop": "alpha",
+      "scale": 1
+    },
+    {
+      "param": "RoboCheek",
+      "part": "cheek_r",
+      "prop": "alpha",
+      "scale": 1
+    },
+    {
+      "param": "RoboLean",
+      "part": "botgrp",
+      "prop": "tx",
+      "scale": 12
+    },
+    {
+      "param": "RoboGlow",
+      "part": "bulb",
+      "prop": "alpha",
+      "scale": 1
+    }
+  ],
+  "expressions": {
+    "CALM": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 1,
+            "RoboBlink": 0,
+            "RoboMouth": 0,
+            "RoboCheek": 0,
+            "RoboLean": 0,
+            "RoboGlow": 1
+          }
+        }
+      }
+    },
+    "HAPPY": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 1,
+            "RoboBlink": 0,
+            "RoboMouth": 1,
+            "RoboCheek": 1,
+            "RoboLean": 0,
+            "RoboGlow": 1
+          }
+        }
+      }
+    },
+    "SAD": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 0.6,
+            "RoboBlink": 0,
+            "RoboMouth": 0,
+            "RoboCheek": 0,
+            "RoboLean": -1,
+            "RoboGlow": 1
+          }
+        }
+      }
+    },
+    "ANGRY": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 0.8,
+            "RoboBlink": 0,
+            "RoboMouth": 0,
+            "RoboCheek": 0.4,
+            "RoboLean": 1,
+            "RoboGlow": 1
+          }
+        }
+      }
+    },
+    "SURPRISED": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 1,
+            "RoboBlink": 0,
+            "RoboMouth": 2,
+            "RoboCheek": 0,
+            "RoboLean": 0,
+            "RoboGlow": 1
+          }
+        }
+      }
+    },
+    "SLEEP": {
+      "levels": {
+        "H": {
+          "params": {
+            "RoboEyeOpen": 0,
+            "RoboBlink": 1,
+            "RoboMouth": 0,
+            "RoboCheek": 0,
+            "RoboLean": 0,
+            "RoboGlow": 0.2
+          }
+        }
+      }
+    }
+  },
+  "behaviors": [
+    {
+      "id": "robo_blink",
+      "type": "pulse",
+      "param": "RoboEyeOpen",
+      "interval_ms": [
+        1800,
+        3200
+      ],
+      "dur_ms": 120,
+      "rise": 0.35
+    }
+  ],
+  "commands": {
+    "touch:left": {
+      "expression": "SURPRISED",
+      "level": "H"
+    }
+  },
+  "cards": [
+    {
+      "symbol": "😶",
+      "name": "neutral",
+      "desc": "平静、自然对话状态",
+      "expr": "CALM",
+      "standard": "calm"
+    },
+    {
+      "symbol": "🙂",
+      "name": "smile",
+      "desc": "开心、愉快",
+      "expr": "HAPPY",
+      "standard": "joy"
+    },
+    {
+      "symbol": "😔",
+      "name": "sad",
+      "desc": "低落、难过",
+      "expr": "SAD",
+      "standard": "sad"
+    },
+    {
+      "symbol": "😠",
+      "name": "angry",
+      "desc": "生气、不满",
+      "expr": "ANGRY",
+      "standard": "angry"
+    },
+    {
+      "symbol": "😲",
+      "name": "surprised",
+      "desc": "惊讶、意外",
+      "expr": "SURPRISED",
+      "standard": "surprise"
+    },
+    {
+      "symbol": "😪",
+      "name": "zzz",
+      "desc": "睡着、休眠中",
+      "expr": "SLEEP",
+      "standard": "calm"
+    }
+  ]
+}

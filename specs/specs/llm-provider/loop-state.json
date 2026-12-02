@@ -1,0 +1,38 @@
+{
+  "feature": "llm-provider",
+  "currentStep": "CONVERGE_DONE",
+  "status": "review",
+  "specState": {
+    "spec": "specs/specs/llm-provider/specify/spec.md",
+    "frCount": 1,
+    "acCount": 5,
+    "designReady": true
+  },
+  "planState": {
+    "架构取向": "配置显式覆盖 + 平台域兜底，双轨合一于请求出口单点装配（_apply_thinking_disabled）",
+    "关键契约": "LLM 配置键 enable_thinking（宽松布尔解析、非法告警回退）；显式配置经 extra_body 以 enable_thinking 布尔语义下发并跳过域注入；未配置路径行为零变更"
+  },
+  "pendingSteps": [
+    {
+      "step": "⑤ 人工终审（review.md 回填 + 合入审批）",
+      "status": "pending",
+      "dependsOn": [],
+      "outputs": [
+        "review/review.md"
+      ]
+    },
+    {
+      "step": "⑥ 用户验收（真实推理型模型联调，quickstart 联调段）",
+      "status": "pending",
+      "dependsOn": [],
+      "outputs": [
+        "test-report"
+      ]
+    }
+  ],
+  "lastVerify": {
+    "round": 2,
+    "result": "PASS",
+    "note": "单测 24/24 PASS（AC-1~AC-5 全覆盖）；全量回归 243 passed + 2 既有失败（db_migration，stash 复跑证实与本改动无关）；集成点缺口 0；证据见 changes/20261101_llm-thinking-config report 第 2 轮"
+  }
+}

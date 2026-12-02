@@ -1,0 +1,36 @@
+{
+  "feature": "framework",
+  "component_path": "specs/specs/framework",
+  "status": "implementing",
+  "currentStep": "IMPLEMENT",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "见 specify/design.md 与各设计份"
+  },
+  "pendingSteps": [
+    {
+      "step": "IMPLEMENT(20261101_task-launcher)",
+      "status": "待进入",
+      "dependsOn": [
+        "SPEC 设计出口卡点通过"
+      ],
+      "outputs": [
+        "framework task 子层（TaskSpec/Launch/注册表/TaskMon）",
+        "26 处创建点迁移（原值平移）",
+        "check_task_caps.sh 扩展",
+        "UT-77/UT-78",
+        "八组件迁移任务"
+      ]
+    }
+  ],
+  "lastVerify": {
+    "round": "SPEC-20261101_task-launcher",
+    "result": "设计出口卡点通过：CHK-2~5/DEC-7~9 全采纳，api §8 + data-model §10 契约冻结，IP 缺口 0，报告落盘",
+    "note": "实现未开始；spec F-9 AC-74~79 状态=未执行"
+  }
+}

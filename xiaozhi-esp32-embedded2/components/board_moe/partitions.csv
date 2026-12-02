@@ -1,0 +1,19 @@
+# ESP-IDF Partition Table
+# Name,   Type, SubType, Offset,  Size, Flags
+# 本板分区表（REQ-4 / REQ-38）：OTA 双槽布局 + littlefs 数据分区 assets（上游约定：
+# 分区 assets + 挂载 /assets，与 board_qemu / board_waveshare_amoled_175c 同名，
+# 共享 framework::storage 的挂载标签，避免 "partition assets could not be found"）。
+# Flash 容量：ESP32-S3-WROOM-1U-N16R8 = 16MB。
+#
+# ota 槽取 0x3F0000（3.875MiB）：先由 0x3f0000 扩至 0x420000（无条件嵌入 9 个 PAOPAO 数字人
+# 二进制资源约 2.3MiB，specs/digital-human REQ-6/AC-6）；20261025_wake-model 因本地唤醒模型
+# 出厂预置（specs/specs/wake REQ-23，assets 需 ~286KiB + littlefs 块元数据）压缩双槽至 0x3F0000
+# ——ota_0 结束 0x410000 恰 64KiB 对齐（app 分区对齐约束，无空洞），ota_1 结束 0x800000，
+# assets 独享整 8MiB（0x800000~0x1000000，与 board_qemu 同几何）。当前 app 实测 ≈2.31MiB
+# （数字人资源已外置 assets），单槽余量 ≈1.57MiB；历史峰值 3.58MiB 下仍余 ≈0.3MiB。
+nvs,      data, nvs,     0x9000,    0x4000,
+otadata,  data, ota,     0xd000,    0x2000,
+phy_init, data, phy,     0xf000,    0x1000,
+ota_0,    app,  ota_0,   0x20000,   0x3F0000,
+ota_1,    app,  ota_1,   ,          0x3F0000,
+assets,   data, littlefs,  0x800000,  0x800000

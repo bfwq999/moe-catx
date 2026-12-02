@@ -1,0 +1,60 @@
+{
+  "_comment": "上行 hello 信封样例（specs/specs/transport REQ-8 / REQ-17~REQ-21；原载 specs/transport，20261020_transport 迁移复制，内容逐字节未改）。外层信封 {session_id,type,payload} 为 2026-10-16 既有格式；payload 内 version/features/transport/audio_params 四组字段与下沉前逐字段一致（REQ-21），mcp_tools 为本增量新增可选字段（契约见 specs/specs/mcp/ artifacts/hello-mcp-tools-example.json）。",
+  "envelope": {
+    "session_id": "",
+    "type": "hello",
+    "payload": {
+      "version": 1,
+      "features": {
+        "mcp": true,
+        "aec": false
+      },
+      "transport": "websocket",
+      "audio_params": {
+        "format": "opus",
+        "sample_rate": 16000,
+        "channels": 1,
+        "frame_duration": 60
+      },
+      "mcp_tools": [
+        {
+          "name": "device.set_volume",
+          "description": "设置设备扬声器音量(0-100)，越界自动夹紧，重启后保留",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "volume": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 60
+              }
+            },
+            "required": ["volume"]
+          }
+        }
+      ]
+    }
+  },
+  "baseline_2026_10_16": {
+    "_comment": "下沉前（XiaozhiProtocol::BuildHelloMessage）的 payload 字段集合，用于 AC-26 逐字段比对：键名零增删零改名，仅新增可选键 mcp_tools。",
+    "payload": {
+      "version": 1,
+      "features": {
+        "mcp": true,
+        "aec": false
+      },
+      "transport": "websocket",
+      "audio_params": {
+        "format": "opus",
+        "sample_rate": 16000,
+        "channels": 1,
+        "frame_duration": 60
+      }
+    }
+  },
+  "downlink_server_hello_flat": {
+    "_comment": "服务端回包仍为旧平铺格式（connection.py welcome_msg = config['xiaozhi'] + session_id），通道层按双模解析（AC-25①）：顶层优先、audio_params 子对象回退。",
+    "raw": "{\"type\": \"hello\", \"version\": 1, \"transport\": \"websocket\", \"audio_params\": {\"format\": \"opus\", \"sample_rate\": 16000, \"channels\": 1, \"frame_duration\": 60}, \"session_id\": \"c9dd3ea7-2c0c-47b5-bbab-ace115c7a767\"}"
+  }
+}

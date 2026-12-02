@@ -1,0 +1,315 @@
+{
+  "themes": [
+    {
+      "id": "robot",
+      "name": "ROBOT",
+      "file": "robot.bin",
+      "cover": "covers/robot.png",
+      "expressions": [
+        {
+          "id": "CALM",
+          "name": "CALM",
+          "icon": "previews/robot/CALM.png"
+        },
+        {
+          "id": "HAPPY",
+          "name": "HAPPY",
+          "icon": "previews/robot/HAPPY.png"
+        },
+        {
+          "id": "SAD",
+          "name": "SAD",
+          "icon": "previews/robot/SAD.png"
+        },
+        {
+          "id": "ANGRY",
+          "name": "ANGRY",
+          "icon": "previews/robot/ANGRY.png"
+        },
+        {
+          "id": "SURPRISED",
+          "name": "SURPRISED",
+          "icon": "previews/robot/SURPRISED.png"
+        },
+        {
+          "id": "SLEEP",
+          "name": "SLEEP",
+          "icon": "previews/robot/SLEEP.png"
+        }
+      ],
+      "status": "free",
+      "member_only": false,
+      "cards": [
+        {
+          "symbol": "😶",
+          "name": "neutral",
+          "desc": "平静、自然对话状态",
+          "expr": "CALM",
+          "standard": "calm"
+        },
+        {
+          "symbol": "🙂",
+          "name": "smile",
+          "desc": "开心、愉快",
+          "expr": "HAPPY",
+          "standard": "joy"
+        },
+        {
+          "symbol": "😔",
+          "name": "sad",
+          "desc": "低落、难过",
+          "expr": "SAD",
+          "standard": "sad"
+        },
+        {
+          "symbol": "😠",
+          "name": "angry",
+          "desc": "生气、不满",
+          "expr": "ANGRY",
+          "standard": "angry"
+        },
+        {
+          "symbol": "😲",
+          "name": "surprised",
+          "desc": "惊讶、意外",
+          "expr": "SURPRISED",
+          "standard": "surprise"
+        },
+        {
+          "symbol": "😪",
+          "name": "zzz",
+          "desc": "睡着、休眠中",
+          "expr": "SLEEP",
+          "standard": "calm"
+        }
+      ]
+    },
+    {
+      "id": "paopao",
+      "name": "PAOPAO",
+      "file": "emote.bin",
+      "cover": "covers/paopao.png",
+      "expressions": [
+        {
+          "id": "HAPPY",
+          "name": "HAPPY",
+          "icon": "previews/paopao/HAPPY.png"
+        },
+        {
+          "id": "WINK",
+          "name": "WINK",
+          "icon": "previews/paopao/WINK.png"
+        },
+        {
+          "id": "HEART_EYES",
+          "name": "HEART_EYES",
+          "icon": "previews/paopao/HEART_EYES.png"
+        },
+        {
+          "id": "STAR_EYES",
+          "name": "STAR_EYES",
+          "icon": "previews/paopao/STAR_EYES.png"
+        },
+        {
+          "id": "SHY",
+          "name": "SHY",
+          "icon": "previews/paopao/SHY.png"
+        },
+        {
+          "id": "WRONGED",
+          "name": "WRONGED",
+          "icon": "previews/paopao/WRONGED.png"
+        },
+        {
+          "id": "CUTE_ANGRY",
+          "name": "CUTE_ANGRY",
+          "icon": "previews/paopao/CUTE_ANGRY.png"
+        },
+        {
+          "id": "DAZE",
+          "name": "DAZE",
+          "icon": "previews/paopao/DAZE.png"
+        },
+        {
+          "id": "DROWSY",
+          "name": "DROWSY",
+          "icon": "previews/paopao/DROWSY.png"
+        },
+        {
+          "id": "SLEEP",
+          "name": "SLEEP",
+          "icon": "previews/paopao/SLEEP.png"
+        },
+        {
+          "id": "LISTENING",
+          "name": "LISTENING",
+          "icon": "previews/paopao/LISTENING.png"
+        },
+        {
+          "id": "LOW_BATTERY",
+          "name": "LOW_BATTERY",
+          "icon": "previews/paopao/LOW_BATTERY.png"
+        },
+        {
+          "id": "WINK_LEFT",
+          "name": "WINK_LEFT",
+          "icon": "previews/paopao/WINK_LEFT.png"
+        },
+        {
+          "id": "WINK_RIGHT",
+          "name": "WINK_RIGHT",
+          "icon": "previews/paopao/WINK_RIGHT.png"
+        },
+        {
+          "id": "DIZZY",
+          "name": "DIZZY",
+          "icon": "previews/paopao/DIZZY.png"
+        }
+      ],
+      "status": "factory",
+      "member_only": false,
+      "cards": [
+        {
+          "symbol": "🙂",
+          "name": "smile",
+          "desc": "心情愉悦、友好微笑",
+          "expr": "HAPPY",
+          "standard": "joy"
+        },
+        {
+          "symbol": "😆",
+          "name": "laughing",
+          "desc": "开怀大笑、被逗乐",
+          "expr": "HAPPY",
+          "standard": "joy"
+        },
+        {
+          "symbol": "😉",
+          "name": "wink",
+          "desc": "俏皮眨眼、轻松打趣",
+          "expr": "WINK",
+          "standard": "joy"
+        },
+        {
+          "symbol": "😍",
+          "name": "adoring",
+          "desc": "喜爱、被萌到、满眼爱心",
+          "expr": "HEART_EYES",
+          "standard": "love"
+        },
+        {
+          "symbol": "😘",
+          "name": "kiss",
+          "desc": "亲亲、表达爱意与亲密",
+          "expr": "HEART_EYES",
+          "standard": "love"
+        },
+        {
+          "symbol": "😲",
+          "name": "surprised",
+          "desc": "惊喜、眼前一亮",
+          "expr": "STAR_EYES",
+          "standard": "surprise"
+        },
+        {
+          "symbol": "😱",
+          "name": "shocked",
+          "desc": "震惊、难以置信",
+          "expr": "STAR_EYES",
+          "standard": "surprise"
+        },
+        {
+          "symbol": "😳",
+          "name": "shy",
+          "desc": "害羞、不好意思",
+          "expr": "SHY",
+          "standard": "love"
+        },
+        {
+          "symbol": "😔",
+          "name": "sad",
+          "desc": "委屈、低落",
+          "expr": "WRONGED",
+          "standard": "sad"
+        },
+        {
+          "symbol": "😭",
+          "name": "crying",
+          "desc": "伤心大哭、泪目",
+          "expr": "WRONGED",
+          "standard": "sad"
+        },
+        {
+          "symbol": "😠",
+          "name": "angry",
+          "desc": "生气、不满、嘟嘴瞪眼",
+          "expr": "CUTE_ANGRY",
+          "standard": "angry"
+        },
+        {
+          "symbol": "🤔",
+          "name": "thinking",
+          "desc": "思考、疑惑、发呆",
+          "expr": "DAZE",
+          "standard": "calm"
+        },
+        {
+          "symbol": "🙄",
+          "name": "eyeroll",
+          "desc": "无语、翻白眼",
+          "expr": "DAZE",
+          "standard": "sad"
+        },
+        {
+          "symbol": "😴",
+          "name": "sleepy",
+          "desc": "困倦、打瞌睡",
+          "expr": "DROWSY",
+          "standard": "calm"
+        },
+        {
+          "symbol": "😪",
+          "name": "zzz",
+          "desc": "睡着了、休息中",
+          "expr": "SLEEP",
+          "standard": "calm"
+        },
+        {
+          "symbol": "📢",
+          "name": "voice",
+          "desc": "正在聆听、专注听你说话",
+          "expr": "LISTENING",
+          "standard": "calm"
+        },
+        {
+          "symbol": "🔋",
+          "name": "battery",
+          "desc": "电量不足、提醒充电",
+          "expr": "LOW_BATTERY",
+          "standard": "calm"
+        },
+        {
+          "symbol": "😜",
+          "name": "playful",
+          "desc": "俏皮吐舌眨眼（左）",
+          "expr": "WINK_LEFT",
+          "standard": "joy"
+        },
+        {
+          "symbol": "🤪",
+          "name": "zany",
+          "desc": "搞怪单眼眨（右）",
+          "expr": "WINK_RIGHT",
+          "standard": "joy"
+        },
+        {
+          "symbol": "😵",
+          "name": "dizzy",
+          "desc": "晕乎乎、眼花缭乱",
+          "expr": "DIZZY",
+          "standard": "calm"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# 仓库行尾规范（Git 属性）
+#
+# 背景：本机 core.autocrlf=true 时，Git 检出（checkout）会把 LF 文本转成 CRLF，
+# 于是仓库中本为 LF 的 shell 脚本在 Linux 工作区落成 CRLF，导致：
+#   1) bash xxx.sh 报 $'\r': command not found（每行末尾多一个 \r）；
+#   2) shebang 行变成 #!/bin/bash\r → 直接 ./xxx.sh 报 "required file not found"；
+#   3) set -u 之类的内建命令因参数带 \r 而报 "invalid option"。
+# 典型受害脚本：xiaozhi-esp32-embedded2/test/run_all_host_tests.sh（host 单测统一入口）、
+# test/boot/*.sh、main/assets/mkstorageimg/build.sh（构建期每次打印报错行）。
+#
+# 处置：shell 脚本始终以 LF 落盘（eol=lf）。该属性优先于 core.autocrlf，
+# 无论检出方的 autocrlf 如何设置，.sh 拿到的都是 LF；
+# text 负责入库规范化（仓库内统一存 LF，避免跨平台行尾 diff 噪音）。
+#
+# 说明：只约束 .sh（其余文本类型沿用各自平台既有行为，避免大范围无关 diff）。
+*.sh text eol=lf

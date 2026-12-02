@@ -1,0 +1,10 @@
+0e9d2ae0b5179419a4da9f7df8c5ad33:
+  file_path: config/assets/wakeup_words/0e9d2ae0b5179419a4da9f7df8c5ad33.wav
+  text: 我在这里，等候您的指令。
+  time: 1795523532.2878501
+  voice: zm_010
+ed76d459636c2481aec828516c1b4f54:
+  file_path: config/assets/wakeup_words/ed76d459636c2481aec828516c1b4f54.wav
+  text: 请您说出指令吧。
+  time: 1787386545.6631029
+  voice: zh-CN-XiaoxiaoNeural

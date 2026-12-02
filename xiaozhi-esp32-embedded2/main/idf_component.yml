@@ -1,0 +1,27 @@
+## IDF Component Manager Manifest File
+dependencies:
+  ## Required IDF version
+  idf:
+    version: '>=4.1.0'
+  # # Put list of dependencies here
+  # # For components maintained by Espressif:
+  # component: "~1.0.0"
+  # # For 3rd party components:
+  # username/component: ">=1.0.0,<2.0.0"
+  # username2/component2:
+  #   version: "~1.0.0"
+  #   # For transient dependencies `public` flag can be set.
+  #   # `public` flag doesn't have an effect dependencies of the `main` component.
+  #   # All dependencies of `main` are public by default.
+  #   public: true
+  espressif/cjson: '*'
+  espressif/esp_audio_codec: '*'
+  # esp-sr：AFE 声学前端（AEC 回声消除 + VAD），F-18 全双工 barge-in 的算法底座
+  # （20261114_full-duplex-voice / T-21；20261116_qemu-afe 扩至 qemu 板；20261122_vadnet-bargein
+  # VAD 升级 vadnet 神经模型）。vadnet1_medium 模型随唤醒词统一 SR 模型根（/assets/wake_word，
+  # MODEL_IN_SDCARD 目录模式）由板级 EspWakeWord 物化进 esp-sr 单例，AFE 按名取用；缺失时
+  # 回退 WebRTC VAD（纯算法）——不使用 srmodels.bin / model 分区，分区表零变更。
+  espressif/esp-sr: "~2.4.6"
+  # 睡眠表盘底图 JPEG 解码（sleep 增量，T-1）：解码 360×360 baseline JPEG 底图，
+  # 输出 RGB565 LE（与参考工程 sleep_dial.cc 同一套 jpeg_dec_* API）。
+  espressif/esp_new_jpeg: '*'

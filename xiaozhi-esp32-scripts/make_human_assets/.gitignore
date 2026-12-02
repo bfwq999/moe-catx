@@ -1,0 +1,2 @@
+# 预览产物（PNG 帧序列 + 循环 GIF）：由 make_human_assets.py --preview 自动生成，可随时重跑再生
+preview/

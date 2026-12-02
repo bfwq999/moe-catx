@@ -1,0 +1,51 @@
+=== [host-test] alarm ===
+[ OK ] alarm
+=== [host-test] ambient_light ===
+[ OK ] ambient_light
+=== [host-test] auth ===
+[ OK ] auth
+=== [host-test] clock ===
+[FAIL] clock：ctest 未全绿（/home/leiyf/esp/xiaozhi-esp32-ambient-light/xiaozhi-esp32-embedded2/build/test_reports/clock.ctest.log）
+=== [host-test] codec ===
+[ OK ] codec
+=== [host-test] device_state ===
+[ OK ] device_state
+=== [host-test] digital_human ===
+[FAIL] digital_human：ctest 未全绿（/home/leiyf/esp/xiaozhi-esp32-ambient-light/xiaozhi-esp32-embedded2/build/test_reports/digital_human.ctest.log）
+=== [host-test] display_font ===
+[ OK ] display_font
+=== [host-test] interaction_memory ===
+[ OK ] interaction_memory
+=== [host-test] mcp ===
+[ OK ] mcp
+=== [host-test] message ===
+[ OK ] message
+=== [host-test] music_playback ===
+[ OK ] music_playback
+=== [host-test] network ===
+[ OK ] network
+=== [host-test] receive_task_caps ===
+[ OK ] receive_task_caps
+=== [host-test] screen_brightness ===
+[ OK ] screen_brightness
+=== [host-test] sleep ===
+[ OK ] sleep
+=== [host-test] sound_volume ===
+[ OK ] sound_volume
+=== [host-test] state ===
+[ OK ] state
+=== [host-test] storage ===
+[ OK ] storage
+=== [host-test] task ===
+[ OK ] task
+=== [host-test] tcp_callback_mutex ===
+[ OK ] tcp_callback_mutex
+=== [host-test] xiaozhi ===
+[ OK ] xiaozhi
+
+==================== host 单测汇总 ====================
+总计模块: 22
+通过    :  alarm ambient_light auth codec device_state display_font interaction_memory mcp message music_playback network receive_task_caps screen_brightness sleep sound_volume state storage task tcp_callback_mutex xiaozhi
+测试失败:  clock digital_human
+报告目录: /home/leiyf/esp/xiaozhi-esp32-ambient-light/xiaozhi-esp32-embedded2/build/test_reports
+======================================================

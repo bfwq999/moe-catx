@@ -1,0 +1,19 @@
+{
+  "name": "xiaozhi-human-preview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "数字人主题预览器：直接预览 make_human_assets/themes 下的主题源，支持多主题切换",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5176",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4176",
+    "typecheck": "tsc --noEmit",
+    "validate": "node tests/validate.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.4.4"
+  },
+  "engines": { "node": ">=18" }
+}

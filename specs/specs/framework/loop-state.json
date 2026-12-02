@@ -1,0 +1,89 @@
+{
+  "feature": "framework",
+  "component_path": "specs/specs/framework",
+  "status": "implementing",
+  "currentStep": "IMPLEMENT_DONE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md",
+    "activeFeature": "20261109_device-http-auth",
+    "activeFeatureStep": "③ IMPLEMENT 连续执行段（SPEC 已冻结 batchId 20261109_device-http-auth-B1；CHK/DEC 按用户指令「写好 spec 后直接进入实现阶段」以 AI 推荐答案裁定，留痕 checklists.md）",
+    "frCount": 11,
+    "acRange": "AC-1~AC-97（本需求新增 AC-91~97）",
+    "designReady": true
+  },
+  "parallelFeature": {
+    "feature": "20261105_add-touch-events",
+    "step": "SPEC 设计出口人工卡点（CHK-6~11 / DEC-7~12 待答复、契约未冻结）——在本需求冻结时原样保留，状态未被伪造；其 5 条 pendingChangeIds 原样保留",
+    "note": "组件级 loop-state 单值 openBatch 承载多并行需求的现实冲突：本需求冻结后 openBatch 置 null、frozenBatch 记本需求批；add-touch-events 仍在卡点前、其文档与批次状态零改动"
+  },
+  "planState": {
+    "note": "见 specify/design.md §7 与各设计份；本需求方案之纲：设备端 HTTP/WS 统一 OTA HMAC 设备 token（方案 A）——framework auth 子层三件（DeviceToken/AuthHttp/AuthNetworkInterface，第三方零改动）+ OTA setToken + WS 同源 + 服务端中间件设备凭证分支 + clock today 设备身份解析；NVS dvc_auth/ws_token（data-model §12）"
+  },
+  "pendingSteps": [
+    {
+      "step": "IMPLEMENT 阶段 A：派生 tasks.md",
+      "status": "done",
+      "dependsOn": "SPEC 冻结（20261109_device-http-auth-B1）",
+      "outputs": "tasks/tasks.md 本需求分节（T-n 六要素，覆盖 AC-91~97 + IP-10）"
+    },
+    {
+      "step": "IMPLEMENT 阶段 B：编码 + 测试",
+      "status": "done",
+      "dependsOn": "tasks 派生",
+      "outputs": "固件 auth 子层 + OTA/WS 接线 + 服务端分支与 today handler + host 单测/server pytest/idf.py build/QEMU IT-10（端口 5590 段）"
+    },
+    {
+      "step": "IMPLEMENT 阶段 C：完工检查与交付归档",
+      "status": "done",
+      "dependsOn": "阶段 B 全绿",
+      "outputs": "AC-91~97 全覆盖核对（缺项如实登记不冒认）→ 交付闸门 → 自动合并主干 + 清理 worktree + codeLocation 置 merged"
+    }
+  ],
+  "lastVerify": {
+    "date": "2026-11-10",
+    "round": "20261109_device-http-auth ③ IMPLEMENT 阶段 C 完工（交付闸门通过）",
+    "result": "PASS",
+    "evidence": {
+      "AC-91/92/93": "test/auth host ctest 2/2（test_auth_http 5 例 + test_device_token 9 例，测试名带 AC 号）",
+      "AC-94": "收口扫描：main/ GetNetworkInterface 仅包装自身与 OtaService 助手两处白名单",
+      "AC-95": "server pytest 9/9（middleware 6 + today 设备身份解析 3）；全量回归 424 passed 与主干 415 同构（9 failed/12 errors 全既有 sleep real-e2e 族），零新增失败",
+      "AC-96": "IT-10 真实 QEMU 端到端 PASS：OTA→HMAC 签发→nvs_set_str ws_token 写穿透→日更 Bearer 同 token+Device-Id=000000000003→stub 验签→today 解析成功→download 跟发；0 重启无 panic；boot 期 nvs_get_str ws_token 直载在档",
+      "AC-97": "idf.py build PASS（qemu）；host 套件 19 模块（clock 模块 clock_pack_roundtrip 为主干既有失败）；check_task_caps FAIL=1 与主干同（既有 waveshare_pmu）"
+    },
+    "note": "缺口四分类：missing=0 / partial=0（AC-96 无凭证 401 分支由 server pytest 承接、真实 QEMU 无凭证二轮未跑，断言语义已覆盖）/ skipped=0（环境全满足）/ unrequested=0。XIAOZHI_SDKCONFIG 钩子为 IT-10 测试隔离必需（端口纪律），已登记 design.md §2 落位补充。"
+  },
+  "pendingChangeIds": [
+    "F-CHA-01",
+    "D-CHA-02",
+    "DM-CHA-03",
+    "API-CHA-04",
+    "TC-CHA-05",
+    "20261109_device-http-auth/F-CHA-01",
+    "20261109_device-http-auth/D-CHA-02",
+    "20261109_device-http-auth/DM-CHA-03",
+    "20261109_device-http-auth/API-CHA-04",
+    "20261109_device-http-auth/TC-CHA-05"
+  ],
+  "changeSeq": 10,
+  "openBatch": null,
+  "frozenBatch": {
+    "batchId": "20261109_device-http-auth-B1",
+    "lifecycle": "closed",
+    "members": [
+      "F-11 + AC-91~97",
+      "design.md §7 / data-model.md §12 / api.md C-1 §10 / integration-test.md IP-10 / quickstart.md §13",
+      "跨组件薄增量：moecat-auth §2.3.4 / clock-theme §1.4+embedded2 落位注记 / ota 补录"
+    ],
+    "frozenAt": "2026-11-09",
+    "deliveredAt": "2026-11-10"
+  },
+  "codeLocation": {
+    "state": "merged",
+    "worktreePath": null,
+    "branch": "xiaozhi-esp32-framework",
+    "mergedAt": "2026-11-10"
+  }
+}

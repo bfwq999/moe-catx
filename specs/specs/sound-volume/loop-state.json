@@ -1,0 +1,27 @@
+{
+  "feature": "20261106_split-device-settings",
+  "currentStep": "REVIEW",
+  "note": "③ IMPLEMENT 批 1（2026-11-06）+ 批 2（2026-11-07）均已交付归档：tasks 三组件分节已清、旧 loop-state 已删（sync 即删）、证据快照落 specs/changes/20261106_split-device-settings/review/20261107_delivery-evidence.md、changes.md 置已交付。现处 ④ 代码审核：AI 初审清单已落 specs/specs/sound-volume/review/review.md（Q1/Q2 均 P3·联调一致性，待人工裁定；无 P0–P2），等人在 review.md 内填写评审结论与总结论。",
+  "pendingSteps": [
+    {
+      "step": "人工在 review.md 填写 Q1/Q2 评审结论、块 2/4/5/6/7 结论与总结论",
+      "status": "pending",
+      "dependsOn": "人",
+      "outputs": "④ 关闭；若 Q1/Q2 裁定为 SPEC 工件漏洞则就地澄清 xiaozhi-esp32-server-api.md API-1；feedback 候选 FB-20261107-api-contract-call-convention 由用户挑选"
+    },
+    {
+      "step": "⑤ 用户验收测试（真实跨端获取用例，按 integration-test.md 本期不做表升级条件：真机/在线设备）",
+      "status": "pending",
+      "dependsOn": "④ 通过且 P0–P2 关闭（本批无 P0–P2）",
+      "outputs": "UAT 记录"
+    }
+  ],
+  "pendingChangeIds": [],
+  "lastVerify": {
+    "round": 2,
+    "result": "PASS",
+    "cmd": "pytest tests/test_device_volume_fetch.py -v + pytest tests/test_mcp_hello_tools.py -v + pytest tests --ignore=tests/test_clock_package_import.py",
+    "at": "2026-11-07",
+    "note": "批 2 验证：IT-2 TestDeviceVolumeFetchIT 10 passed（先红→转绿，修复循环 2 轮均为约定对齐非逻辑缺陷）；test_mcp_hello_tools 11 passed 零回归；全量 282 passed / 3 failed（失败均为存量与本批零交集：test_db_migration ×2 期望版本集过期、test_clock_package_resolve clock 域）。批 1 验证记录见 changes/20261106_split-device-settings/review/ 证据快照（2026-11-06 host 全量 + idf.py build 0）。"
+  }
+}

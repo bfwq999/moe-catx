@@ -1,0 +1,82 @@
+{
+  "说明": "MCP 报文样例（内层 JSON-RPC，外层由 MessageChannel 封装为 {session_id, type:\"mcp\", payload:<本文件各 message>}）。协议版本对齐 MCP 2024-11-05。",
+  "initialize_request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": { "name": "xiaozhi-server", "version": "1.0.0" }
+    }
+  },
+  "initialize_response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": { "tools": {} },
+      "serverInfo": { "name": "waveshare-amoled-175c", "version": "2.4.0" }
+    }
+  },
+  "tools_list_request": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/list",
+    "params": {}
+  },
+  "tools_list_response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "self.ping",
+          "description": "返回 pong，用于链路探测",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "text": { "type": "string" } },
+            "required": ["text"]
+          }
+        },
+        {
+          "name": "self.set_press_to_talk",
+          "description": "切换按键说话 / 单击说话模式",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "mode": { "type": "string" } },
+            "required": ["mode"]
+          },
+          "annotations": { "audience": ["user"] }
+        }
+      ]
+    }
+  },
+  "tools_call_request": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+      "name": "self.ping",
+      "arguments": { "text": "hello" }
+    }
+  },
+  "tools_call_response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [ { "type": "text", "text": "hello" } ],
+      "isError": false
+    }
+  },
+  "tools_call_unknown_response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "error": { "message": "Tool not found: self.nonexist" }
+  },
+  "method_not_implemented_response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "error": { "message": "Method not implemented: foobar" }
+  }
+}

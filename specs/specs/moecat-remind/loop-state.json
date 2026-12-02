@@ -1,0 +1,37 @@
+{
+  "feature": "moecat-remind",
+  "currentStep": "IMPLEMENT",
+  "specState": {
+    "spec": "specs/specs/moecat-remind/specify/spec.md",
+    "frCount": 7,
+    "scCount": 3,
+    "loopRound": 7,
+    "designReady": true
+  },
+  "planState": {
+    "summary": "第 7 轮（20261130_remind-voice-loop）：三类到点提示词改角色设定风格（闹钟/番茄钟/自定义提醒）+ 闹钟在线语音叫床设备端真循环（15s 间隔重发、上限 5 分钟、唤醒词/触摸停止）；离线路径与响铃口径不变；仅 embedded2 固件与 IT-9 断言适配"
+  },
+  "pendingSteps": [
+    { "step": "③ IMPLEMENT 阶段 B（T1~T5 编码+测试）", "status": "in_progress", "dependsOn": [], "outputs": ["alarm_loop.h", "三应用文案", "alarm_app 循环", "IT-9 断言⑨⑩"] },
+    { "step": "阶段 C 完工检查与交付归档", "status": "pending", "dependsOn": ["阶段 B"], "outputs": ["AC 对账", "证据快照 review/", "合并主干"] }
+  ],
+  "lastVerify": {
+    "round": "第 7 轮启动",
+    "result": "SPEC 回流完成（F-CHA-08/D-CHA-07/TC-CHA-06 + 台账）",
+    "note": "用户拍板：循环间隔 15s、上限 5 分钟（≈20 次重发）、唤醒词/触摸停止、离线口径不变、三类提示词一并改角色设定风格"
+  },
+  "pendingChangeIds": ["F-CHA-08", "D-CHA-07", "TC-CHA-06"],
+  "openBatch": null,
+  "frozenBatch": {
+    "batchId": "20261130_remind-voice-loop",
+    "lifecycle": "frozen",
+    "members": ["F-CHA-08", "D-CHA-07", "TC-CHA-06"],
+    "frozenAt": "2026-11-30"
+  },
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moecat-remind",
+    "branch": "xiaozhi-esp32-moecat-remind",
+    "mergedAt": null
+  }
+}

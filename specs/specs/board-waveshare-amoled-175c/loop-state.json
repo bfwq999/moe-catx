@@ -1,0 +1,19 @@
+{
+  "feature": "board-waveshare-amoled-175c",
+  "component_path": "specs/specs/board-waveshare-amoled-175c",
+  "status": "implementing",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": { "note": "见 specify/design.md 与各设计份" },
+  "pendingSteps": [],
+  "lastVerify": {
+    "round": "20261020_board-waveshare-amoled-175c 结构迁移 + 实现对齐；2026-10-28 结构重写为文档对齐、未复跑验证",
+    "result": "PARTIAL",
+    "note": "台账 REQ-1~9 与实现对齐落地、补录 AC-10~14；音频驱动与 PMU 充电检测未接入（占位降级如实登记）、TEMP DEBUG 红块残留（T13）与 Flash 32MB 目标现 16MB 待清；双板构建与真机条件项 SKIPPED(env)（迁移轮禁构建、真机历轮未跑）。本轮为文档结构迁移，未复跑任何验证。历史细节见 review/review.md 与台账。"
+  }
+}

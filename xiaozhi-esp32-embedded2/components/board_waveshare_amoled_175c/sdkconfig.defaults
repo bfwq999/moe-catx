@@ -1,0 +1,33 @@
+# Waveshare ESP32-S3-Touch-AMOLED-1.75C 板级构建配置（REQ-19）。
+#
+# 本文件只放「板级构建必需的 IDF 内置开关」——该板 Flash 容量与分区表布局（硬件属性，按板实物填写）。
+# 不可变硬件常量（显示分辨率 / 引脚 / 采样率等）已直接写死在 config.h（BOARD_* 宏）。
+# 工程根 CMakeLists.txt 按「存在才合并」将其追加到 SDKCONFIG_DEFAULTS。
+# 注意：此前本文件被整删，导致缺该板 Flash/分区表配置、引发分区表溢出（假绿根因），现恢复。
+
+# Flash 容量：该板 ESP32-S3 实配 32MB Flash，当前为测试临时按 16MB 配置（仅使用低 16MB）。
+# ESPTOOLPY_FLASHSIZE 是 Kconfig choice，须同时翻 choice 标志与字符串值。
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# 分区表（REQ-38）：本板分区表含 littlefs 数据分区 assets，供 framework::storage 挂载于 /assets。
+# 路径相对工程根（PROJECT_DIR），指向本板 partitions.csv。
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="components/board_waveshare_amoled_175c/partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="components/board_waveshare_amoled_175c/partitions.csv"
+
+# PSRAM（REQ-38）：本板 ESP32-S3R8 模块内置 8MB Octal/OPI PSRAM。
+# 须显式置 OCT，否则 mspi_init 报 "wrong PSRAM line mode" 并 abort。
+# 速率 80MHz，CLK=30/CS=26 按模块固定。
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_CLK_IO=30
+CONFIG_SPIRAM_CS_IO=26
+CONFIG_SPIRAM_SPEED_80M=y
+
+# 本地语音唤醒（WakeNet，REQ-1 / REQ-6）：启用一个 WakeNet 模型接口供 esp-sr 编译进固件；
+# 模型权重文件由烧录侧放入 assets 分区（/assets/wake_word），运行时 EspWakeWord 加载。
+# 与旧工程一致选用 WN9-L「你好小智」TTS3 模型接口。
+CONFIG_SR_WN_WN9L_NIHAOXIAOZHI_TTS3=y
+
+

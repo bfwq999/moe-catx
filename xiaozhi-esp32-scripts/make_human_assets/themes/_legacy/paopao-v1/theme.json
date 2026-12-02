@@ -1,0 +1,2761 @@
+{
+  "meta": {
+    "theme_id": "cat.paopao.v1",
+    "name": "泡芙",
+    "version": 1,
+    "engine": "paopao-expression-master-v1",
+    "logic_size": [
+      360,
+      360
+    ],
+    "panel": {
+      "w": 466,
+      "h": 466,
+      "format": "xrgb8888"
+    },
+    "endian": "little",
+    "flags": {
+      "compressed": false,
+      "has_crc": true,
+      "blob_align": 4
+    },
+    "generated_by": "make_human_assets/dh_extract_config.py"
+  },
+  "resources": {
+    "entries": [
+      {
+        "id": "neutral",
+        "role": "base",
+        "format": "rgb565",
+        "w": 360,
+        "h": 360,
+        "alloc": "psram"
+      },
+      {
+        "id": "mouth_source",
+        "role": "mouth.source",
+        "format": "uint8x4",
+        "alloc": "psram"
+      },
+      {
+        "id": "mouth_shapes_v3",
+        "role": "mouth.shapes",
+        "format": "int16"
+      },
+      {
+        "id": "mouth_contours_v3",
+        "role": "mouth.contours",
+        "format": "uint8"
+      },
+      {
+        "id": "eye_scene_v2",
+        "role": "eye.scene",
+        "format": "uint8x4"
+      },
+      {
+        "id": "eye_coverage",
+        "role": "eye.coverage",
+        "format": "uint8"
+      },
+      {
+        "id": "eye_motion_layers",
+        "role": "eye.motion",
+        "format": "uint8x4"
+      },
+      {
+        "id": "blink_layers",
+        "role": "eye.blink",
+        "format": "uint8x4"
+      },
+      {
+        "id": "organ_layers",
+        "role": "organs",
+        "format": "uint8x4"
+      }
+    ]
+  },
+  "layout": {
+    "mouth": {
+      "grid": {
+        "MW": 58,
+        "MH": 40,
+        "MX": 150,
+        "MY": 210,
+        "MCX": 178.5
+      },
+      "corners": {
+        "left": [
+          158.0,
+          225.5
+        ],
+        "right": [
+          199.0,
+          225.0
+        ]
+      },
+      "roof": {
+        "blob": "mouth_roof",
+        "count": 58,
+        "format": "float32"
+      },
+      "deep": [
+        0.43941175460815435,
+        0.12890196442604065,
+        0.15564706206321716
+      ],
+      "soft": [
+        1.0,
+        0.34833334147930145,
+        0.4320588308572769
+      ],
+      "region": {
+        "x": 145,
+        "y": 212,
+        "w": 69,
+        "h": 56
+      }
+    },
+    "eyes": {
+      "gaze": {
+        "GAZE_RX": 0.65,
+        "GAZE_RY": 0.45,
+        "GAZE_HIGHLIGHT_GAIN": 0.08,
+        "GAZE_SECONDS": 0.28,
+        "GAZE_DEPTH": 1000.0,
+        "GAZE_PROJECTION": 120.0,
+        "GAZE_FACE_X": 179.175035,
+        "GAZE_FACE_Y": 196.07655499999998
+      },
+      "centers": [
+        [
+          130.877193,
+          195.948963
+        ],
+        [
+          227.336523,
+          196.204147
+        ]
+      ],
+      "bounds": [
+        [
+          3.5,
+          2.4
+        ],
+        [
+          3.5,
+          2.4
+        ]
+      ],
+      "neutral": [
+        [
+          135.01569049369314,
+          193.591389945037
+        ],
+        [
+          223.93557251332714,
+          192.52245700199376
+        ]
+      ],
+      "presets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.65,
+          0.0
+        ],
+        [
+          0.65,
+          0.0
+        ],
+        [
+          0.0,
+          -0.45
+        ],
+        [
+          0.0,
+          0.45
+        ],
+        [
+          -0.4596194077712559,
+          -0.31819805153394637
+        ],
+        [
+          0.4596194077712559,
+          -0.31819805153394637
+        ],
+        [
+          -0.4596194077712559,
+          0.31819805153394637
+        ],
+        [
+          0.4596194077712559,
+          0.31819805153394637
+        ]
+      ],
+      "preset_names": [
+        "FRONT",
+        "LEFT",
+        "RIGHT",
+        "UP",
+        "DOWN",
+        "LEFT_UP",
+        "RIGHT_UP",
+        "LEFT_DOWN",
+        "RIGHT_DOWN"
+      ],
+      "regions": {
+        "left": {
+          "x": 75,
+          "y": 153,
+          "w": 89,
+          "h": 84
+        },
+        "right": {
+          "x": 196,
+          "y": 153,
+          "w": 89,
+          "h": 84
+        }
+      },
+      "max_region_px": 7476
+    }
+  },
+  "parameters": {
+    "count": 32,
+    "emotion_names": [
+      "NEUTRAL",
+      "HAPPY",
+      "EXCITED",
+      "SHY",
+      "SAD",
+      "WRONGED",
+      "ANGRY",
+      "BORED",
+      "CURIOUS",
+      "SCARED",
+      "SURPRISED",
+      "SLEEPY"
+    ],
+    "names": [
+      "EyeAsymmetry",
+      "EyeLidCurve",
+      "EyeLidTilt_L",
+      "EyeLidTilt_R",
+      "BreathingScale",
+      "EyeX",
+      "EyeY",
+      "PupilScale",
+      "EyeOpen_L",
+      "EyeOpen_R",
+      "BrowY_L",
+      "BrowY_R",
+      "BrowRotate_L",
+      "BrowRotate_R",
+      "EarAngle_L",
+      "EarAngle_R",
+      "EarFold_L",
+      "EarFold_R",
+      "MouthOpen",
+      "MouthWidth",
+      "MouthSmile",
+      "MouthRound",
+      "JawOffsetY",
+      "MouthCornerL",
+      "MouthCornerR",
+      "CheekAlpha",
+      "HeadX",
+      "HeadY",
+      "HeadTilt",
+      "PawOffset_L",
+      "PawOffset_R",
+      "HeartBrightness"
+    ],
+    "neutral": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "min": [
+      0.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      1.0,
+      -1.0,
+      -1.0,
+      0.7,
+      0.0,
+      0.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.15,
+      -1.0,
+      0.0,
+      0.0,
+      -1.0,
+      -1.0,
+      0.0,
+      -1.0,
+      -1.0,
+      -8.0,
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    "max": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.004,
+      1.0,
+      1.0,
+      1.2,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.15,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      8.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "allowed": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "mouth_keys": [
+      "MouthOpen",
+      "MouthWidth",
+      "MouthSmile",
+      "MouthRound",
+      "JawOffsetY",
+      "MouthCornerL",
+      "MouthCornerR"
+    ],
+    "levels": [
+      0.25,
+      0.6,
+      1.0
+    ],
+    "slow_blink": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "mouth_shapes": {
+    "count": 17,
+    "shapes": [
+      {
+        "index": 0,
+        "name": "M00_CLOSED",
+        "pose": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 1,
+        "name": "M01_SLIGHT_SMILE",
+        "pose": [
+          0.0,
+          0.0,
+          0.35,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 2,
+        "name": "M02_HAPPY_SMILE",
+        "pose": [
+          0.04,
+          0.0,
+          0.7,
+          0.0,
+          0.05,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 3,
+        "name": "M03_SLIGHT_OPEN",
+        "pose": [
+          0.2,
+          0.0,
+          0.0,
+          0.08,
+          0.15,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 4,
+        "name": "M04_MEDIUM_OPEN",
+        "pose": [
+          0.39,
+          0.0,
+          0.0,
+          0.12,
+          0.25,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 5,
+        "name": "M05_WIDE_OPEN",
+        "pose": [
+          0.65,
+          0.0,
+          0.0,
+          0.18,
+          0.3,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 6,
+        "name": "M06_O_SHAPE",
+        "pose": [
+          0.3,
+          -0.06,
+          0.0,
+          0.95,
+          0.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 7,
+        "name": "M07_E_SHAPE_FLAT",
+        "pose": [
+          0.12,
+          0.08,
+          0.0,
+          0.0,
+          0.1,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 8,
+        "name": "M08_SPEAK_A",
+        "pose": [
+          0.64,
+          -0.02,
+          0.0,
+          0.45,
+          0.25,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 9,
+        "name": "M09_SPEAK_I",
+        "pose": [
+          0.1,
+          0.035,
+          0.1,
+          0.05,
+          0.08,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 10,
+        "name": "M10_SPEAK_U",
+        "pose": [
+          0.19,
+          -0.1,
+          0.0,
+          1.0,
+          0.1,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 11,
+        "name": "M11_SPEAK_E",
+        "pose": [
+          0.16,
+          0.04,
+          0.05,
+          0.1,
+          0.12,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 12,
+        "name": "M12_SPEAK_O",
+        "pose": [
+          0.28,
+          -0.055,
+          0.0,
+          0.97,
+          0.15,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "index": 13,
+        "name": "M13_POUT",
+        "pose": [
+          0.0,
+          -0.08,
+          -0.9,
+          0.0,
+          0.0,
+          -0.15,
+          -0.15
+        ]
+      },
+      {
+        "index": 14,
+        "name": "M14_SAD_PUPPY",
+        "pose": [
+          0.0,
+          0.0,
+          -0.75,
+          0.0,
+          0.0,
+          -0.15,
+          -0.1
+        ]
+      },
+      {
+        "index": 15,
+        "name": "M15_ANGRY",
+        "pose": [
+          0.0,
+          -0.06,
+          -0.65,
+          0.0,
+          0.0,
+          -0.12,
+          -0.12
+        ]
+      },
+      {
+        "index": 16,
+        "name": "M16_YAWN",
+        "pose": [
+          1.0,
+          -0.025,
+          0.0,
+          0.5,
+          0.7,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "presets": {
+    "count": 12,
+    "presets": [
+      {
+        "id": 1,
+        "name": "HAPPY",
+        "role": "happy",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.014,
+              0.9825,
+              0.9825,
+              -0.0525,
+              -0.0525,
+              -0.021,
+              0.021,
+              0.0525,
+              -0.0525,
+              0.0105,
+              0.0105,
+              0.04,
+              0.0,
+              0.455,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.2525,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.026,
+              0.9675,
+              0.9675,
+              -0.0975,
+              -0.0975,
+              -0.039,
+              0.039,
+              0.0975,
+              -0.0975,
+              0.0195,
+              0.0195,
+              0.04,
+              0.0,
+              0.545,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.2975,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.04,
+              0.95,
+              0.95,
+              -0.15,
+              -0.15,
+              -0.06,
+              0.06,
+              0.15,
+              -0.15,
+              0.03,
+              0.03,
+              0.04,
+              0.0,
+              0.65,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 1,
+          "blink_profile": 0,
+          "micro_motion_profile": 1
+        }
+      },
+      {
+        "id": 2,
+        "name": "WINK",
+        "role": "wink",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.98,
+              0.98,
+              -0.028,
+              -0.028,
+              -0.014,
+              0.014,
+              0.028,
+              -0.028,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.215,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.98,
+              0.98,
+              -0.052,
+              -0.052,
+              -0.026,
+              0.026,
+              0.052,
+              -0.052,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.245,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.98,
+              0.98,
+              -0.08,
+              -0.08,
+              -0.04,
+              0.04,
+              0.08,
+              -0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.28,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 0,
+          "blink_profile": 1,
+          "micro_motion_profile": 0
+        }
+      },
+      {
+        "id": 3,
+        "name": "HEART_EYES",
+        "role": "heart_eyes",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.07,
+              -0.07,
+              -0.028,
+              0.028,
+              0.063,
+              -0.063,
+              0.014,
+              0.014,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.47,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 0.35,
+            "eye_fx": 1,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.13,
+              -0.13,
+              -0.052,
+              0.052,
+              0.117,
+              -0.117,
+              0.026,
+              0.026,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.53,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 0.65,
+            "eye_fx": 1,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.2,
+              -0.2,
+              -0.08,
+              0.08,
+              0.18,
+              -0.18,
+              0.04,
+              0.04,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.6,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 1.0,
+            "eye_fx": 1,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 350,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 1,
+          "blink_profile": 0,
+          "micro_motion_profile": 1
+        }
+      },
+      {
+        "id": 4,
+        "name": "STAR_EYES",
+        "role": "star_eyes",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.07,
+              -0.07,
+              -0.028,
+              0.028,
+              0.063,
+              -0.063,
+              0.014,
+              0.014,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.262,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 0.35,
+            "eye_fx": 2,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.13,
+              -0.13,
+              -0.052,
+              0.052,
+              0.117,
+              -0.117,
+              0.026,
+              0.026,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.298,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 0.65,
+            "eye_fx": 2,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.08,
+              0.98,
+              0.98,
+              -0.2,
+              -0.2,
+              -0.08,
+              0.08,
+              0.18,
+              -0.18,
+              0.04,
+              0.04,
+              0.04,
+              0.0,
+              0.7,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.34,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 2,
+            "mouth_shape": "M02_HAPPY_SMILE",
+            "mouth_intensity": 1.0,
+            "eye_fx": 2,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 350,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 1,
+          "blink_profile": 0,
+          "micro_motion_profile": 1
+        }
+      },
+      {
+        "id": 5,
+        "name": "SHY",
+        "role": "shy",
+        "mirror_eye_x": true,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              -0.098,
+              0.07,
+              1.00875,
+              0.8825,
+              0.8825,
+              -0.028,
+              -0.028,
+              -0.042,
+              0.042,
+              0.0875,
+              -0.0875,
+              0.098,
+              0.098,
+              0.0,
+              0.0,
+              0.105,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.62,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              -0.182,
+              0.13,
+              1.01625,
+              0.8675,
+              0.8675,
+              -0.052,
+              -0.052,
+              -0.078,
+              0.078,
+              0.1625,
+              -0.1625,
+              0.182,
+              0.182,
+              0.0,
+              0.0,
+              0.195,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.68,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              -0.28,
+              0.2,
+              1.025,
+              0.85,
+              0.85,
+              -0.08,
+              -0.08,
+              -0.12,
+              0.12,
+              0.25,
+              -0.25,
+              0.28,
+              0.28,
+              0.0,
+              0.0,
+              0.3,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.75,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 1,
+            "mouth_shape": "M01_SLIGHT_SMILE",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 1,
+          "blink_profile": 0,
+          "micro_motion_profile": 2
+        }
+      },
+      {
+        "id": 6,
+        "name": "WRONGED",
+        "role": "wronged",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.042,
+              1.028,
+              0.9695,
+              0.9695,
+              -0.1575,
+              -0.1575,
+              -0.2975,
+              0.2975,
+              -0.105,
+              0.105,
+              0.091,
+              0.091,
+              0.0,
+              0.0,
+              -0.315,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.148,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 0.35,
+            "eye_fx": 3,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.078,
+              1.052,
+              0.9605,
+              0.9605,
+              -0.2925,
+              -0.2925,
+              -0.5525,
+              0.5525,
+              -0.195,
+              0.195,
+              0.169,
+              0.169,
+              0.0,
+              0.0,
+              -0.585,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.172,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 0.65,
+            "eye_fx": 3,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              -0.12,
+              1.08,
+              0.95,
+              0.95,
+              -0.45,
+              -0.45,
+              -0.85,
+              0.85,
+              -0.3,
+              0.3,
+              0.26,
+              0.26,
+              0.0,
+              0.0,
+              -0.9,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.2,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 1.0,
+            "eye_fx": 4,
+            "tear_fx": true
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 2,
+          "blink_profile": 0,
+          "micro_motion_profile": 1
+        }
+      },
+      {
+        "id": 7,
+        "name": "CUTE_ANGRY",
+        "role": "cute_angry",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.915,
+              0.915,
+              0.147,
+              0.147,
+              0.2625,
+              -0.2625,
+              -0.0875,
+              0.0875,
+              0.042,
+              0.042,
+              0.0,
+              0.0,
+              -0.21,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.235,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 13,
+            "mouth_shape": "M13_POUT",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.885,
+              0.885,
+              0.273,
+              0.273,
+              0.4875,
+              -0.4875,
+              -0.1625,
+              0.1625,
+              0.078,
+              0.078,
+              0.0,
+              0.0,
+              -0.39,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.265,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 15,
+            "mouth_shape": "M15_ANGRY",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.85,
+              0.85,
+              0.42,
+              0.42,
+              0.75,
+              -0.75,
+              -0.25,
+              0.25,
+              0.12,
+              0.12,
+              0.0,
+              0.0,
+              -0.6,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.3,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 15,
+            "mouth_shape": "M15_ANGRY",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 3,
+          "blink_profile": 0,
+          "micro_motion_profile": 1
+        }
+      },
+      {
+        "id": 8,
+        "name": "DAZE",
+        "role": "daze",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.12,
+              -0.12,
+              1.0,
+              0.9,
+              0.9,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.19,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 3,
+            "mouth_shape": "M03_SLIGHT_OPEN",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.12,
+              -0.12,
+              1.0,
+              0.9,
+              0.9,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.19,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 3,
+            "mouth_shape": "M03_SLIGHT_OPEN",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.12,
+              -0.12,
+              1.0,
+              0.9,
+              0.9,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.19,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 3,
+            "mouth_shape": "M03_SLIGHT_OPEN",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 0,
+          "blink_profile": 2,
+          "micro_motion_profile": 0
+        }
+      },
+      {
+        "id": 9,
+        "name": "DROWSY",
+        "role": "drowsy",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.53,
+              0.53,
+              0.035,
+              0.035,
+              0.0,
+              0.0,
+              -0.1225,
+              0.1225,
+              0.1225,
+              0.1225,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.15,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.47,
+              0.47,
+              0.065,
+              0.065,
+              0.0,
+              0.0,
+              -0.2275,
+              0.2275,
+              0.2275,
+              0.2275,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.15,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.4,
+              0.4,
+              0.1,
+              0.1,
+              0.0,
+              0.0,
+              -0.35,
+              0.35,
+              0.35,
+              0.35,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.15,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 2,
+          "blink_profile": 3,
+          "micro_motion_profile": 3
+        }
+      },
+      {
+        "id": 10,
+        "name": "SLEEP",
+        "role": "sleep",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.021,
+              0.021,
+              0.0,
+              0.0,
+              -0.0875,
+              0.0875,
+              0.112,
+              0.112,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.039,
+              0.039,
+              0.0,
+              0.0,
+              -0.1625,
+              0.1625,
+              0.208,
+              0.208,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.06,
+              0.06,
+              0.0,
+              0.0,
+              -0.25,
+              0.25,
+              0.32,
+              0.32,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 700,
+          "hold_ms": 3000,
+          "out_ms": 700,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 4,
+          "blink_profile": 4,
+          "micro_motion_profile": 4
+        }
+      },
+      {
+        "id": 11,
+        "name": "LISTENING",
+        "role": "listening",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0175,
+              0.98,
+              0.98,
+              -0.049,
+              -0.049,
+              -0.01225,
+              0.01225,
+              0.063,
+              -0.063,
+              0.007,
+              0.007,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.0325,
+              0.98,
+              0.98,
+              -0.091,
+              -0.091,
+              -0.02275,
+              0.02275,
+              0.117,
+              -0.117,
+              0.013,
+              0.013,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 0.65,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1.05,
+              0.98,
+              0.98,
+              -0.14,
+              -0.14,
+              -0.035,
+              0.035,
+              0.18,
+              -0.18,
+              0.02,
+              0.02,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.12,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mouth_shape_index": 0,
+            "mouth_shape": "M00_CLOSED",
+            "mouth_intensity": 1.0,
+            "eye_fx": 0,
+            "tear_fx": false
+          }
+        ],
+        "timing": {
+          "in_ms": 160,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 5,
+          "blink_profile": 2,
+          "micro_motion_profile": 0
+        }
+      },
+      {
+        "id": 12,
+        "name": "LOW_BATTERY",
+        "role": "low_battery",
+        "mirror_eye_x": false,
+        "levels": [
+          {
+            "level": "L",
+            "intensity": 0.35,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.035,
+              1.021,
+              0.956,
+              0.956,
+              -0.14,
+              -0.14,
+              -0.28,
+              0.28,
+              -0.14,
+              0.14,
+              0.1225,
+              0.1225,
+              0.0,
+              0.0,
+              -0.2975,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 0.35,
+            "eye_fx": 0,
+            "tear_fx": false
+          },
+          {
+            "level": "M",
+            "intensity": 0.65,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.065,
+              1.039,
+              0.944,
+              0.944,
+              -0.26,
+              -0.26,
+              -0.52,
+              0.52,
+              -0.26,
+              0.26,
+              0.2275,
+              0.2275,
+              0.0,
+              0.0,
+              -0.5525,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 0.65,
+            "eye_fx": 3,
+            "tear_fx": false
+          },
+          {
+            "level": "H",
+            "intensity": 1.0,
+            "parameters": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              0.1,
+              1.06,
+              0.93,
+              0.93,
+              -0.4,
+              -0.4,
+              -0.8,
+              0.8,
+              -0.4,
+              0.4,
+              0.35,
+              0.35,
+              0.0,
+              0.0,
+              -0.85,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.08,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.35
+            ],
+            "mouth_shape_index": 14,
+            "mouth_shape": "M14_SAD_PUPPY",
+            "mouth_intensity": 1.0,
+            "eye_fx": 4,
+            "tear_fx": true
+          }
+        ],
+        "timing": {
+          "in_ms": 300,
+          "hold_ms": 3000,
+          "out_ms": 300,
+          "group_offset_ms": {
+            "default": 0,
+            "brow": 40,
+            "mouth": 70,
+            "ear": 100,
+            "cheek": 90,
+            "heart": 110
+          }
+        },
+        "motion": {
+          "heart_mode": 6,
+          "blink_profile": 2,
+          "micro_motion_profile": 0
+        }
+      }
+    ]
+  },
+  "speech": {
+    "mode": "voice_first",
+    "fallback": "loop",
+    "voice": {
+      "input": "audio_rms",
+      "envelope": {
+        "attack_ms": 60,
+        "release_ms": 120
+      },
+      "bands": [
+        {
+          "shape_index": 0,
+          "energy_lt": 0.07
+        },
+        {
+          "shape_index": 3,
+          "energy_ge": 0.11
+        },
+        {
+          "shape_index": 4,
+          "energy_ge": 0.43,
+          "hysteresis": [
+            0.35,
+            0.78
+          ]
+        },
+        {
+          "shape_index": 5,
+          "energy_ge": 0.78,
+          "hysteresis": [
+            0.67,
+            1.0
+          ]
+        }
+      ],
+      "min_switch_ms": 120
+    },
+    "loop": {
+      "sequence": [
+        0,
+        3,
+        8,
+        3,
+        11,
+        4,
+        12,
+        3,
+        9,
+        0,
+        7,
+        10
+      ],
+      "sequence_names": [
+        "M00_CLOSED",
+        "M03_SLIGHT_OPEN",
+        "M08_SPEAK_A",
+        "M03_SLIGHT_OPEN",
+        "M11_SPEAK_E",
+        "M04_MEDIUM_OPEN",
+        "M12_SPEAK_O",
+        "M03_SLIGHT_OPEN",
+        "M09_SPEAK_I",
+        "M00_CLOSED",
+        "M07_E_SHAPE_FLAT",
+        "M10_SPEAK_U"
+      ],
+      "random_pool": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "random_pool_names": [
+        "M00_CLOSED",
+        "M03_SLIGHT_OPEN",
+        "M04_MEDIUM_OPEN",
+        "M07_E_SHAPE_FLAT",
+        "M08_SPEAK_A",
+        "M09_SPEAK_I",
+        "M10_SPEAK_U",
+        "M11_SPEAK_E",
+        "M12_SPEAK_O"
+      ],
+      "hold_ms": {
+        "min": 80,
+        "max": 220
+      },
+      "idle_hold_ms": 650,
+      "avoid_repeat": true,
+      "auto_demo_shapes": 17
+    },
+    "transition": {
+      "pose_ms": 100,
+      "ease": "smoothstep"
+    },
+    "session": {
+      "default_duration_ms": 10000
+    },
+    "render": {
+      "fps": 30
+    },
+    "blend": {
+      "expression_base_dims": [
+        "MouthOpen",
+        "MouthWidth",
+        "MouthSmile",
+        "MouthRound",
+        "JawOffsetY",
+        "MouthCornerL",
+        "MouthCornerR"
+      ],
+      "override_while_talking": true,
+      "restore_after_talk": true,
+      "restore_ms": 100
+    }
+  },
+  "arbitration": {
+    "channels": {
+      "mouth": {
+        "owner": "mouth_runtime",
+        "dims": 7
+      },
+      "eyes": {
+        "owner": "blink_runtime",
+        "sub": [
+          "lid",
+          "gaze",
+          "pupil",
+          "fx"
+        ]
+      },
+      "brow": {
+        "owner": "emotion_organs"
+      },
+      "ear": {
+        "owner": "emotion_organs"
+      },
+      "cheek": {
+        "owner": "emotion_organs"
+      },
+      "heart": {
+        "owner": "emotion_organs"
+      }
+    },
+    "sources": [
+      {
+        "id": "idle",
+        "priority": 10,
+        "claims": [
+          "eyes",
+          "mouth",
+          "ear"
+        ],
+        "role": "background"
+      },
+      {
+        "id": "expression",
+        "priority": 30,
+        "claims": [
+          "eyes",
+          "mouth",
+          "brow",
+          "cheek"
+        ],
+        "role": "foreground"
+      },
+      {
+        "id": "speech",
+        "priority": 50,
+        "claims": [
+          "mouth"
+        ],
+        "role": "overlay"
+      },
+      {
+        "id": "touch",
+        "priority": 60,
+        "claims": [
+          "eyes",
+          "mouth"
+        ],
+        "role": "foreground"
+      },
+      {
+        "id": "special",
+        "priority": 80,
+        "claims": [
+          "eyes",
+          "mouth"
+        ],
+        "role": "exclusive"
+      }
+    ],
+    "rules": {
+      "on_preempt": "pause_lower",
+      "on_release": "restore_lower",
+      "exclusive_reject_new": true,
+      "one_foreground_action": true,
+      "background_auto_pause": [
+        "idle"
+      ]
+    },
+    "speech_coordination": {
+      "claim_mouth": true,
+      "eyes_keep_running": true,
+      "blink": {
+        "interval_ms": 4000,
+        "allow_while_talking": true
+      },
+      "mouth_restore": {
+        "to": "expression_base",
+        "ms": 100
+      },
+      "pause_idle": true
+    }
+  },
+  "capabilities": {
+    "ear": true,
+    "heart": true,
+    "cheek": true,
+    "head": false,
+    "paw": false,
+    "breathing": false
+  },
+  "confirmed_constants": "以下常量由人工从源码读出并确认，非脚本解析；改动引擎时须同步复核"
+}

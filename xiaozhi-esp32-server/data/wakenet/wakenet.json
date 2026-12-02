@@ -1,0 +1,13 @@
+{
+  "words": [
+    {"model": "wn9l_nihaoxiaozhi_tts3", "text": "你好小智", "path": "wn9l_nihaoxiaozhi_tts3", "is_default": true},
+    {"model": "wn9_hilexin", "text": "嗨乐鑫", "path": "wn9_hilexin", "is_default": false},
+    {"model": "wn9_hiesp", "text": "Hi ESP", "path": "wn9_hiesp", "is_default": false},
+    {"model": "wn9_xiaoaitongxue", "text": "小爱同学", "path": "wn9_xiaoaitongxue", "is_default": false},
+    {"model": "wn9_nihaoxiaoxin_tts", "text": "你好小鑫", "path": "wn9_nihaoxiaoxin_tts", "is_default": false},
+    {"model": "wn9_himiaomiao_tts", "text": "嗨喵喵", "path": "wn9_himiaomiao_tts", "is_default": false},
+    {"model": "wn9_nihaomiaoban_tts2", "text": "你好喵伴", "path": "wn9_nihaomiaoban_tts2", "is_default": false},
+    {"model": "wn9_nihaodongdong_tts2", "text": "你好东东", "path": "wn9_nihaodongdong_tts2", "is_default": false},
+    {"model": "wn9_xiaomingtongxue_tts2", "text": "小明同学", "path": "wn9_xiaomingtongxue_tts2", "is_default": false}
+  ]
+}

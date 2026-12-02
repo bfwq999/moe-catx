@@ -1,0 +1,22 @@
+{
+  "feature": "wifi-provisioning",
+  "component_path": "specs/specs/wifi-provisioning",
+  "status": "review",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": { "note": "见 specify/design.md 与各设计份" },
+  "pendingSteps": [
+    "V3：CONFIG_BOARD_QEMU_PROVISIONING 入库取值是否恢复 =y（人工裁定，偏差㉘）",
+    "20261025_skip-provision-unsupported 增量 REQ-24 VERIFY PASS 待人工终审"
+  ],
+  "lastVerify": {
+    "round": "20261020_wifi-provisioning 结构迁移 + 实现对齐（纯文档，未构建未运行）；2026-10-28 结构重写为文档对齐、未复跑验证",
+    "result": "PASS",
+    "note": "REQ-1~23 全部落地（结构面判定均以现码 grep/审查为据）；真机运行级条件项 TP-4/TP-10/TP-14/TP-17/TP-20 SKIPPED(env) 不判 FAIL；20261025 增量 REQ-24 VERIFY PASS 待人工终审。本轮为文档结构迁移，未复跑任何验证。历史细节见 review/review.md 与台账。"
+  }
+}

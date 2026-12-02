@@ -1,0 +1,46 @@
+tmp/
+managed_components/
+build/
+dist/
+.devcontainer/
+# sdkconfig.old
+# sdkconfig
+dependencies.lock
+.env
+releases/
+main/assets/lang_config.h
+main/mmap_generate_emoji.h
+.DS_Store
+.cache
+*.pyc
+mmap_generate_*.h
+.clangd
+.log
+.logs
+.idea
+.tmp
+xiaozhi-esp32-scripts/make_human_assets/output
+
+build*
+!xiaozhi-esp32-scripts/make_clock_assets/build_clock_theme.py
+**/node_modules
+
+# codeartsdoer 工具目录/符号链接：任意层级均不纳入版本控制
+.codeartsdoer
+.codebuddy/
+.zcode/
+.vscode/
+.qoder/
+.arts
+.worktrees
+.opencode
+avatar-gen
+
+# IT-12 真实三端联调运行期证据（原始日志/独立 DB 不入仓，结论摘要落 review/）
+xiaozhi-esp32-server/data/it_evidence/
+
+# 运行期本地数据库（SQLite），不纳入版本控制
+xiaozhi-esp32-server/data/xiaozhi.db
+
+# 旧版固件工程：已由 xiaozhi-esp32-embedded2 取代，仅本地保留、不再纳入版本控制
+xiaozhi-esp32-embedded/

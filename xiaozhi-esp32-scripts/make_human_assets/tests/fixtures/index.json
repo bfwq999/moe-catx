@@ -1,0 +1,58 @@
+{
+  "good_bins": [
+    {
+      "file": "min.bin",
+      "expect": "PASS",
+      "theme_id": "rigtest-min"
+    },
+    {
+      "file": "alt.bin",
+      "expect": "PASS",
+      "theme_id": "rigtest-alt"
+    }
+  ],
+  "bad_bins": [
+    {
+      "file": "bad_magic.bin",
+      "expect": "FAIL",
+      "reason": "magic"
+    },
+    {
+      "file": "bad_version.bin",
+      "expect": "FAIL",
+      "reason": "version"
+    },
+    {
+      "file": "bad_crc.bin",
+      "expect": "FAIL",
+      "reason": "CRC"
+    },
+    {
+      "file": "truncated.bin",
+      "expect": "FAIL",
+      "reason": "越界/截断"
+    },
+    {
+      "file": "bad_entry_size.bin",
+      "expect": "FAIL",
+      "reason": "size 与图像尺寸不符"
+    }
+  ],
+  "bad_src": [
+    {
+      "dir": "src_missing_ref",
+      "expect": "FAIL",
+      "reason": "缺少顶层字段 parts"
+    },
+    {
+      "dir": "src_extra_png",
+      "expect": "FAIL",
+      "reason": "存在未被引用的素材"
+    },
+    {
+      "dir": "src_missing_png",
+      "expect": "FAIL",
+      "reason": "引用的素材缺失"
+    }
+  ]
+}

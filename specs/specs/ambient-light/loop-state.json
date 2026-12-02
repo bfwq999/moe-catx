@@ -1,0 +1,66 @@
+{
+  "feature": "ambient-light",
+  "component": "specs/specs/ambient-light",
+  "requirement": "20261115_ambient-state-off",
+  "currentStep": "IMPLEMENT_DONE",
+  "status": "delivered-pending-review",
+  "codeLocation": {
+    "state": "worktree",
+    "repo": "xiaozhi-esp32",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-ambient-light",
+    "branch": "xiaozhi-esp32-ambient-light",
+    "baseCommit": "3d4d960d",
+    "note": "2026-11-15 纠正回流重建：旧同名分支唯一未合并提交 aa82c612（仅 1 行文档回填 + 5 行 static_assert，无功能代码）已备份 refs/backup/ambient-light-pre-rebuild-20261115，删除后从 master@3d4d960d 重建。"
+  },
+  "specState": {
+    "status": "frozen",
+    "specPath": "specs/specs/ambient-light/specify/spec.md",
+    "designReady": true,
+    "frozenAt": "2026-11-15",
+    "note": "CHK-1~4 / DEC-1 已按用户「全部按推荐」裁定回写（CHK-1=A 主动灭 / CHK-2 暂缓标注不补发 / CHK-3 清死代码 / CHK-4 连带同步 xiaozhi-service design §3.6 / DEC-1 保留进会话补发表情色），契约冻结（2026-11-15）。"
+  },
+  "pendingSteps": [
+    {
+      "step": "④ 代码审核（审核问题清单五维 + 人工逐条裁定，code-review 节点）",
+      "status": "pending",
+      "dependsOn": "③ 交付闸门已通过（2026-11-15）",
+      "outputs": "review 记录与人工裁定留痕"
+    },
+    {
+      "step": "⑤ 用户验收测试（合并主干后，user-acceptance-test 节点）",
+      "status": "pending",
+      "dependsOn": "④ 人工裁定收口",
+      "outputs": "testcases.xlsx"
+    }
+  ],
+  "pendingChangeIds": [],
+  "lastVerify": {
+    "at": "2026-11-15",
+    "verifyType": "host-unittest + idf-build",
+    "results": [
+      {
+        "name": "ambient_light 统一入口（含 IT-2 首次接入）",
+        "cmd": "bash test/run_all_host_tests.sh",
+        "result": "PASS",
+        "exit": 0,
+        "detail": "ambient_light 4/4 全绿（setting_it / light 单测 / light_it / emoji_ambient_link）；红阶段先取证新断言失败再实现转绿"
+      },
+      {
+        "name": "host 全量对账",
+        "cmd": "bash test/run_all_host_tests.sh",
+        "result": "PASS_WITH_BASELINE_FAULTS",
+        "exit": 0,
+        "detail": "22 模块：20 绿；clock 既有失败（基线复现一致）；digital_human 既有 fixture 不同步（git 内打包产物与 theme.json 源错位，主 worktree 靠本地未提交产物通过）——均非本轮引入"
+      },
+      {
+        "name": "moe 板全工程编译",
+        "cmd": "idf.py -B build/moe build",
+        "result": "PASS",
+        "exit": 0
+      }
+    ],
+    "reportDir": "build/test_reports/",
+    "note": "环境处置：需求 worktree 补符号链接 managed_components（gitignored，4 模块编译失败根因，非代码缺陷）。既有接线缺陷顺带修复：test_ambient_light_light_it 批 B3 交付时缺 add_test，IT-2 从未进统一入口统计（T20 轮补接线）。"
+  },
+  "note": "交付历史（前需求 20261106_split-device-settings 批 B1/B3）：host 全量 + idf.py build EXIT=0，证据快照 specs/changes/20261106_split-device-settings/review/。本轮 20261115_ambient-state-off ③ IMPLEMENT 已交付（T20~T25 全勾），待 ④ 代码审核 / ⑤ 用户验收。"
+}

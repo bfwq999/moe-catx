@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "theme_id": "rigtest-alt",
+    "name": "ALT",
+    "version": 3,
+    "engine": "rig/v3",
+    "logic_size": [
+      32,
+      32
+    ]
+  },
+  "parameters": [
+    {
+      "name": "WingOpen",
+      "min": 0,
+      "max": 1,
+      "neutral": 1
+    },
+    {
+      "name": "TailWave",
+      "min": 0,
+      "max": 1,
+      "neutral": 0.5
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "image": "art/body.png",
+      "place": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "z": 0
+    },
+    {
+      "id": "wing",
+      "image": "art/wing.png",
+      "place": [
+        4,
+        6,
+        16,
+        16
+      ],
+      "z": 3,
+      "pivot": [
+        12,
+        14
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "param": "WingOpen",
+      "part": "wing",
+      "prop": "rot",
+      "scale": 30
+    },
+    {
+      "param": "TailWave",
+      "part": "wing",
+      "prop": "alpha",
+      "curve": [
+        [
+          0,
+          0.2
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  ],
+  "expressions": {
+    "SOAR": {
+      "levels": {
+        "H": {
+          "params": {
+            "WingOpen": 1,
+            "TailWave": 1
+          }
+        }
+      }
+    }
+  }
+}

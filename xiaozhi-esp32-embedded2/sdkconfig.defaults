@@ -1,0 +1,123 @@
+# 项目级默认配置（REQ-19）：只放与板级无关的项。
+CONFIG_IDF_TARGET="esp32s3"
+
+# 注意：本文件**不含任何板特有参数**。
+# 板特有参数（引脚 / 分辨率 / 采样率 / 开关）内聚在各自板组件中：
+#   components/board_<board>/Kconfig            定义（CONFIG_BOARD_<BOARD>_*）
+#   components/board_<board>/sdkconfig.defaults 取值（构建时合并进本工程的 sdkconfig）
+# 启用哪块板由工程根 CMakeLists.txt 的 BOARD 变量决定，也可用 XIAOZHI_BOARD 环境变量临时覆盖。
+
+
+#
+# Xiaozhi Assistant
+#
+# default:
+CONFIG_OTA_URL="http://192.168.1.3:8003/xiaozhi/ota/"
+# end of Xiaozhi Assistant
+
+#
+# font-render（LVGL 8.x 字体引擎）
+# LVGL 组件 Kconfig 默认把 CONFIG_LV_ASSERT_HANDLER_INCLUDE 设为空串，会被
+# lv_conf_internal.h 以 `#include ""` 展开导致编译报错；此处覆盖为合法头文件。
+CONFIG_LV_ASSERT_HANDLER_INCLUDE="stdint.h"
+
+# font-render（矢量 tiny_ttf，2026-09-25 追加）：一套中文 TTF 子集 + lv_tiny_ttf_set_size
+# 运行时任意缩放，替代固定 20px 点阵。仅开启引擎，不开启 FILE_SUPPORT（用 create_data 内存模式）。
+CONFIG_LV_USE_TINY_TTF=y
+
+# LVGL 内存走系统 malloc（2026-09-25 崩溃修复）：本工程只用 tiny_ttf 做字体光栅化，
+# 全程不调用 lv_init()，LVGL 内置 TLSF 池从未初始化（指针为 NULL），首次
+# lv_mem_alloc 即在 search_suitable_block 解引用空指针崩溃（LoadProhibited，
+# EXCVADDR=0x18）；且内置池默认仅 2KB，远不够 tiny_ttf 所需。LV_MEM_CUSTOM=1 时
+# lv_mem_alloc 直接展开为 libc malloc（ESP-IDF 系统堆），无初始化要求、无池上限，
+# 对 QEMU 板与真机板同样生效。
+CONFIG_LV_MEM_CUSTOM=y
+
+#
+# Log（可观测性）：时间戳源切到系统时间全量（CONFIG_LOG_TIMESTAMP_SOURCE_SYSTEM_FULL），
+# 输出格式 YY-MM-DD HH:MM:SS.sss（带日期）。SYSTEM_FULL 依赖日志 v2 后端，故同时启用
+# CONFIG_LOG_VERSION_2（取消 v1）。时间戳基于 gettimeofday，需 RTC/SNTP 校时才有真实意义；
+# 未校时则自 1970 起计（显示 70-01-01）。
+CONFIG_LOG_VERSION_2=y
+# CONFIG_LOG_VERSION_1 is not set
+CONFIG_LOG_TIMESTAMP_SOURCE_SYSTEM_FULL=y
+# CONFIG_LOG_TIMESTAMP_SOURCE_SYSTEM is not set
+# CONFIG_LOG_TIMESTAMP_SOURCE_RTOS is not set
+
+# 全局默认日志级别：Debug（=4）。开发期需 DEBUG 才能看到 framework 的 "evt" 诊断埋点
+# （esp_event_bus.cc 的 "投递事件" 为 ESP_LOGD）。注意 ESP-IDF 内置 esp_event 组件的
+# "running post" 调试日志（tag="event"）同为 DEBUG，由 main.cc 的
+# esp_log_level_set("event", ESP_LOG_WARN) 运行时单独压制，不在此处降级。
+# 本项固化进 defaults：sdkconfig 被删除重建时会回落到 IDF 默认的 DEBUG，
+# 若不固化则只能靠 main.cc 兜底；固化后行为稳定、与手动 menuconfig 一致。
+CONFIG_LOG_DEFAULT_LEVEL_DEBUG=y
+CONFIG_LOG_DEFAULT_LEVEL=4
+
+# FreeRTOS 运行时统计（2026-10-14 固化）：数字人迁移代码 blink_runtime.c 的 cpu_stats()
+# 调 uxTaskGetSystemState / vTaskList 采样各任务 CPU 占用，二者分别受这两个开关控制，
+# 未开则**链接期**报 undefined reference（不是运行期降级）。此前只在工程根 sdkconfig 里
+# 手动开过（随 sdkconfig 被删而丢失），切板用独立 sdkconfig_<board> 后暴露，故固化到 defaults。
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+
+# LVGL 颜色深度 32bpp（2026-10-14 固化）：本工程 LVGL 只作字体引擎，但字形光栅化输出格式
+# 与 QEMU 显示后端帧缓冲（32bpp XRGB8888）同口径；默认 16bpp 会让字形像素格式与之不符。
+# 同上述原因（原只在 sdkconfig 里手动开过）固化到 defaults，保证各板一致。
+CONFIG_LV_COLOR_DEPTH_32=y
+
+# PSRAM 未探测到时不 abort（2026-10-14 固化，板无关稳健项）：启动期打印 FAIL 后继续，
+# 便于在无 / 坏 PSRAM 的板子上仍能进 app 观察日志（MOE-CAT XD 硬件测试固件同策略）。
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+# ── lwIP TCP 窗口 / 接收邮箱（2026-11-01 固化，板无关网络栈项）──
+# 背景：esp-ml307 的 HttpClient 大响应（主题包 / 固件下载）走 esp_tcp 接收任务，
+# IDF 默认窗口只有 5760 字节（4×MSS）且 recv 单次仅 1500 字节 → 30KB 级响应需要
+# 二十几轮 recv+解析，且窗口耗尽后必须等应用读走才能推进（滑动窗口）。
+# 适度放大到 8192（≈5.7×MSS）并同步放大接收邮箱，降低大响应下的往返轮数。
+# 取值不更大的原因：MOE 板片内 RAM 紧张（OTA 任务栈 16KB 申请实测失败），
+# 窗口缓冲若落在内部 RAM 会进一步挤压；moe 板已开
+# CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP（components/board_moe/sdkconfig.defaults），
+# 把 lwIP/WiFi 缓冲挪到 PSRAM。
+# RECVMBOX_SIZE 按 IDF 建议取 WND/MSS+2 ≈ 8（默认 6）。
+CONFIG_LWIP_TCP_WND_DEFAULT=8192
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=8192
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=8
+
+# ── mbedTLS 动态收发缓冲（2026-11-07 moe 内存治理，板无关网络栈项）──
+# 背景：默认关闭时，每条 TLS 连接在 ssl 初始化即按 SSL_IN_CONTENT_LEN(16KB) +
+# SSL_OUT_CONTENT_LEN(4KB) 固定申请两块缓冲，且 mbedtls 走 INTERNAL_MEM_ALLOC（片内），
+# 空闲期也一直占着；MOE 板片内 RAM 是最紧约束，建连/保活期间反复挤压任务栈连续块。
+# 开启后 TX/RX 缓冲按需分配、用完即还，空闲 TLS 连接不再常驻约 20KB 片内堆。
+# 不开 DYNAMIC_FREE_CONFIG_DATA / FREE_CA_CERT：它们要求重握手时重新注册证书与私钥，
+# 本工程 esp_tls 复用 ssl 配置，开启会在重连时引入证书空指针风险，收益不抵风险。
+# 前置条件已满足：sdkconfig_moe 未开 SSL_PROTO_DTLS / SSL_VARIABLE_BUFFER_LENGTH。
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+
+# main 任务栈（2026-09-26 栈溢出修复）：默认 3584 字节不够——框架 Init 叠加以太网
+# link up / lwIP DHCP 启动的深调用路径直接打爆 main 栈（"A stack overflow in task
+# main has been detected"，backtrace 尾帧 0xa5a5a5a5 CORRUPTED）。给足 16KB。
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+
+# ── 内存踩踏检测（2026-10-24 SleepMode Double Exception 崩溃复盘，板无关稳健项）──
+# 背景：AiChatting → SleepMode 时数字人未交还画面，仍全速渲染并与 stop chat / music 下行
+# 并发踩坏内存，表现为 ROM memcpy 内 Guru Meditation "Double exception"、
+# A0=0x7fffffff（返回地址被踩）+ backtrace CORRUPTED。这类故障在功能/像素层 UT 里既不被
+# 触发也不被检测（见 test/boot/run_dh_render_ut.sh 对应的 QEMU UT 局限），只能在运行时用
+# 下面几项把它**提前到踩踏发生点**并给出可读线索，而不是拿到一个无符号意义的裸地址。
+#
+# HEAP_POISONING_LIGHT：每次 alloc 在块首尾填固定花样、每次 alloc/free 校验之；越界写、
+#   重复释放 / 非法指针释放在**下一次**堆操作时即 assert 并打印被踩块内容，开销很小
+#   （O(1)），可长期常驻。定位重踩踏时可临时切 COMPREHENSIVE（遍历全堆、能抓更多，
+#   但每次堆操作 O(n) → 显著变慢，仅短期排障用，排完须改回）。
+CONFIG_HEAP_POISONING_LIGHT=y
+# CONFIG_HEAP_POISONING_DISABLED is not set
+#
+# COMPILER_STACK_CHECK_MODE_NORM：给带数组的栈帧插金丝雀，函数返回时校验；栈溢出（而非
+#   堆溢出）导致的返回地址踩坏由它承担（FreeRTOS 的 CHECK_STACKOVERFLOW_CANARY 同为金丝雀
+#   口径，此处不重复设置，避免两处固化而漂移）。
+CONFIG_COMPILER_STACK_CHECK_MODE_NORM=y
+# CONFIG_COMPILER_STACK_CHECK_MODE_NONE is not set
+# esp-sr 模型数据加载走文件系统目录模式（F-CHA-05）：esp_srmodel_init 扫描 assets 模型根
+# （/assets/wake_word/{wn9l_nihaoxiaozhi_tts3, mn6_cn, fst}），mn6 create 的 fst/参数按文件
+# 读取（flash-partition/buffer 模式下 mn6 fst 构建崩溃，UT 实证）；三板 assets 均为目录树。
+CONFIG_MODEL_IN_SDCARD=y

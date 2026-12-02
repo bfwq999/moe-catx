@@ -1,0 +1,48 @@
+{
+  "feature": "log-timestamp",
+  "component_path": "specs/specs/log-timestamp",
+  "status": "done",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "见 specify/design.md §0 与各设计份"
+  },
+  "lastVerify": {
+    "date": "2026-10-20",
+    "executed_at": "2026-10-21",
+    "round": "20261020_log-timestamp 结构迁移 + 实现对齐",
+    "alignment_findings": {
+      "config_values": "NO DRIFT: sdkconfig.defaults（CONFIG_LOG_VERSION_2=y / # CONFIG_LOG_VERSION_1 is not set / CONFIG_LOG_TIMESTAMP_SOURCE_SYSTEM_FULL=y / # ..._SYSTEM is not set / # ..._RTOS is not set）与 sdkconfig（LOG_VERSION_2=y、CONFIG_LOG_VERSION=2、TIMESTAMP_SOURCE_SYSTEM_FULL=y，NONE/RTOS/SYSTEM/UNIX 四档 is not set）逐项一致 → REQ-1/2/3 全落地，AC-1/AC-2（grep 面）复跑 PASS",
+      "doc_reference_drift": "1 项（文档面非实现面）：旧文以 sdkconfig 行号 2063/2064 作 AC-2 证据，现同符号位于 2071/2072（LOG_VERSION 组在 2017-2020），行号随 IDF 版本与无关配置波动 → 判据改锚 Kconfig 符号与取值（plan/checklist.md DEC-2），写入 spec 验收原则与 quickstart §1 判读要点",
+      "backfill": "1 项：design 偏差 D-1 的『defaults 与 sdkconfig 两处必须同值』约束旧文仅在偏差段叙述、无 AC/TP 承载 → 升格 AC-4 + TP-4，新增 quickstart §2c 跨文件同值核对（五符号逐字比对）与 §2d 落点红线扫描（业务源码无 esp_log_timestamp_str/log_format_text 卷入，实测返回空）；AC-4 状态 PASS（2026-10-21 核验）",
+      "not_landed_kept": "1 项：AC-3 / TP-3 运行级 YY-MM-DD 观测仍未跑（原轮即定可选、非阻塞）→ 维持 SKIPPED(env) + 代码级佐证并列，不判 FAIL、不伪造 PASS",
+      "build_not_rerun": "AC-2 构建步骤（idf.py reconfigure && idf.py build）本迁移轮按硬约束禁执行 → 证据为 2026-09-27 历史 BUILD_EXIT=0，已在 quickstart §2e 与 tasks T-3 显式标注口径（DEC-1）",
+      "scope_check": "无越界补录需要：LOG_DEFAULT_LEVEL(_DEBUG=4)、LOG_COLORS、CONFIG_LOG_TIMESTAMP_SUPPORT、BOOTLOADER_LOG_* 均为相邻但不在本组件范围的项，已在 data-model.md §1.3 划为边界表防后续误扩"
+    },
+    "structure_asserts": {
+      "AC-1": "PASS (2026-09-27；2026-10-21 grep 复跑：defaults 含 SYSTEM_FULL=y 与 LOG_VERSION_2=y，无 SYSTEM=y / VERSION_1=y，旧宏显式 is not set)",
+      "AC-2": "PASS (2026-09-27 含 idf.py build BUILD_EXIT=0)；2026-10-21 grep 复跑 sdkconfig 与 defaults 符号同值；构建迁移轮禁复跑，记历史证据；旧行号引用漂移已记 alignment_findings",
+      "AC-3": "SKIPPED(env) — 运行级 QEMU 观测未跑（原口径即定可选不阻塞收敛）；代码级佐证：IDF log_timestamp_common.c 渲染路径在全量档输出 YY-MM-DD HH:MM:SS.sss + IDF host_test 正则；不伪造 PASS",
+      "AC-4": "PASS (2026-10-21 新增判据即核验：choice 恰一档生效、其余四档 is not set；CONFIG_LOG_VERSION=2；§2c 五符号跨文件逐字同值全 OK；§2d 业务源码扫描空)"
+    },
+    "structure_migration": {
+      "five_piece_set": "spec/(spec.md F-1~F-2 + REQ→F 映射 + 不变量 + 基线 + 工程约束 + P-1 + 验收原则 + 验证状态汇总；testpoints.md TP-1~4；checklists.md 迁移占位已闭环) + plan/(plan.md、data-model.md、quickstart.md、embedded2-api.md、checklist.md) + tasks/tasks.md + review/review.md + 本文件",
+      "changes_ledger": "specs/changes/20261020_log-timestamp/{requirement.md, 20261020_log-timestamp_report.md}",
+      "id_preservation": "REQ-1~3 全映射；AC-1~3 原号零变更 + 新增 AC-4；TP-1~3 原号（T-1~T-4 旧任务号亦沿用）+ 新增 TP-4；AC/TP 追加注记「20261020_log-timestamp 迁移对齐补录」",
+      "symbol_discipline": "Kconfig 符号名/文件路径/grep 命令只出现在 plan/ 与 AC 验证手段括注，spec 正文零实现符号"
+    },
+    "cross_spec": "N/A — 本组件与 framework/transport/websocket2/ota/xiaozhi-service/app-manager 等无接口依赖，仅使用侧日志可读性收益（见 plan/embedded2-api.md §3）",
+    "pending": {
+      "V-1": "AC-3/TP-3 运行级补跑（唯一功能缺口，非阻塞；环境前提见 quickstart §3）",
+      "V-2": "共享索引（specs/specs/specs.md、specs/changes/changes.md、specs/README.md）改指新路径 + 旧 specs/log-timestamp/ 目录处置——本次按硬约束未执行，新旧两路径暂并存",
+      "V-3": "配置漂移防线建议（后续日志配置改动先跑 quickstart §2c 同值核对）",
+      "V-4": "四位年 YYYY 时间戳：IDF v6.0.2 无公开 API，明确列为非目标，仅登记"
+    },
+    "compliance": "PASS (embedded2 AGENTS 工程级/板级配置分层与 sdkconfig 基线约定；无自研格式化、复用 IDF log 组件内置能力；符号归 plan、命令归 quickstart；未执行构建/运行、未动共享索引与旧目录)"
+  }
+}

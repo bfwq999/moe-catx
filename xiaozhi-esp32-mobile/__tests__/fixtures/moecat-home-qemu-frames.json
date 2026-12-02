@@ -1,0 +1,147 @@
+{
+  "_comment": "IT-5 三端共享帧样本（真实侧）：captured = embedded2 QEMU 抓帧原文（/tmp/moecat_mock/frames.log，固件 SendTyped 真实产物，2026-11-06）；expectedAppFrames = 冻结转写映射（server-api §1.5）应用于 captured 的期望 app 帧。server 段 pytest 与 mobile 段 jest 共用本形状。",
+  "captured": [
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_state",
+      "payload": {
+        "battery": 75,
+        "charging": false
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_state",
+      "payload": {
+        "battery": 75,
+        "charging": true
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_state",
+      "payload": {
+        "battery": 76,
+        "charging": true
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_event",
+      "payload": {
+        "action": "touch"
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_event",
+      "payload": {
+        "action": "touch"
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_event",
+      "payload": {
+        "action": "picked"
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_event",
+      "payload": {
+        "action": "shaken"
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_event",
+      "payload": {
+        "action": "touch"
+      }
+    },
+    {
+      "session_id": "sess-moecat-1",
+      "type": "device_state",
+      "payload": {
+        "battery": 76,
+        "charging": true
+      }
+    }
+  ],
+  "expectedAppFrames": [
+    {
+      "t": "evt",
+      "n": "state",
+      "d": {
+        "deviceId": "dev1",
+        "battery": 75,
+        "charging": false
+      }
+    },
+    {
+      "t": "evt",
+      "n": "state",
+      "d": {
+        "deviceId": "dev1",
+        "battery": 75,
+        "charging": true
+      }
+    },
+    {
+      "t": "evt",
+      "n": "state",
+      "d": {
+        "deviceId": "dev1",
+        "battery": 76,
+        "charging": true
+      }
+    },
+    {
+      "t": "evt",
+      "n": "touch",
+      "d": {
+        "deviceId": "dev1"
+      }
+    },
+    {
+      "t": "evt",
+      "n": "touch",
+      "d": {
+        "deviceId": "dev1"
+      }
+    },
+    {
+      "t": "evt",
+      "n": "imu",
+      "d": {
+        "deviceId": "dev1",
+        "action": "picked"
+      }
+    },
+    {
+      "t": "evt",
+      "n": "imu",
+      "d": {
+        "deviceId": "dev1",
+        "action": "shaken"
+      }
+    },
+    {
+      "t": "evt",
+      "n": "touch",
+      "d": {
+        "deviceId": "dev1"
+      }
+    },
+    {
+      "t": "evt",
+      "n": "state",
+      "d": {
+        "deviceId": "dev1",
+        "battery": 76,
+        "charging": true
+      }
+    }
+  ]
+}

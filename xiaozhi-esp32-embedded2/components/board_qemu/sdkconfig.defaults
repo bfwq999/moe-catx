@@ -1,0 +1,48 @@
+# QEMU 虚拟板板级构建开关（REQ-19）。
+#
+# 本文件只保留「板级构建必需的 IDF 内置开关」——虚拟 NIC 需要 OpenEth MAC 驱动；
+# Flash 容量与分区表布局随板不同，故一并放在本板（不放项目级）。
+# 不可变硬件常量（显示分辨率 / 引脚 / 采样率 / UART 等）已直接写死在 config.h（BOARD_* 宏），
+# 不再经 Kconfig / sdkconfig.defaults 参数化。
+# 工程根 CMakeLists.txt 按「存在才合并」将其追加到 SDKCONFIG_DEFAULTS。
+
+# 启用 IDF OpenEth MAC 驱动（QEMU 虚拟 NIC），否则 esp_eth_mac_new_openeth 不可用。
+CONFIG_ETH_USE_OPENETH=y
+
+# 控制台 REPL（specs/qemu REQ-4）：tasks 命令的 vTaskList() 由 FreeRTOS 的
+# configUSE_STATS_FORMATTING_FUNCTIONS 提供（其依赖 configUSE_TRACE_FACILITY）；
+# 未开启会在链接期报 undefined reference to `vTaskList'。
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+
+# Flash 容量（2026-09-26）：对齐 175c 真机使用 16MB Flash，assets 分区扩至 8MB 以容纳
+# 常用中文字体 TTF（font-render 多字体回落方案：拉丁主字体 + 中文回落字体）。
+# ESPTOOLPY_FLASHSIZE 是 Kconfig choice，须同时翻 choice 标志与字符串值。
+CONFIG_ESPTOOLPY_FLASHSIZE_2MB=n
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=n
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# PSRAM（2026-09-26）：QEMU esp32s3 模拟器自带 octal PSRAM。中文回落字体 font_cjk_common.ttf 约 1MB，
+# 不开 PSRAM 时内部 DRAM 装不下会 OOM abort；开启后 malloc 自动把 >16KB 分配路由到 PSRAM，
+# 与 175c 真机一致。模式/引脚/速率对齐 175c（QEMU 忽略具体引脚与速率）。
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_CLK_IO=30
+CONFIG_SPIRAM_CS_IO=26
+CONFIG_SPIRAM_SPEED_80M=y
+
+# 分区表（REQ-38）：本板分区表含 littlefs 数据分区 assets，供 framework::storage 挂载于 /assets。
+# 路径相对工程根（PROJECT_DIR），指向本板 partitions.csv。
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="components/board_qemu/partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="components/board_qemu/partitions.csv"
+
+# 配网模式开关（REQ-10）：QEMU 板默认关闭——以太网直连、永不进配网态（自动跳过配网模式）。
+# QEMU 是虚拟以太网环境（无真实 WiFi），配网态仅为模拟链路验证；开发期默认直连运行态更顺手。
+# 如需在 QEMU 下验证配网链路，可手动开启本开关（menuconfig 或改回 =y）。
+CONFIG_BOARD_QEMU_PROVISIONING=n
+
+# 采集软件增益百分比（默认 50%）：QEMU 无 AEC 且宿主麦克风增益偏高时降增益避免削波误识别。
+# 说话时日志出现 "采集峰值过大" WARN 即提示本值偏高，按需调小（如 30）后重新构建。
+CONFIG_BOARD_QEMU_MIC_INPUT_GAIN_PCT=50

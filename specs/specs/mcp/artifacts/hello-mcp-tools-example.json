@@ -1,0 +1,50 @@
+{
+  "_comment": "hello payload.mcp_tools 数组元素契约（specs/mcp REQ-12/REQ-13）。元素与 tools/list 响应元素逐字段同构同源（AC-13①/AC-17③）：name / description / inputSchema 三键，inputSchema 含 type/properties/required。",
+  "hello_mcp_tools_element": {
+    "name": "device.set_volume",
+    "description": "设置设备扬声器音量(0-100)，越界自动夹紧，重启后保留",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "volume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 60
+        }
+      },
+      "required": ["volume"]
+    }
+  },
+  "tools_list_response_element": {
+    "_comment": "设备 McpServer::GetToolsList 响应元素（既有 tools/list 路径），用于比对同源性。",
+    "name": "device.set_volume",
+    "description": "设置设备扬声器音量(0-100)，越界自动夹紧，重启后保留",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "volume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 60
+        }
+      },
+      "required": ["volume"]
+    }
+  },
+  "field_contract": {
+    "name": "工具名（设备侧注册名；服务端 sanitize 后作为 LLM function 名）",
+    "description": "自然语言描述",
+    "inputSchema": {
+      "type": "固定 object",
+      "properties": "参数名 → {type, minimum/maximum/default, ...}",
+      "required": "必填参数名数组；缺失时归一化为 []"
+    }
+  },
+  "negotiation_signal": {
+    "_comment": "协商信号 = 字段存在性（specs/mcp §9.6）：存在且为非空数组 ⇒ 采用；缺失/空数组/非数组 ⇒ 服务端回退 initialize+tools/list。",
+    "present_nonempty": "服务端更新设备缓存并 adopt（ready，不发 initialize）",
+    "absent_or_empty_or_not_list": "缓存命中 ⇒ adopt 缓存；未命中 ⇒ 既有 initialize/tools/list 路径"
+  }
+}

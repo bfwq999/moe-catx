@@ -1,0 +1,44 @@
+{
+  "feature": "moecat-ai",
+  "component_path": "specs/specs/moecat-ai",
+  "subproject": "xiaozhi-esp32-mobile",
+  "status": "implement_done",
+  "currentStep": "SPEC_FROZEN",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md",
+    "frCount": 13,
+    "loopRound": "20261128_ai-settings-switch-timeout",
+    "designReady": true,
+    "note": "F-13 定稿（取证后重写）：同 device_id 重连注册时 mark_suspect 旧连接；AC-37~41 已实现并实测通过；CHK/DEC 分节已删（闭环留档）"
+  },
+  "pendingSteps": [
+    "④ 代码审核 / ⑤ 用户验收测试（人工）"
+  ],
+  "pendingChangeIds": [],
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moecat-ai",
+    "branch": "xiaozhi-esp32-moecat-ai",
+    "note": "复用既有分支 worktree（ff-only 对齐 master a9fa1fa3）；本需求实现 + SPEC 定稿 + 诊断埋点均在本 worktree"
+  },
+  "frozenBatch": {
+    "batchId": "20261128_switch-timeout-b1",
+    "lifecycle": "frozen",
+    "frozenAt": "2026-11-28",
+    "changes": [
+      "F-CHA-10",
+      "D-CHA-11",
+      "API-CHA-09",
+      "TC-CHA-10"
+    ]
+  },
+  "lastVerify": {
+    "round": "20261128_ai-settings-switch-timeout 定稿自检",
+    "result": "PASS",
+    "evidence": "test_ai_settings.py 59 例全绿（含 TestRegisterInvalidatesStaleConn 3 例）；test_ws_serve_keepalive.py + test_moecat_home_conn_lifecycle_it.py 4 例回归全绿；py_compile 通过",
+    "note": "根因经诊断埋点实测定性（非早期推测）：18:08:49 新连接 ready / 18:08:58 旧连接注销 / 18:09:11·13 两次 30s 超时＝选中残留旧连接；修复＝register_connection 注册同 device_id 新连接时把旧连接 mark_suspect（锁外 await），零 DB/移动端/契约/保活/byebye 变更"
+  }
+}

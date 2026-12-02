@@ -1,0 +1,19 @@
+{
+  "feature": "font-render",
+  "component_path": "specs/specs/font-render",
+  "status": "implementing",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": { "note": "见 specify/design.md 与各设计份" },
+  "pendingSteps": ["删除旧目录 spec/ 与 plan/（删除命令被安全护栏拦截，待协调方直接执行）"],
+  "lastVerify": {
+    "round": "20261020_font-render 结构迁移 + 实现对齐（按任务纪律仅 grep/read，未执行构建/测试/运行命令）",
+    "result": "PARTIAL",
+    "note": "结构与构建面 PASS：AC-1/3/5/6/8/12/13/14 静态判据（含历史三轮构建证据）；AC-10 体积超旧目标、AC-11 qemu 点阵回落残留，如实判 PARTIAL（V4/V1）；AC-4/7/9 运行面与宿主 ctest 复跑 SKIPPED 未跑（V2）；AC-2 历史口径不执行。历史细节已留 review/review.md 与台账，不复制进本文件。"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "tuesday",
+  "name": "星期二",
+  "bg": {
+    "path": "clock.bin"
+  },
+  "time": {
+    "time": {
+      "font": "montserrat_48",
+      "color": "#FFF0D8",
+      "align": "top_mid",
+      "x": 0,
+      "y": 115
+    },
+    "week": {
+      "font": "montserrat_20",
+      "color": "#FFFFFF",
+      "bg_color": "#281404",
+      "bg_opa": 50,
+      "radius": 16,
+      "align": "top_mid",
+      "x": 0,
+      "y": 180
+    },
+    "date": {
+      "font": "montserrat_18",
+      "color": "#FFE0C0",
+      "align": "top_mid",
+      "x": 0,
+      "y": 225
+    }
+  }
+}

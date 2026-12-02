@@ -1,0 +1,1 @@
+工作流总纲与仓库布局见 `.codebuddy/skills/constitution/SKILL.md`（Part I 工作流总纲，I-6 为 spec 落盘位置）。进入任何节点前先读该文件 Part I，并确认 `.codebuddy/skills/` 是规范源包的直链同物（非实体副本、文本无漂移）；发现漂移按 `初始化指南.md`「重新同步 skills」重跑同步后再继续。子工程划分与工作空间约定以总纲为准；各子工程工程约束见对应子工程 `AGENTS.md`。

@@ -1,0 +1,46 @@
+{
+  "feature": "moecat-protocol",
+  "currentStep": "SPEC",
+  "status": "design-exit-passed",
+  "pendingChangeIds": [
+    "F-CHA-01",
+    "D-CHA-01",
+    "DM-CHA-01",
+    "UI-CHA-01",
+    "TC-CHA-01"
+  ],
+  "changeSeq": 1,
+  "openBatch": {
+    "batchId": "20261106-spec-01",
+    "lifecycle": "frozen",
+    "frozenAt": "2026-11-06",
+    "deliveredAt": null
+  },
+  "frozenBatch": null,
+  "specState": {
+    "spec": "specs/specs/moecat-protocol/specify/spec.md",
+    "frCount": 1,
+    "acCount": 6,
+    "designReady": true,
+    "activeFeature": "20261106_moecat-protocol",
+    "activeFeatureStep": "SPEC 第 14 轮（独立组件）：需求份 F-1 + AC-1~AC-6 + P-1 + SC-1 + 边界穷尽，设计份六份落盘；CHK-1/DEC-1 已按用户「按推荐来」拍板闭环（2026-11-06），SPEC 设计出口卡点通过，契约冻结（集成点矩阵缺口 0）",
+    "note": "2026-11-06 用户纠偏：协议屏自 moecat-app 的 F-10 子条目调整为独立 spec 组件 moecat-protocol（spec 落 specs/specs/moecat-protocol/specify/）；两屏 ServiceAgreement/PrivacyPolicy 均 tab=null、经 moecat-app MOECAT_SCREENS 注册、owner=20261106_moecat-protocol；内容来自随包内置本地静态文本（零网络）；登录界面（moecat-auth）协议链接跳转目标闭环。CHK-1 裁决=本期仅中文内置；DEC-1 裁决=RN 原生 Markdown 渲染组件（react-native-markdown-renderer）。"
+  },
+  "planState": {
+    "architecture": "src/moecat/screens/agreement/ 下 ServiceAgreementScreen.tsx + PrivacyPolicyScreen.tsx，各自引入对应本地文本文件 assets/agreements/zh/service.md / privacy.md；经 moecat-app MOECAT_SCREENS 注册点接入（kind='sub'、tab=null、owner=20261106_moecat-protocol）；纯展示、零状态中心分区、零网络；UI 文案经 t('agreement.*') 取用，视觉取 theme 令牌；协议长文用 RN 原生 Markdown 渲染组件渲染",
+    "contracts": "MOECAT_SCREENS 两行（ServiceAgreement/PrivacyPolicy，tab=null、owner=20261106_moecat-protocol）+ 本地文本资源 agreement.service/agreement.privacy（zh，随包内置）；agreement.* i18n 键域（标题等 UI 文案）；跨组件：moecat-auth 登录界面 navigateTo('ServiceAgreement'|'PrivacyPolicy') 跳转闭环"
+  },
+  "pendingSteps": [
+    {
+      "step": "IMPLEMENT：新建 src/moecat/screens/agreement/ 两屏文件 + 本地 service.md/privacy.md + MOECAT_SCREENS 注册（两屏 tab=null、owner=20261106_moecat-protocol）；IT-1 MoeCatAgreementIT 跨单元断言 登录→协议屏→返回",
+      "status": "pending",
+      "dependsOn": [],
+      "outputs": [
+        "src/moecat/screens/agreement/**",
+        "src/moecat/nav/registry.ts（增量两行）",
+        "__tests__/it/MoeCatAgreementIT.test.tsx"
+      ]
+    }
+  ],
+  "lastVerify": "2026-11-06 SPEC 落盘：五份设计文档 + checklists；CHK-1/DEC-1 按用户「按推荐来」拍板闭环，分节移至已闭环，SPEC 设计出口卡点通过。"
+}

@@ -1,0 +1,14 @@
+{
+  "component": "sleep",
+  "updatedAt": "2026-12-02",
+  "codeLocation": {
+    "worktree": "/home/leiyf/esp/xiaozhi-esp32-sleep",
+    "branch": "xiaozhi-esp32-sleep"
+  },
+  "currentRequirement": {
+    "id": "20261202_sleep-dial-top-band",
+    "title": "睡眠表盘时间带底部→顶部留白区",
+    "phase": "implemented",
+    "notes": "sleep_dial.cc 带位常量 + SPEC 回流已落盘；idf.py build exit=0；真机目视归 ⑤ 用户验收"
+  }
+}

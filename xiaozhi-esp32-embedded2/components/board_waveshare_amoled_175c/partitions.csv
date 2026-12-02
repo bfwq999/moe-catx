@@ -1,0 +1,11 @@
+# ESP-IDF Partition Table
+# Name,   Type, SubType, Offset,  Size, Flags
+# 本板分区表（REQ-38）：在 OTA 双槽布局基础上追加 littlefs 数据分区 assets（上游约定：
+# 分区 assets + 挂载 /assets）。littlefs 由 framework::storage::Storage::Init() 挂载于 /assets
+# （按分区标签 "assets" 查找，与 board_qemu 同名，共享 framework 挂载标签）。
+nvs,      data, nvs,     0x9000,    0x4000,
+otadata,  data, ota,     0xd000,    0x2000,
+phy_init, data, phy,     0xf000,    0x1000,
+ota_0,    app,  ota_0,   0x20000,   0x3f0000,
+ota_1,    app,  ota_1,   ,          0x3f0000,
+assets,   data, littlefs,  0x800000,  8M

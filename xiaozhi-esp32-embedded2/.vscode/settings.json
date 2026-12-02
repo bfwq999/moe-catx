@@ -1,0 +1,47 @@
+{
+  "idf.currentSetup": "/home/leiyf/.espressif/v6.0.2/esp-idf",
+  // "idf.qemuExtraArgs": [
+  //   "--qemu-extra-args",
+  //   "'-m 8M -machine esp32s3 -nic user,hostfwd=tcp::8088-:80 -global driver=w25q80,property=size,value=0x2000000 -audio none -display vnc=127.0.0.1:1 -serial tcp::5557,server,wait=off'"
+  // ],
+  "idf.qemuExtraArgs": [
+    "--graphics",
+    // 复用持久化镜像：跳过 idf.py 的每次 merge（merge 会把 nvs/storage 区重填 0xFF，
+    // 导致配网凭据丢失、每次启动都进配网）。适合配网模式等需要保留 nvs/storage 的测试；
+    // 改代码或分区表后需重新跑 ./gen_qemu_flash.sh 更新本镜像。
+    "--flash-file",
+    "build/qemu_flash.bin",
+    // 实时播放（干净路径）：去掉 fifo 自拉 paplay——那一路是 paplay 把 16k 原始流喂给 PA，
+    // PA 用默认低质重采样器把 16k→44.1k 才出"丝丝"，且 RDP 会话越长越劣化。
+    // 现改为：QEMU 自己用 mixeng 把 16k 上采样到 44.1k（与 wav 落盘同一条干净重采样路径），
+    // PA 以 out.frequency=44100 + out.fixed-settings=on 直接原生播放、不再重采样（对齐 RDPSink 44100Hz），
+    // 交互中不再出现嘶声。in 也设为 44100 让 PA 对麦克风不下混重采样。
+    // 若 WSLg 下出现播放卡顿/断裂（PA 实时抖动），回退 fifo+pa 模式：
+    //   -global driver=esp32s3.qemu.audio,property=fifo,value=/tmp/qemu_audio_ide.fifo -audio pa,in.frequency=16000,in.channels=1,out.frequency=16000,out.channels=1,in.latency=200000,out.latency=200000
+    // 另：w25q80 size 改回 0x1000000(16MB)，与 gen_qemu_flash.sh / run_qemu_5557.sh 镜像 pad 一致。
+    //
+    // UART1(REPL) 走断线可重连代理（tools/repl_proxy.py）：QEMU 以 client 连代理 5556（reconnect
+    // 自动重连），用户仍 nc localhost 5557 进代理。原先的 -serial tcp::5557,server,wait=off 在
+    // 旧客户端半开（异常消失未发 FIN）时 QEMU 不察觉、不再 accept 新连接，表现为"nc 卡在连接中、
+    // 等不到 qemu>"。client 模式链路断开 QEMU 自己知道并重连，从根上规避。
+    // 注意：启动 QEMU 前须先把代理常驻跑起来（忘了起也不怕，reconnect 会一直重试直到代理就绪）：
+    //   nohup python3 tools/repl_proxy.py >/tmp/repl_proxy.log 2>&1 &
+    "--qemu-extra-args",
+    "'-m 8M -machine esp32s3 -nic user,hostfwd=tcp::8088-:80 -global driver=w25q80,property=size,value=0x1000000 -audio pa,in.frequency=44100,in.channels=1,in.latency=200000,out.frequency=44100,out.channels=2,out.latency=200000,out.fixed-settings=on -serial tcp:127.0.0.1:5556,reconnect=2'"
+  ],
+  "idf.flashType": "UART",
+  "idf.port": "/dev/ttyACM0",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.customExtraVars": {
+    "PYTHON": "/home/leiyf/.espressif/tools/python/v6.0.2/venv/bin/python",
+    "IDF_TARGET": "esp32s3"
+  },
+  "clangd.path": "/home/leiyf/.espressif/tools/esp-clang/esp-20.1.1_20250829/esp-clang/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=/home/leiyf/esp/xiaozhi-esp32-event/xiaozhi-esp32-embedded2/build"
+  ]
+}

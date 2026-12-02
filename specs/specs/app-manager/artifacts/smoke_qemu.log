@@ -1,0 +1,766 @@
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x11e8
+load:0x403c8700,len:0x12e8
+load:0x403cb700,len:0x2f14
+entry 0x403c8924
+I (44) boot: ESP-IDF v6.0.2-dirty 2nd stage bootloader
+I (47) boot: compile time Oct 14 2026 20:06:35
+I (47) boot: Multicore bootloader
+I (56) boot: chip revision: v0.3
+I (57) boot: efuse block revision: v0.0
+I (60) boot.esp32s3: Boot SPI Speed : 80MHz
+I (60) boot.esp32s3: SPI Mode       : SLOW READ
+I (61) boot.esp32s3: SPI Flash Size : 16MB
+I (66) boot: Enabling RNG early entropy source...
+I (74) boot: Partition Table:
+I (74) boot: ## Label            Usage          Type ST Offset   Length
+I (75) boot:  0 nvs              WiFi data        01 02 00009000 00004000
+I (76) boot:  1 otadata          OTA data         01 00 0000d000 00002000
+I (77) boot:  2 phy_init         RF data          01 01 0000f000 00001000
+I (78) boot:  3 ota_0            OTA app          00 10 00020000 00420000
+I (79) boot:  4 ota_1            OTA app          00 11 00440000 00420000
+I (80) boot:  5 assets           Unknown data     01 83 00860000 007a0000
+I (82) boot: End of partition table
+I (86) esp_image: segment 0: paddr=00020020 vaddr=3c150020 size=68430h (427056) map
+I (275) esp_image: segment 1: paddr=00088458 vaddr=3fc9b600 size=03e08h ( 15880) load
+I (284) esp_image: segment 2: paddr=0008c268 vaddr=40374000 size=03db0h ( 15792) load
+I (294) esp_image: segment 3: paddr=00090020 vaddr=42000020 size=14bfc4h (1359812) map
+I (893) esp_image: segment 4: paddr=001dbfec vaddr=40377db0 size=13834h ( 79924) load
+I (927) esp_image: segment 5: paddr=001ef828 vaddr=50000000 size=00024h (    36) load
+I (935) boot: Loaded app from partition at offset 0x20000
+I (938) boot: Disabling RNG early entropy source...
+W (1952) rtcinit: o_code calibration fail
+
+D (979) rtcinit: core voltage not decided in efuse, use default value.
+D (999) octal_psram: exp_data: 0x5a6b7c8d
+D (1002) octal_psram: ref_data: 0x5a6b7c8d
+I (1004) octal_psram: vendor id    : 0x0d (AP)
+I (1006) octal_psram: dev id       : 0x02 (generation 3)
+I (1007) octal_psram: density      : 0x05 (128 Mbit)
+I (1007) octal_psram: good-die     : 0x01 (Pass)
+I (1007) octal_psram: Latency      : 0x01 (Fixed)
+I (1008) octal_psram: VCC          : 0x00 (1.8V)
+I (1008) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (1009) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (1013) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (1013) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (1013) octal_psram: DriveStrength: 0x00 (1/1)
+I (1014) MSPI Timing: Enter psram timing tuning
+D MSPI Timing: test nums: 1, test result: [id][good/bad][good_times]:
+D MSPI Timing: [0][good][1] 
+D MSPI Timing: [1][good][1] 
+D MSPI Timing: [2][good][1] 
+D MSPI Timing: [3][good][1] 
+D MSPI Timing: [4][good][1] 
+D MSPI Timing: [5][good][1] 
+D MSPI Timing: [6][good][1] 
+D MSPI Timing: [7][good][1] 
+D MSPI Timing: [8][good][1] 
+D MSPI Timing: [9][good][1] 
+D MSPI Timing: [10][good][1] 
+D MSPI Timing: [11][good][1] 
+D MSPI Timing: [12][good][1] 
+D MSPI Timing: [13][good][1] 
+W MSPI Timing: tuning fail, best point is fallen back to index 5
+D MSPI Timing: PSRAM timing tuning index: 5
+I (1037) esp_psram: Found 16MB PSRAM device
+I (1037) esp_psram: Speed: 80MHz
+I (1045) cpu_start: Multicore app
+D (1048) cpu_start: Pro cpu up
+D (1048) cpu_start: Starting app cpu, entry point is 0x40375d50
+D (1055) cpu_start: App cpu up
+I (1076) esp_psram: SPI SRAM memory test OK
+D (1091) clk: RTC_SLOW_CLK calibration value: 3855053
+I (1102) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+D (1118) cpu_start: calling init function: 0x420047d0 on core: 0
+D (1119) cpu_start: calling init function: 0x42005564 on core: 0
+I (1119) cpu_start: Pro cpu start user code
+I (1119) cpu_start: cpu freq: 160000000 Hz
+D (1120) cpu_start: calling init function: 0x42004758 on core: 0
+I (1121) app_init: Application information:
+I (1121) app_init: Project name:     embedded2
+I (1121) app_init: App version:      9e79fdb-dirty
+I (1122) app_init: Compile time:     Oct 16 2026 19:37:13
+I (1122) app_init: ELF file SHA256:  7e6242e16...
+I (1123) app_init: ESP-IDF:          v6.0.2-dirty
+D (1123) cpu_start: calling init function: 0x42004808 on core: 0
+I (1124) efuse_init: Min chip rev:     v0.0
+I (1124) efuse_init: Max chip rev:     v0.99 
+I (1125) efuse_init: Chip rev:         v0.3
+D (1125) cpu_start: calling init function: 0x42006af0 on core: 0
+D (1126) memory_layout: Checking 7 reserved memory ranges:
+D (1126) memory_layout: Reserved memory range 0x3c000000 - 0x3e000000
+D (1128) memory_layout: Reserved memory range 0x3fc84000 - 0x3fc9b600
+D (1128) memory_layout: Reserved memory range 0x3fc9b600 - 0x3fca9750
+D (1129) memory_layout: Reserved memory range 0x3fceee34 - 0x3fcf0000
+D (1129) memory_layout: Reserved memory range 0x40374000 - 0x4038b600
+D (1129) memory_layout: Reserved memory range 0x600fe000 - 0x600fe000
+D (1131) memory_layout: Reserved memory range 0x600fffe8 - 0x60100000
+D (1131) memory_layout: Building list of available memory regions:
+D (1132) memory_layout: Available memory region 0x3fca9750 - 0x3fcb0000
+D (1133) memory_layout: Available memory region 0x3fcb0000 - 0x3fcc0000
+D (1133) memory_layout: Available memory region 0x3fcc0000 - 0x3fcd0000
+D (1133) memory_layout: Available memory region 0x3fcd0000 - 0x3fce0000
+D (1135) memory_layout: Available memory region 0x3fce0000 - 0x3fce9710
+D (1135) memory_layout: Available memory region 0x3fce9710 - 0x3fceee34
+D (1135) memory_layout: Available memory region 0x3fcf0000 - 0x3fcf8000
+D (1136) memory_layout: Available memory region 0x600fe000 - 0x600fffe8
+I (1137) heap_init: Initializing. RAM available for dynamic allocation:
+D (1139) heap_init: New heap initialised at 0x3fca9750
+I (1140) heap_init: At 3FCA9750 len 0003FFC0 (255 KiB): RAM
+I (1140) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+D (1140) heap_init: New heap initialised at 0x3fcf0000
+I (1140) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+D (1140) heap_init: New heap initialised at 0x600fe000
+I (1141) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+D (1143) cpu_start: calling init function: 0x42004bcc on core: 0
+D (1144) cpu_start: calling init function: 0x4200a428 on core: 0
+D (1146) cpu_start: calling init function: 0x4200f4e0 on core: 0
+I (1147) esp_psram: Adding pool of 16384K of PSRAM memory to heap allocator
+D (1148) cpu_start: calling init function: 0x42005594 on core: 0
+D (1152) intr_alloc: Connected src 39 to int 0 (cpu 0)
+D (1153) cpu_start: calling init function: 0x420055a4 on core: 0
+D (1153) cpu_start: calling init function: 0x4200fe08 on core: 0
+D (1154) cpu_start: calling init function: 0x4201285c on core: 0
+D (1155) cpu_start: calling init function: 0x42013f94 on core: 0
+D (1155) cpu_start: calling init function: 0x420046a0 on core: 0
+D (1156) cpu_start: calling init function: 0x4200a434 on core: 0
+D (1158) cpu_start: calling init function: 0x42004ef4 on core: 0
+D (1165) spi_flash: trying chip: issi
+I (1165) spi_flash: detected chip: issi
+I (1166) spi_flash: flash io: dio
+D (1166) cpu_start: calling init function: 0x420047e4 on core: 0
+D (1171) C++ init: Setting C++ exception emergency pool to 0.
+D (1172) cpu_start: calling init function: 0x420c6068 on core: 0
+D (1173) intr_alloc: Connected src 59 to int 1 (cpu 0)
+D (1174) cpu_start: calling init function: 0x42134084 on core: 0
+D (1175) cpu_start: calling init function: 0x420ef6f8 on core: 0
+D (1177) cpu_start: calling init function: 0x42007e08 on core: 0
+I (1179) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1182) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+D (1184) cpu_start: calling init function: 0x420055b0 on core: 0
+D (1184) cpu_start: calling init function: 0x420121d0 on core: 0
+D (1184) cpu_start: calling init function: 0x420055bc on core: 0
+D (1189) intr_alloc: Connected src 79 to int 2 (cpu 0)
+D (1191) app_start: Starting scheduler on CPU0
+D (1192) intr_alloc: Connected src 57 to int 3 (cpu 0)
+D (649) intr_alloc: Connected src 80 to int 1 (cpu 1)
+D (650) app_start: Starting scheduler on CPU1
+D (650) intr_alloc: Connected src 58 to int 2 (cpu 1)
+I (1199) main_task: Started on CPU0
+D (1200) heap_init: New heap initialised at 0x3fce9710
+I (1200) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+D (1201) esp_psram: Allocating block of size 32768 bytes
+D (1203) intr_alloc: Connected src 52 to int 5 (cpu 0)
+I (1204) main_task: Calling app_main()
+D (1290) nvs: nvs_open_from_partition nvs 1
+I (1635) display_font: tiny_ttf font ready, size=40 line_height=46 ascent=37
+I (4047) display_font: cjk tiny_ttf font ready, size=40
+I (4051) xiaozhi: xiaozhi 会话服务已启动（协议版本 1）
+I (4062) xiaozhi-svc: OPUS 编码器就绪 (in=1920 out=250)
+I (4064) xiaozhi-svc: OPUS 解码器就绪 (16000Hz/60ms, 960 样本/帧)
+I (4065) qemu.display: display ready: 466x466 XRGB8888, linear framebuffer 0x20000000
+I (4068) qemu-codec: QEMU 音频设备就绪 @0x6000F000 (16kHz/16bit/mono)，接入系统声音
+D (4074) esp_netif_lwip: LwIP stack has been initialized
+D (4075) esp_netif_lwip: esp-netif has been successfully initialized
+D (4076) esp_netif_objects: esp_netif_add_to_list_unsafe netif added successfully (total netifs: 1)
+D (4080) intr_alloc: Connected src 0 to int 8 (cpu 0)
+D (4210) opencores.emac: Using MAC address 52:54:00:12:34:56 set in QEMU
+D (4212) eth_phy_802_3: Found PHY address: 1
+D (4217) esp_eth: new ethernet driver @0x3fceec68
+I (4221) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (4221) esp_eth.netif.netif_glue: ethernet attached to netif
+D (4227) evt: 投递事件 kNetworkEventBase(id=2) size=0
+I (4228) state: 网络状态 WifiDown -> WifiConnecting
+D (4253) esp_eth.netif.netif_glue: eth_action_start: 0x3fceece8, 0x3c1610d4, %i0, 0x00000000, 0x3fccf210
+D (4255) esp_netif_handlers: esp_netif action has started with netif0x3fcee90c from event_id=0
+D (4266) esp_netif_lwip: Multicast add filter IPv4: 224.0.0.1
+D (4268) esp_eth.netif.netif_glue: Add filter MAC: 01:00:5e:00:00:01
+E (4268) esp_eth: esp_eth_ioctl(533): add mac address to filter not supported
+E (4269) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (4270) esp_netif_lwip: Failed to add multicast filter for IPv4
+D (4272) esp_eth.netif.netif_glue: eth_action_connected: 0x3fceece8, 0x3c1610d4, %i0, 0x00000002, 0x3fccf210
+D (4272) esp_netif_handlers: esp_netif action connected with netif0x3fcee90c from event_id=2
+I (4280) QemuWake: 本板不具备本地语音唤醒能力，唤醒检测降级（IsAvailable=false）
+D (3732) esp_netif_lwip: if0x3fcee90c start ip lost tmr: interval=120
+D (3734) esp_netif_lwip: starting dhcp client
+I (4288) qemu-net: ethernet link up
+D (4303) intr_alloc: Connected src 28 to int 9 (cpu 0)
+I (4523) QemuRepl: QEMU 控制台 REPL 已在 UART1 就绪（输入 help 查看命令）
+W (4533) qemu.display: cache sync not performed (err=262, ESP_ERR_NOT_SUPPORTED), clearing as-is; framebuffer is CPU-visible here (no retry)
+D (4550) esp_netif_lwip: if0x3fcee90c ip changed=1
+D (4551) esp_eth.netif.netif_glue: eth_action_got_ip: 0x3fceece8, 0x3c16d720, %i0, 0x00000004, 0x3fccf83c
+D (4552) esp_netif_handlers: esp_netif action got_ip with netif0x3fcee90c from event_id=4
+I (4553) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (4553) qemu-net: got ip: 15.2.0.10
+D (4553) evt: 投递事件 kNetworkEventBase::kNetworkUp size=0
+I (4555) state: 网络状态 WifiConnecting -> WifiUp
+I (4555) ota: 网络就绪，启动 OTA 流程获取 ws 配置
+D (4558) efuse: BLK1 REG1 [8-15], len=8 bits
+D (4560) efuse: BLK1 REG1 [0-7], len=8 bits
+D (4561) efuse: BLK1 REG0 [24-31], len=8 bits
+D (4561) efuse: BLK1 REG0 [16-23], len=8 bits
+D (4561) efuse: BLK1 REG0 [8-15], len=8 bits
+D (4561) efuse: BLK1 REG0 [0-7], len=8 bits
+[framework-demo] network up, ip = 10.0.2.15
+II (4568) o t(4020) clock: 未�a: 调用 ota 接口：POST http://10.0.2.2:8003/xiaozhi/ota/?version=9e79fdb-dirty&mac=000000000003
+��置时区，默认东八区 (TZ=UTC-8)
+D (4573) HttpClient: Parsed URL: protocol=http, host=10.0.2.2, port=8003, path=/xiaozhi/ota/?version=9e79fdb-dirty&mac=000000000003
+I (4578) EspTcp: Resolved 10.0.2.2 -> 10.0.2.2
+I (4045) HttpClient: Established new connection to 10.0.2.2:8003 protocol=http cost=80
+D (4065) HttpClient: HTTP request headers:
+POST /xiaozhi/ota/?version=9e79fdb-dirty&mac=000000000003 HTTP/1.1
+Host: 10.0.2.2:8003
+Client-Id: 000000000003
+Device-Id: 000000000003
+Device-Version: 9e79fdb-dirty
+Content-Length: 2
+Connection: close
+
+
+D (4086) HttpClient: HTTP status code: 200
+D (4092) HttpClient: Server will close connection
+D (4093) HttpClient: HTTP response body received: 201/201 bytes
+I (4095) ota: ota 响应长度 201 字节
+I (4095) ota: ota 返回结果：{"server_time":{"timestamp":1792151749204,"timezone_offset":8},"firmware":{"version":"9e79fdb-dirty","url":""},"websocket":{"url":"ws://10.0.2.2:8000/xiaozhi/v1/","token":""},"binding":{"bound":false}}
+D (4100) nvs: nvs_set bound_flag 1 0
+I (4678) ota: ota 下发绑定状态：未绑定
+D (4680) evt: 投递事件 kAppEventBase(id=6) size=0
+I (4683) FW-WS: initialized (lazy init done)
+I (4684) FW-WS: started, network interface available (url=ws://10.0.2.2:8000/xiaozhi/v1/)
+I (4686) ota: ws 配置已注入并启动（url=ws://10.0.2.2:8000/xiaozhi/v1/）
+I (4690) FW-WS: connecting to ws://10.0.2.2:8000/xiaozhi/v1/ (version 1)
+D (4691) WebSocket: Connecting to ws://10.0.2.2:8000/xiaozhi/v1/
+I (4693) EspTcp: Resolved 10.0.2.2 -> 10.0.2.2
+I (4703) WebSocket: WebSocket handshake done, cost=50 tcp=20 handshake=30
+I (4703) FW-WS: connected
+D (4704) evt: 投递事件 kWebSocketEventBase(id=1) size=0
+D (4704) evt: 投递事件 kAppEventBase(id=3) size=0
+I (4705) xiaozhi: CloudConnecting posted
+D (4705) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (4711) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+D (4168) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (4175) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (4177) evt: 投递事件 kAppEventBase(id=1) size=0
+D (4178) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (4727) xiaozhi: CloudUp posted
+D (4182) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiVXJOOXIzUE52QzN0RmM1b2YwTUQyX0MtbjJBdnZuNENWeFRRbWJrTEh0WnVxZWg1VXV2SXhkVmJaUWg3QmpxMXFoRTJ5aHk1aElXN3MyWXZDS21PODJ6RzFZUHFUNU1HMFZmVGp2eVFRN2RkRUNFPSJ9.jpIOoXt3mbFFRgbztj4kFBuimu0idsWm0wF2aetiMv0"}}, ...
+I (4186) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiVXJOOXIzUE52QzN0RmM1b2YwTUQyX0MtbjJBdnZuNENWeFRRbWJrTEh0WnVxZWg1VXV2SXhkVmJaUWg3QmpxMXFoRTJ5aHk1aElXN3MyWXZDS21PODJ6RzFZUHFUNU1HMFZmVGp2eVFRN2RkRUNFPSJ9.jpIOoXt3mbFFRgbztj4kFBuimu0idsWm0wF2aetiMv0"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+[app] boot screen on: Booting...
+D (5029) nvs: nvs_get dh_theme_slot 4
+I (7134) clock: 校时结束，当前时间 = 24
+I (8204) theme: loaded theme ok (id=cat.paopao.v1 json=21295 blob=2328208)
+I (8205) theme: theme file loaded: /assets/dh_theme/0/paopao.dhpack (2349536 B)
+I (8205) dhuman: DH THEME slot=0 id=cat.paopao.v1
+BLINK RUNTIME READY native parameter renderer, dirty rects=(75,153,89,84),(196,153,89,84) ROOT=1.12
+ORGANS INIT blob=878241 spir_free=11066052 spir_largest=11010048
+ORGANS INIT ok spir_free=8646808 spir_largest=8388608 int_free=1319
+D (12233) evt: 投递事件 kAppEventBase(id=5) size=0
+IDLE READY HeadMicroTilt SKIPPED: accepted organ renderer has no head transform; NO Touch/IMU/Voice/AI drivers active
+MOUTH TRANSITION ON viseme=120ms emotion=220ms easing=smootherstep
+[dhuman] ready: backend=qemu-framebuffer active=1 presenting=0
+D (13261) evt: 投递事件 kSystemEventBase::kBootComplete size=0
+I (13261) app: 启动模式: 非配网模式
+I (13262) state: 主轴状态变化 Booting -> Clock（一级 Booting -> Running）
+D (13263) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (13263) wake: detection=on
+D (13264) nvs: nvs_set bound_flag 1 1
+I (13273) app: 开发期演示桩：已模拟注入绑定状态（bound=1）到 NVS
+I (13274) main_task: Returned from app_main()
+D (12730) mmap_assets: [0], offset:[0], size:[1368097], name:default.eaf, 0x00000044
+D (12730) mmap_assets: [1], offset:[1368099], size:[368], name:layout.json, 0x0014e067
+D (12730) mmap_assets: new asset handle:@0x3fcd6e34
+I (12730) mmap_assets: Partition '/assets/clock/clock.bin' successfully created, version: 1.4.0
+[0;32mI (53439) timer: init timer manager: fps=30 period=33 ms[0m
+I (13365) clock_skin: 时钟皮肤就绪：/assets/clock/clock.bin（eaf 1368097 字节，画布 466x466）
+I (13365) clock: 进入钟表态：开始 1Hz 刷新
+D (15348) evt: 投递事件 kBoardEventBase::kVoiceListening size=0
+D (14801) nvs: nvs_get bound_flag 1
+I (14802) state: 主轴状态变化 Clock -> AiChatting（一级 Running -> Running）
+D (14802) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (14803) wake: wake request: hi
+I (14803) wake: detection=off
+I (14804) clock: 离开钟表态：停止刷新
+D (14804) nvs: nvs_get bound_flag 1
+I (14804) wake: ack
+I (14804) wake: prompt=i_am_here
+I (14805) wake: send wake word detected: hi
+D (14805) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"listen","state":"detect","text":"hi"}
+I (14806) wake: emote=neutral
+[dhuman] 接管画面: fg=yes active=1 presenting=1
+I (14807) emote: emote=neutral (转发数字人)
+D (14807) evt: 投递事件 kAppEventBase(id=3) size=0
+I (14808) xiaozhi: CloudConnecting posted
+D (14808) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (14809) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+D (14810) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"listen","state":"start","mode":"auto"}
+I (14811) xiaozhi-svc: start chat (running)
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+I (15368) xiaozhi-svc: 采集启动：丢弃宿主积压 32938 样本
+I (15369) clock_skin: FlushCb running_=0 blit=0
+D (15371) FW-WS: recv(83): {"type": "stt", "text": "hi", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (15371) xiaozhi-svc: recv stt: {"type": "stt", "text": "hi", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+D (15372) FW-WS: recv(87): {"type": "tts", "state": "start", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (15372) xiaozhi-svc: tts start → 暂停上行（避免回声自打断）
+D (15373) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (15374) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (15374) evt: 投递事件 kAppEventBase(id=1) size=0
+D (15374) nvs: nvs_get bound_flag 1
+D (15375) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (15376) xiaozhi: CloudUp posted
+D (15376) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoianNBc1FGOFZKUTJqWlVlZHBBM0lxd1lONWMweDAyUGdWYzBneFA2eEVWbGxzWUU5MHhyc3h5VTR4M2RucEVjbnVjbG9mTGdIUk5mZUhUNkJHcDBfSnFvQ3NrMW9nOUJPSWpOTjM0dE11QURtd3dzPSJ9.3t7erPb6t-N_OMJ_bpnyMUInogpvXK-VSC2MJMHvYpk"}}, ...
+I (15377) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoianNBc1FGOFZKUTJqWlVlZHBBM0lxd1lONWMweDAyUGdWYzBneFA2eEVWbGxzWUU5MHhyc3h5VTR4M2RucEVjbnVjbG9mTGdIUk5mZUhUNkJHcDBfSnFvQ3NrMW9nOUJPSWpOTjM0dE11QURtd3dzPSJ9.3t7erPb6t-N_OMJ_bpnyMUInogpvXK-VSC2MJMHvYpk"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+EYE CACHE last_us=190,6 stack_free=6492
+COMPUTE last_non_neutral_us L=0+0 R=0+0 (kernel+blend)
+EYE PERF frames=1 work_avg_ms=3.13 worst_ms=3.13 spi_avg_ms=1.62 average_active_fps=0.00 minimum_interval_fps=0.00 late=0 blinks=0 restore_errors=0 INTERNAL=4035 PSRAM_USED=10971848 PSRAM_FREE=5805368
+[dhuman] render loop: 首帧已提交（接管渲染开始）
+D (15623) FW-WS: recv(93): {"type": "emote", "emotion": "neutral", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (15624) xiaozhi-svc: recv emote: neutral
+[dhuman] 已在接管态(幂等重绘): active=1
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=1 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=1 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+D (15772) FW-WS: recv(114): {"type": "tts", "state": "sentence_start", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5", "text": "\u563f"}
+I (15790) xiaozhi-svc: audio_output 栈余量 HWM=16060 字
+D (16602) FW-WS: recv(206): {"type": "tts", "state": "sentence_start", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5", "text": "\u6211\u662f\u5c0f\u667a\uff0c\u6765\u81ea\u4e2d\u56fd\u53f0\u6e7e\u7701\u768400\u540e\u5973\u751f"}
+[dhuman] 接管画面: fg=yes active=1 presenting=1
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=2 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=2 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EYE CACHE last_us=6,5 stack_free=2780
+COMPUTE last_non_neutral_us L=27949+3366 R=25605+3362 (kernel+blend)
+EYE PERF frames=8 work_avg_ms=50.97 worst_ms=91.31 spi_avg_ms=0.43 average_active_fps=10.47 minimum_interval_fps=7.27 late=5 blinks=0 restore_errors=0 INTERNAL=4007 PSRAM_USED=10971848 PSRAM_FREE=5805368
+EXPRESSION ENTER E01 HAPPY intensity=0.65 in=300 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+BLINK START 1 duration=0.173 offset=0.044 lead=1
+D (18335) FW-WS: recv(396): {"type": "tts", "state": "sentence_start", "session_id": "e736f5a8-eb93-49BLINK END E11yeX=0.009563 EyeY=0.000000 a-ta0tention_restor91-1f2b386eae2=PASS neutradl_5"e, "text": "\urrors=0
+8bb2\u8bdd\u8d85\u7ea7\u673a\u8f66\uff0c\"\u771f\u7684\u5047\u7684\u5566\"\u8fd9\u6837\u7684\u53f0\u6e7e\u8154\uff0c\u559c\u6b22\u7528\"\u7b11\u6b7b\"\"\u662f\u5728\u54c8\u55bd\"\u7b49\u6d41\u884c\u6897\uff0c\u4f46\u4f1a\u5077\u5077\u7814\u7a76\u7537\u53cb\u7684\u7f16\u7a0b\u4e66\u7c4d"}
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=8683,8158 stack_free=2780
+COMPUTE last_non_neutral_us L=27204+3409 R=25617+3507 (kernel+blend)
+EYE PERF frames=36 work_avg_ms=69.69 worst_ms=91.31 spi_avg_ms=0.55 average_active_fps=9.08 minimum_interval_fps=6.76 late=32 blinks=1 restore_errors=0 INTERNAL=3999 PSRAM_USED=10971848 PSRAM_FREE=5805368
+BLINK START 1 duration=0.161 offset=0.023 lead=1
+BLINK END EyeX=0.000190 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=9113,8030 stack_free=2780
+COMPUTE last_non_neutral_us L=27869+3486 R=24820+3512 (kernel+blend)
+EYE PERF frames=79 work_avg_ms=74.28 worst_ms=91.31 spi_avg_ms=0.59 average_active_fps=8.75 minimum_interval_fps=6.76 late=75 blinks=2 restore_errors=0 INTERNAL=3999 PSRAM_USED=10971848 PSRAM_FREE=5805368
+BLINK START 1 duration=0.155 offset=0.041 lead=1
+BLINK END EyeX=-0.008722 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+D (21155) FW-WS: recv(174): {"type": "tts", "state": "sentence_start", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5", "text": "\u6709\u4ec0\u4e48\u6211\u53ef\u4ee5\u5e2e\u4f60\u7684\u5417\uff1f"}
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=9068,8274 stack_free=2780
+COMPUTE last_non_neutral_us L=26478+3670 R=25835+3250 (kernel+blend)
+EYE PERF frames=122 work_avg_ms=76.09 worst_ms=91.31 spi_avg_ms=0.61 average_active_fps=8.63 minimum_interval_fps=6.76 late=118 blinks=3 restore_errors=0 INTERNAL=3999 PSRAM_USED=10975692 PSRAM_FREE=5801524
+BLINK START 1 duration=0.148 offset=0.036 lead=0
+D (21740) FW-WS: recv(86): {"type": "tts", "state": "stop", "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (21741) xiaozhi-svc: tts stop → 恢复上行
+I (21742) xiaozhi-svc: 采集启动：丢弃宿主积压 162 样本
+BLINK END EyeX=-0.012991 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+I (21777) xiaozhi-svc: audio_input 栈余量 HWM=13200 字（栈总 40KB）
+I (22493) xiaozhi-svc: 上行音频 50 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=8933,8159 stack_free=2780
+COMPUTE last_non_neutral_us L=28216+3538 R=26608+3433 (kernel+blend)
+EYE PERF frames=164 work_avg_ms=76.78 worst_ms=91.31 spi_avg_ms=0.62 average_active_fps=8.57 minimum_interval_fps=6.76 late=160 blinks=4 restore_errors=0 INTERNAL=3879 PSRAM_USED=10971848 PSRAM_FREE=5805368
+BLINK START 1 duration=0.154 offset=0.027 lead=0
+BLINK END EyeX=-0.007996 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+I (23243) xiaozhi-svc: 上行音频 100 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=20030,8239 stack_free=2780
+COMPUTE last_non_neutral_us L=33845+4908 R=46313+6475 (kernel+blend)
+EYE PERF frames=202 work_avg_ms=79.08 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.33 minimum_interval_fps=2.58 late=198 blinks=5 restore_errors=0 INTERNAL=3879 PSRAM_USED=10971848 PSRAM_FREE=5805368
+BLINK START 1 duration=0.200 offset=0.047 lead=1
+I (23994) xiaozhi-svc: 上行音频 150 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK END EyeX=0.001132 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+I (24743) xiaozhi-svc: 上行音频 200 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+BLINK START 1 duration=0.135 offset=0.048 lead=1
+EYE CACHE last_us=8754,8166 stack_free=2780
+COMPUTE last_non_neutral_us L=26556+3641 R=24831+3137 (kernel+blend)
+EYE PERF frames=239 work_avg_ms=80.88 worst_ms=241.33 spi_avg_ms=0.65 average_active_fps=8.18 minimum_interval_fps=2.58 late=235 blinks=7 restore_errors=0 INTERNAL=3879 PSRAM_USED=10971848 PSRAM_FREE=5805368
+BLINK END EyeX=0.010184 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+I (25493) xiaozhi-svc: 上行音频 250 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (26243) xiaozhi-svc: 上行音频 300 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 1 duration=0.134 offset=0.039 lead=0
+BLINK END EyeX=0.012958 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=9510,8156 stack_free=2780
+COMPUTE last_non_neutral_us L=28759+4326 R=25971+3275 (kernel+blend)
+EYE PERF frames=282 work_avg_ms=80.63 worst_ms=241.33 spi_avg_ms=0.65 average_active_fps=8.22 minimum_interval_fps=2.58 late=278 blinks=8 restore_errors=0 INTERNAL=3879 PSRAM_USED=10971848 PSRAM_FREE=5805368
+I (149) xiaozhi-svc: 上行音频 350 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 1 duration=0.158 offset=0.027 lead=1
+BLINK END EyeX=0.007539 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=9317,8426 stack_free=2780
+COMPUTE last_non_neutral_us L=28971+3927 R=25605+3259 (kernel+blend)
+EYE PERF frames=325 work_avg_ms=80.48 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.25 minimum_interval_fps=2.58 late=321 blinks=9 restore_errors=0 INTERNAL=3879 PSRAM_USED=10971848 PSRAM_FREE=5805368
+I (899) xiaozhi-svc: 上行音频 400 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (1649) xiaozhi-svc: 上行音频 450 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 1 duration=0.161 offset=0.041 lead=1
+BLINK END EyeX=-0.001716 EyeY=0.000000 attention_restore=PASS neutral_errors=0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=9007,8031 stack_free=2780
+COMPUTE last_non_neutral_us L=28460+3490 R=25694+3725 (kernel+blend)
+EYE PERF frames=367 work_avg_ms=80.42 worst_ms=241.33 spi_avg_ms=0.65 average_active_fps=8.24 minimum_interval_fps=2.58 late=363 blinks=10 restore_errors=0 INTERNAL=3619 PSRAM_USED=10971848 PSRAM_FREE=5805368
+[dhuman] 已在接管态(幂等重绘): active=1
+I (2398) emote: emote released (小猫回归 neutral)
+D (2398) evt: 投递事件 kAppEventBase(id=2) size=0
+I (2398) xiaozhi: CloudDown posted
+I (2399) xiaozhi-svc: stop chat (stopped)
+D (2399) evt: 投递事件 kAppEventBase(id=5) size=0
+I (1851) state: 主轴状态变化 AiChatting -> Clock（一级 Running -> Running）
+D (1851) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (1851) wake: detection=on
+I (1852) clock: 进入钟表态：开始 1Hz 刷新
+RESTORE VERIFIED previous_special=1 max_parameter_delta=0.000000000 checks=3 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=3 snapshot_restored=1
+EXPRESSION EXIT E01 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=0 ROOT=1.12,178.3064,184.3594,0
+I (2804) clock_skin: FlushCb running_=1 blit=1
+I (3288) clock_skin: FlushCb running_=1 blit=1
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=8585,7936 stack_free=2780
+COMPUTE last_non_neutral_us L=28725+3553 R=25801+3137 (kernel+blend)
+EYE PERF frames=380 work_avg_ms=79.97 worst_ms=241.33 spi_avg_ms=0.65 average_active_fps=8.18 minimum_interval_fps=1.68 late=374 blinks=10 restore_errors=0 INTERNAL=5067 PSRAM_USED=10974096 PSRAM_FREE=5803120
+I (3685) clock_skin: FlushCb running_=1 blit=1
+D (3823) evt: 投递事件 kBoardEventBase::kVoiceListening size=0
+D (3275) nvs: nvs_get bound_flag 1
+I (3276) state: 主轴状态变化 Clock -> AiChatting（一级 Running -> Running）
+D (3276) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (3277) wake: wake request: hi
+I (3277) wake: detection=off
+I (3277) clock: 离开钟表态：停止刷新
+D (3278) nvs: nvs_get bound_flag 1
+I (3278) wake: ack
+I (3278) wake: prompt=i_am_here
+D (3278) evt: 投递事件 kAppEventBase(id=3) size=0
+I (3279) xiaozhi: CloudConnecting posted
+D (3279) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (3280) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+I (3280) wake: prompt=network_connecting
+I (3281) wake: emote=crying
+[dhuman] 已在接管态(幂等重绘): active=1
+I (3281) emote: emote=crying (转发数字人)
+I (3282) xiaozhi-svc: start chat (running)
+I (3834) xiaozhi-svc: 采集启动：丢弃宿主积压 33092 样本
+D (3840) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (3841) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (3842) evt: 投递事件 kAppEventBase(id=1) size=0
+D (3842) nvs: nvs_get bound_flag 1
+D (3842) evt: 投递事件 kAppEventBase(id=3) size=0
+I (3842) xiaozhi: CloudConnecting posted
+D (3842) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (3843) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+D (3844) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"listen","state":"start","mode":"auto"}
+I (3844) wake: emote=neutral
+[dhuman] 已在接管态(幂等重绘): active=1
+I (3845) emote: emote=neutral (转发数字人)
+D (3845) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (3845) xiaozhi: CloudUp posted
+D (3845) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiak1aZ3ZpTm9WcUd6NmRqRzNaMG51NWYyelhta2puX0FPaVRHQW5ETFpmZFNfV053ZFdtX0NBc2gxc3doRkdfdW9nbGIyLW54MFFUNHJnNEJuN0U0QllETEFKaW1lRlFhdG9kRUdBNmU0eXc0OFE9PSJ9.Z3wLAlKdGvIMw2KAAAYG0Ct3uudLRwU8AVOD7nfIgk4"}}, ...
+I (3847) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiak1aZ3ZpTm9WcUd6NmRqRzNaMG51NWYyelhta2puX0FPaVRHQW5ETFpmZFNfV053ZFdtX0NBc2gxc3doRkdfdW9nbGIyLW54MFFUNHJnNEJuN0U0QllETEFKaW1lRlFhdG9kRUdBNmU0eXc0OFE9PSJ9.Z3wLAlKdGvIMw2KAAAYG0Ct3uudLRwU8AVOD7nfIgk4"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+I (3852) xiaozhi-svc: 上行音频 500 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+D (3873) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (3874) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (3874) evt: 投递事件 kAppEventBase(id=1) size=0
+D (3874) nvs: nvs_get bound_flag 1
+D (3874) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (3875) xiaozhi: CloudUp posted
+D (3876) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiZFZRWnVTRlowSkpPTnJ4MEVDTTkyUjVDRDNIV3RoUUR0QnZWb1V2YVhJRTRxSEFpbkoybEVid0JWc0Zlb2Zoa0R5N2tNd29EMERLVXUxZzFnWlBySm5RNjJqZ0RyRWFMaUlTOHBCY0pwWkJZVkE9PSJ9.EMmbFxwUIp7kvVT6_ORi8cvYnsSDc9tqV28kwSz5KYI"}}, ...
+I (3878) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiZFZRWnVTRlowSkpPTnJ4MEVDTTkyUjVDRDNIV3RoUUR0QnZWb1V2YVhJRTRxSEFpbkoybEVid0JWc0Zlb2Zoa0R5N2tNd29EMERLVXUxZzFnWlBySm5RNjJqZ0RyRWFMaUlTOHBCY0pwWkJZVkE9PSJ9.EMmbFxwUIp7kvVT6_ORi8cvYnsSDc9tqV28kwSz5KYI"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=4 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=4 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+I (4602) xiaozhi-svc: 上行音频 550 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+EYE CACHE last_us=9224,8199 stack_free=2780
+COMPUTE last_non_neutral_us L=27591+5002 R=37203+4194 (kernel+blend)
+EYE PERF frames=384 work_avg_ms=79.58 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.20 minimum_interval_fps=1.68 late=376 blinks=10 restore_errors=0 INTERNAL=4395 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (5352) xiaozhi-svc: 上行音频 600 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.616 offset=0.033 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=2
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=7,6 stack_free=2780
+COMPUTE last_non_neutral_us L=27911+3398 R=26269+3128 (kernel+blend)
+EYE PERF frames=393 work_avg_ms=78.93 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.25 minimum_interval_fps=1.68 late=383 blinks=11 restore_errors=2 INTERNAL=4655 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (6102) xiaozhi-svc: 上行音频 650 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (6852) xiaozhi-svc: 上行音频 700 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=7,6 stack_free=2780
+COMPUTE last_non_neutral_us L=27911+3398 R=26269+3128 (kernel+blend)
+EYE PERF frames=393 work_avg_ms=78.93 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.25 minimum_interval_fps=1.68 late=383 blinks=11 restore_errors=2 INTERNAL=4655 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.514 offset=0.029 lead=0
+D (7436) esp_netif_lwip: if0x3fcee90c ip lost tmr: no need raise ip lost event
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=4
+I (7602) xiaozhi-svc: 上行音频 750 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (8352) xiaozhi-svc: 上行音频 800 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,7 stack_free=2780
+COMPUTE last_non_neutral_us L=28607+4271 R=26304+3175 (kernel+blend)
+EYE PERF frames=400 work_avg_ms=78.47 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.28 minimum_interval_fps=1.68 late=388 blinks=12 restore_errors=4 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (9102) xiaozhi-svc: 上行音频 850 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.432 offset=0.021 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=6
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,6 stack_free=2780
+COMPUTE last_non_neutral_us L=28861+3467 R=27015+4486 (kernel+blend)
+EYE PERF frames=406 work_avg_ms=78.17 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.31 minimum_interval_fps=1.68 late=393 blinks=13 restore_errors=6 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (9852) xiaozhi-svc: 上行音频 900 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (10602) xiaozhi-svc: 上行音频 950 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,6 stack_free=2780
+COMPUTE last_non_neutral_us L=28861+3467 R=27015+4486 (kernel+blend)
+EYE PERF frames=406 work_avg_ms=78.17 worst_ms=241.33 spi_avg_ms=0.64 average_active_fps=8.31 minimum_interval_fps=1.68 late=393 blinks=13 restore_errors=6 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.629 offset=0.034 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=8
+[dhuman] 已在接管态(幂等重绘): active=1
+I (11330) emote: emote released (小猫回归 neutral)
+I (11352) xiaozhi-svc: 上行音频 1000 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+D (11378) evt: 投递事件 kAppEventBase(id=2) size=0
+I (11378) xiaozhi: CloudDown posted
+I (11378) xiaozhi-svc: stop chat (stopped)
+D (11378) evt: 投递事件 kAppEventBase(id=5) size=0
+I (10830) state: 主轴状态变化 AiChatting -> Clock（一级 Running -> Running）
+D (10831) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (10831) wake: detection=on
+I (10831) clock: 进入钟表态：开始 1Hz 刷新
+[0;31mE (150698) anim: draw animation: frame[0] header is invalid[0m
+D (11381) evt: 投递事件 kBoardEventBase::kVoiceListening size=0
+D (10834) nvs: nvs_get bound_flag 1
+I (10834) state: 主轴状态变化 Clock -> AiChatting（一级 Running -> Running）
+D (10835) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (10835) wake: wake request: hi
+I (10835) wake: detection=off
+I (10835) clock: 离开钟表态：停止刷新
+D (10836) nvs: nvs_get bound_flag 1
+I (10836) wake: ack
+I (10836) wake: prompt=i_am_here
+D (10836) evt: 投递事件 kAppEventBase(id=3) size=0
+I (10837) xiaozhi: CloudConnecting posted
+D (10837) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (10838) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+I (10838) wake: prompt=network_connecting
+I (10839) wake: emote=crying
+[dhuman] 已在接管态(幂等重绘): active=1
+I (10839) emote: emote=crying (转发数字人)
+I (10839) xiaozhi-svc: start chat (running)
+I (11388) xiaozhi-svc: 采集启动：丢弃宿主积压 808 样本
+D (11390) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (11390) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (11391) evt: 投递事件 kAppEventBase(id=1) size=0
+D (11391) nvs: nvs_get bound_flag 1
+D (11391) evt: 投递事件 kAppEventBase(id=3) size=0
+I (11391) xiaozhi: CloudConnecting posted
+D (11392) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (11392) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+D (11392) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"listen","state":"start","mode":"auto"}
+I (11394) wake: emote=neutral
+[dhuman] 已在接管态(幂等重绘): active=1
+I (11394) emote: emote=neutral (转发数字人)
+D (11394) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (11394) xiaozhi: CloudUp posted
+D (11395) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiOE5veTQwamIxRWlhQmJDdEo2Q010MmlWakNWYW9xeE9OMWRIRVdGSFFPT3B4OWQ5NFBmUHp0YWpUX0pOUE1qRmlHa0FoMS1SM0Y1V21Nc3NzbWlvM0JNZnh2RnpiM08wSU51S3lmblB0Qm9aOElrPSJ9.Dou9gCWo7iL7pR5kAmi_14etHc06ze8bfvDm3KOm7NQ"}}, ...
+I (11396) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiOE5veTQwamIxRWlhQmJDdEo2Q010MmlWakNWYW9xeE9OMWRIRVdGSFFPT3B4OWQ5NFBmUHp0YWpUX0pOUE1qRmlHa0FoMS1SM0Y1V21Nc3NzbWlvM0JNZnh2RnpiM08wSU51S3lmblB0Qm9aOElrPSJ9.Dou9gCWo7iL7pR5kAmi_14etHc06ze8bfvDm3KOm7NQ"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+D (11398) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (11398) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (11399) evt: 投递事件 kAppEventBase(id=1) size=0
+D (11399) nvs: nvs_get bound_flag 1
+D (11400) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (11400) xiaozhi: CloudUp posted
+D (11400) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiV05vZ1Y1cmxMenByTW85V3M0eURvT3RDSHFxMDdpVnlnUU40cWFDRmVtVkpRRjJrSURleThKcnV5Mnl6VVVlSFRTUHN5RXBIeS12WURVQWpvRThqcU1ISDFCVXFyU0RzeDRLLTIwdGZFUTcwVGFjPSJ9.ykRZmEvPk_JINh9BX86WW54dovAYXNJ7ozzK5cnho2c"}}, ...
+I (11402) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiV05vZ1Y1cmxMenByTW85V3M0eURvT3RDSHFxMDdpVnlnUU40cWFDRmVtVkpRRjJrSURleThKcnV5Mnl6VVVlSFRTUHN5RXBIeS12WURVQWpvRThqcU1ISDFCVXFyU0RzeDRLLTIwdGZFUTcwVGFjPSJ9.ykRZmEvPk_JINh9BX86WW54dovAYXNJ7ozzK5cnho2c"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=5 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=5 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=0 ROOT=1.12,178.3064,184.3594,0
+I (12124) xiaozhi-svc: 上行音频 1050 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=14613,9334 stack_free=2780
+COMPUTE last_non_neutral_us L=27805+3734 R=27185+3928 (kernel+blend)
+EYE PERF frames=418 work_avg_ms=77.43 worst_ms=241.33 spi_avg_ms=0.63 average_active_fps=8.36 minimum_interval_fps=1.68 late=402 blinks=14 restore_errors=8 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (12874) xiaozhi-svc: 上行音频 1100 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.656 offset=0.035 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=10
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,7 stack_free=2780
+COMPUTE last_non_neutral_us L=28484+3550 R=26235+3407 (kernel+blend)
+EYE PERF frames=427 work_avg_ms=76.93 worst_ms=241.33 spi_avg_ms=0.63 average_active_fps=8.40 minimum_interval_fps=1.68 late=409 blinks=15 restore_errors=10 INTERNAL=4415 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (13624) xiaozhi-svc: 上行音频 1150 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (14374) xiaozhi-svc: 上行音频 1200 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,7 stack_free=2780
+COMPUTE last_non_neutral_us L=28484+3550 R=26235+3407 (kernel+blend)
+EYE PERF frames=427 work_avg_ms=76.93 worst_ms=241.33 spi_avg_ms=0.63 average_active_fps=8.40 minimum_interval_fps=1.68 late=409 blinks=15 restore_errors=10 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.504 offset=0.037 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=12
+I (15124) xiaozhi-svc: 上行音频 1250 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (15874) xiaozhi-svc: 上行音频 1300 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,7 stack_free=2780
+COMPUTE last_non_neutral_us L=27619+3651 R=27044+3114 (kernel+blend)
+EYE PERF frames=434 work_avg_ms=76.52 worst_ms=241.33 spi_avg_ms=0.63 average_active_fps=8.43 minimum_interval_fps=1.68 late=414 blinks=16 restore_errors=12 INTERNAL=4415 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (16624) xiaozhi-svc: 上行音频 1350 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.525 offset=0.020 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=14
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,8 stack_free=2780
+COMPUTE last_non_neutral_us L=26837+3328 R=25369+3467 (kernel+blend)
+EYE PERF frames=442 work_avg_ms=76.08 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.47 minimum_interval_fps=1.68 late=420 blinks=17 restore_errors=14 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (17374) xiaozhi-svc: 上行音频 1400 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (18126) xiaozhi-svc: 上行音频 1450 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+BLINK START 2 duration=0.437 offset=0.033 lead=1
+EYE CACHE last_us=7,6 stack_free=2780
+COMPUTE last_non_neutral_us L=26908+3375 R=23451+3350 (kernel+blend)
+EYE PERF frames=444 work_avg_ms=76.01 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.47 minimum_interval_fps=1.68 late=422 blinks=18 restore_errors=16 INTERNAL=4415 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=16
+I (18874) xiaozhi-svc: 上行音频 1500 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] 已在接管态(幂等重绘): active=1
+I (18888) emote: emote released (小猫回归 neutral)
+D (18902) evt: 投递事件 kAppEventBase(id=2) size=0
+I (18902) xiaozhi: CloudDown posted
+I (18902) xiaozhi-svc: stop chat (stopped)
+D (18902) evt: 投递事件 kAppEventBase(id=5) size=0
+I (18354) state: 主轴状态变化 AiChatting -> Clock（一级 Running -> Running）
+D (18355) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (18355) wake: detection=on
+I (18355) clock: 进入钟表态：开始 1Hz 刷新
+D (18939) evt: 投递事件 kBoardEventBase::kVoiceListening size=0
+D (18392) nvs: nvs_get bound_flag 1
+I (18392) state: 主轴状态变化 Clock -> AiChatting（一级 Running -> Running）
+D (18392) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (18393) wake: wake request: hi
+I (18393) wake: detection=off
+I (18393) clock: 离开钟表态：停止刷新
+D (18393) nvs: nvs_get bound_flag 1
+I (18394) wake: ack
+I (18394) wake: prompt=i_am_here
+D (18394) evt: 投递事件 kAppEventBase(id=3) size=0
+I (18394) xiaozhi: CloudConnecting posted
+D (18395) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (18396) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+I (18396) wake: prompt=network_connecting
+I (18396) wake: emote=crying
+[dhuman] 已在接管态(幂等重绘): active=1
+I (18397) emote: emote=crying (转发数字人)
+I (18397) xiaozhi-svc: start chat (running)
+I (18946) xiaozhi-svc: 采集启动：丢弃宿主积压 2930 样本
+I (18951) clock_skin: FlushCb running_=0 blit=0
+D (18951) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (18952) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (18952) evt: 投递事件 kAppEventBase(id=1) size=0
+D (18952) nvs: nvs_get bound_flag 1
+D (18952) evt: 投递事件 kAppEventBase(id=3) size=0
+I (18952) xiaozhi: CloudConnecting posted
+D (18953) FW-WS: send: {"type":"hello","version":1,"features":{"mcp":true},"transport":"websocket","audio_params":{"format":"opus","sample_rate":16000,"channels":1,"frame_duration":60}}
+I (18953) xiaozhi: hello sent (version 1, 16000Hz/60ms)
+D (18954) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"listen","state":"start","mode":"auto"}
+I (18954) wake: emote=neutral
+[dhuman] 已在接管态(幂等重绘): active=1
+I (18955) emote: emote=neutral (转发数字人)
+D (18955) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (18955) xiaozhi: CloudUp posted
+D (18956) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiWGhKYUhHOXJETGppUEEzSUhRRmtYVFRTM3B0SThjQ3RQeUZDSjY4R3M5MjNKYTdLS1lBZFdSYThtWE9qTWNFVnVIWDZ1WEE4NDEzUERwVTdLRUl2NF9HNEVEUHhlRkxGNnp6V0xjTkNNeVk0djdVPSJ9.Vr_geeGoWyw_HGAH5nEbRkz0srv-V-PAqr7vSW10Fgo"}}, ...
+I (18957) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiWGhKYUhHOXJETGppUEEzSUhRRmtYVFRTM3B0SThjQ3RQeUZDSjY4R3M5MjNKYTdLS1lBZFdSYThtWE9qTWNFVnVIWDZ1WEE4NDEzUERwVTdLRUl2NF9HNEVEUHhlRkxGNnp6V0xjTkNNeVk0djdVPSJ9.Vr_geeGoWyw_HGAH5nEbRkz0srv-V-PAqr7vSW10Fgo"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+D (18959) FW-WS: recv(206): {"type": "hello", "version": 1, "transport": "websocket", "audio_params": {"format": "opus", "sample_rate": 16000, "channels": 1, "frame_duration": 60}, "session_id": "e736f5a8-eb93-4911-a091-1f2b386ae2d5"}
+I (18960) xiaozhi: session ready (id=e736f5a8-eb93-4911-a091-1f2b386ae2d5, 16000Hz/60ms)
+D (18960) evt: 投递事件 kAppEventBase(id=1) size=0
+D (18960) nvs: nvs_get bound_flag 1
+D (18960) FW-WS: send: {"session_id":"e736f5a8-eb93-4911-a091-1f2b386ae2d5","type":"mcp","payload":{"type":"mcp","payload":{"tools":[]}}}
+I (18962) xiaozhi: CloudUp posted
+D (18963) FW-WS: recv(574): {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiMmMwY2thNWxMd3VNVlQ1dE04UXhjUWxiSmhLTXFsZ1Nta3BiNzBselhZSkJZZUFqQjZoaHdRX1NzN01NenB1WnNjVXlzTHhpWjdMcUJObUR4cVJtWERDX0E0bzVTa0Zab2dLMFNIeUNiVE53SEVBPSJ9.d_dGv1wySHVaKzlWNuBGP38C783vME5FaHng5nq7RAM"}}, ...
+I (18964) xiaozhi-svc: recv mcp: {"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {"roots": {"listChanged": true}, "sampling": {}, "vision": {"url": "http://192.168.1.3:8003/mcp/vision/explain", "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjoiMmMwY2thNWxMd3VNVlQ1dE04UXhjUWxiSmhLTXFsZ1Nta3BiNzBselhZSkJZZUFqQjZoaHdRX1NzN01NenB1WnNjVXlzTHhpWjdMcUJObUR4cVJtWERDX0E0bzVTa0Zab2dLMFNIeUNiVE53SEVBPSJ9.d_dGv1wySHVaKzlWNuBGP38C783vME5FaHng5nq7RAM"}}, "clientInfo": {"name": "XiaozhiClient", "version": "1.0.0"}}}}
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=6 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=6 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+I (19682) xiaozhi-svc: 上行音频 1550 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+EYE CACHE last_us=8689,8055 stack_free=2780
+COMPUTE last_non_neutral_us L=35071+4994 R=25489+3077 (kernel+blend)
+EYE PERF frames=452 work_avg_ms=75.52 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.51 minimum_interval_fps=1.68 late=427 blinks=18 restore_errors=16 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (20432) xiaozhi-svc: 上行音频 1600 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.578 offset=0.035 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=18
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=7,7 stack_free=2780
+COMPUTE last_non_neutral_us L=27887+3420 R=25729+3189 (kernel+blend)
+EYE PERF frames=460 work_avg_ms=75.05 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.55 minimum_interval_fps=1.68 late=432 blinks=19 restore_errors=18 INTERNAL=4067 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (21182) xiaozhi-svc: 上行音频 1650 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (21932) xiaozhi-svc: 上行音频 1700 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=7,7 stack_free=2780
+COMPUTE last_non_neutral_us L=27887+3420 R=25729+3189 (kernel+blend)
+EYE PERF frames=460 work_avg_ms=75.05 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.55 minimum_interval_fps=1.68 late=432 blinks=19 restore_errors=18 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.690 offset=0.048 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=20
+I (22684) xiaozhi-svc: 上行音频 1750 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+D (23418) FW-WS: recv(35): {"type": "listen", "state": "stop"}
+I (23432) xiaozhi-svc: 上行音频 1800 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+EYE CACHE last_us=6,6 stack_free=2780
+COMPUTE last_non_neutral_us L=27176+3410 R=26138+3131 (kernel+blend)
+EYE PERF frames=469 work_avg_ms=74.63 worst_ms=241.33 spi_avg_ms=0.62 average_active_fps=8.58 minimum_interval_fps=1.68 late=439 blinks=20 restore_errors=20 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (24182) xiaozhi-svc: 上行音频 1850 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.441 offset=0.022 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=22
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=4,5 stack_free=2780
+COMPUTE last_non_neutral_us L=22039+2828 R=20632+2664 (kernel+blend)
+EYE PERF frames=477 work_avg_ms=74.07 worst_ms=241.33 spi_avg_ms=0.61 average_active_fps=8.63 minimum_interval_fps=1.68 late=445 blinks=21 restore_errors=22 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (24932) xiaozhi-svc: 上行音频 1900 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (25682) xiaozhi-svc: 上行音频 1950 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=4,5 stack_free=2780
+COMPUTE last_non_neutral_us L=22039+2828 R=20632+2664 (kernel+blend)
+EYE PERF frames=477 work_avg_ms=74.07 worst_ms=241.33 spi_avg_ms=0.61 average_active_fps=8.63 minimum_interval_fps=1.68 late=445 blinks=21 restore_errors=22 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.697 offset=0.050 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=24
+I (26432) xiaozhi-svc: 上行音频 2000 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] 已在接管态(幂等重绘): active=1
+I (26446) emote: emote released (小猫回归 neutral)
+RESTORE VERIFIED previous_special=11 max_parameter_delta=0.000000000 checks=7 errors=0
+SPECIAL RESTORE previous=NEUTRAL intensity=0.00 completed=7 snapshot_restored=1
+EXPRESSION EXIT E11 PREVIOUS_RESTORED
+EXPRESSION ENTER E11 LISTENING intensity=0.65 in=160 hold=3000 out=300 side=1 ROOT=1.12,178.3064,184.3594,0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+I (342) xiaozhi-svc: 上行音频 2050 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+EYE CACHE last_us=9284,9077 stack_free=2780
+COMPUTE last_non_neutral_us L=28019+3568 R=26246+3494 (kernel+blend)
+EYE PERF frames=490 work_avg_ms=73.46 worst_ms=241.33 spi_avg_ms=0.61 average_active_fps=8.68 minimum_interval_fps=1.68 late=454 blinks=22 restore_errors=24 INTERNAL=4415 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (1088) xiaozhi-svc: 上行音频 2100 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+BLINK START 2 duration=0.680 offset=0.049 lead=0
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=26
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,6 stack_free=2780
+COMPUTE last_non_neutral_us L=28506+3360 R=26201+3214 (kernel+blend)
+EYE PERF frames=499 work_avg_ms=73.04 worst_ms=241.33 spi_avg_ms=0.61 average_active_fps=8.71 minimum_interval_fps=1.68 late=460 blinks=23 restore_errors=26 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+I (1838) xiaozhi-svc: 上行音频 2150 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+I (2588) xiaozhi-svc: 上行音频 2200 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+EYE CACHE last_us=6,6 stack_free=2780
+COMPUTE last_non_neutral_us L=28506+3360 R=26201+3214 (kernel+blend)
+EYE PERF frames=499 work_avg_ms=73.04 worst_ms=241.33 spi_avg_ms=0.61 average_active_fps=8.71 minimum_interval_fps=1.68 late=460 blinks=23 restore_errors=26 INTERNAL=4675 PSRAM_USED=10972556 PSRAM_FREE=5804660
+BLINK START 2 duration=0.525 offset=0.046 lead=1
+BLINK END EyeX=0.000000 EyeY=0.000000 attention_restore=PASS neutral_errors=28
+I (3338) xiaozhi-svc: 上行音频 2250 帧（60ms/帧），近 50 帧原始峰值=0 增益后≈0
+D (4075) evt: 投递事件 kAppEventBase(id=2) size=0
+I (4075) xiaozhi: CloudDown posted
+I (4075) xiaozhi-svc: stop chat (stopped)
+D (4075) evt: 投递事件 kAppEventBase(id=5) size=0
+I (3527) state: 主轴状态变化 AiChatting -> Clock（一级 Running -> Running）
+D (3528) evt: 投递事件 kStateEventBase::kMainStateChanged size=16
+I (3528) wake: detection=on
+I (3528) cl[o0;31mE (c2k288:56) an im: dra�w anim�ation: f�rame[0] decode resources are not ready[0m
+��钟表态：开始 1Hz 刷新
+[dhuman] WARN: 送显在途超 300ms，降级为不同步渲染（可能偶发撕裂，但停止冻结）
+qemu-system-xtensa: terminating on signal 15 from pid 111647 (python3)

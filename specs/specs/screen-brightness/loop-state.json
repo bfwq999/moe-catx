@@ -1,0 +1,35 @@
+{
+  "feature": "screen-brightness",
+  "component": "specs/specs/screen-brightness",
+  "requirement": "20261106_split-device-settings",
+  "currentStep": "IMPLEMENT_DONE",
+  "status": "defect-fix-round",
+  "codeLocation": {
+    "state": "merged",
+    "repo": "xiaozhi-esp32",
+    "worktreePath": null,
+    "branch": "xiaozhi-esp32-screen-brightness",
+    "mergedAt": "2026-11-09"
+  },
+  "specState": {
+    "status": "frozen",
+    "specPath": "specs/specs/screen-brightness/specify/spec.md",
+    "designReady": true,
+    "frozenAt": "2026-11-06",
+    "note": "本组件 loop-state 为 2026-11-09 缺陷修复批按 I-7/I-8.3 补建（此前缺失，等价 none）。"
+  },
+  "planState": {
+    "architecture": "亮度为独立聚合根：MCP 双工具（set/get）→ 设备侧状态对象 → framework::storage NVS 持久化（键 brightness，DM-CHA-1 改名）→ 板级背光真调",
+    "implementationScope": "2026-11-09 缺陷修复批：NVS 键名 17 字符超 15 上限改名 brightness + static_assert 防回归（承接 2026-11-08 分支既有修复 f253e9a）+ spec 契约同步"
+  },
+  "pendingSteps": [
+    "④ 代码审核（合并后主干，与 sleep 组件同批）"
+  ],
+  "pendingChangeIds": [],
+  "lastVerify": {
+    "step": "缺陷修复批交付闸门（2026-11-09）",
+    "date": "2026-11-09",
+    "result": "idf.py build exit 0（static_assert 随固件编译生效）；run_all_host_tests.sh screen_brightness OK / sleep OK（build/test_reports/ 本次生成）。已合并主干 20be62e 并清 worktree。"
+  },
+  "note": "2026-11-09 缺陷修复批：NVS 键 screen_brightness(17字符) 超限致持久化必败（用户报 AI 亮度调节失败），DM-CHA-1 改名 brightness + static_assert；sleep 组件同族缺陷（sleep_theme_slot/sleep_brightness/sleep_auto_enter 各16字符）同批修复（SLEEP-CHA-1）。根因与证据链见 specs/feedback/20261109-nvs-key-length-constraint.md。"
+}

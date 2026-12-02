@@ -1,0 +1,19 @@
+## IDF Component Manager Manifest File (framework component)
+##
+## littlefs 依赖与 embedded/main/idf_component.yml 保持一致：
+## espressif/esp_littlefs 已从 registry 下线，joltwallet/littlefs 是同一上游
+## （joltwallet 的 LittleFS 移植），API 兼容，提供 esp_littlefs.h / esp_vfs_littlefs_register。
+dependencies:
+  joltwallet/littlefs:
+    version: ^1.22.3
+    rules:
+    - if: target in [esp32, esp32s2, esp32s3, esp32c3, esp32c5, esp32c6, esp32p4]
+  # font-render：矢量 tiny_ttf 字体引擎（LVGL 8 自带 src/extra/libs/tiny_ttf），锁定 LVGL 8 才能解码。
+  # 字体代码已并入本框架组件（framework/display_font/），作为框架的一部分。
+  lvgl/lvgl:
+    version: ^8.3.0
+    rules:
+    - if: target in [esp32, esp32s2, esp32s3, esp32c3, esp32c5, esp32c6, esp32p4]
+  # MCP 服务：JSON 解析依赖 espressif/cjson（IDF 已无内置 json 组件，见工程记忆）
+  espressif/cjson:
+    version: "*"

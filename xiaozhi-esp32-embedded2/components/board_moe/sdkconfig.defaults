@@ -1,0 +1,50 @@
+# 板级默认配置（MOE-CAT XD / DESKBOT V1.1）：只放**板特有**项（项目级 sdkconfig.defaults 不含板特有参数）。
+#
+# 本文件由工程根 CMakeLists.txt 在选板为 moe 时追加合并进 SDKCONFIG_DEFAULTS。
+# 注意：SDKCONFIG_DEFAULTS 只在对应 sdkconfig_<board> **不存在**（首构生成）时生效；
+# 已存在的 sdkconfig_moe 需手工同步（IDF 以既有 sdkconfig 为准）。
+#
+# ── lwIP / WiFi 缓冲优先放 PSRAM（2026-11-01）──
+# 背景：MOE 板片内 RAM 极紧张（实测联网时最大连续块仅 ~11.5KB，见
+# main/ota/ota_service.cc 的 OTA 栈预留说明），而 lwIP 的 TCP 窗口/发送缓冲默认
+# 从内部 RAM 分配。调大窗口（项目级 sdkconfig.defaults 的 LWIP_TCP_WND_DEFAULT /
+# LWIP_TCP_SND_BUF_DEFAULT）会进一步吃掉片内 RAM，可能把「申请 8KB 任务栈」顶失败
+# —— 表现为「服务端已返回、设备端零字节等到 HTTP 读超时」。
+# 开启本项后，esp_wifi 适配层的 pbuf 优先从 PSRAM 分配（内部 RAM 不增加），
+# 窗口调大只吃 PSRAM。MOE 板有 PSRAM（OCT 模式）；无 PSRAM 的板不受影响
+# （本项只在 moe 板级生效），且工程已开 CONFIG_SPIRAM_IGNORE_NOTFOUND，
+# 探测失败时回落内部 RAM 而非 abort。
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+
+# ── 蓝牙（BluFi BLE 配网，20261103_moe-bluetooth / REQ-BT-5）──
+# 启用 BLE 控制器 + NimBLE host + BluFi 协议（标准 Espressif BluFi，广播名 Xiaozhi-Blufi），
+# 与 SoftAP 配网并列开启。NimBLE 比 Bluedroid 更省内存，适配 MOE 板紧张 RAM。
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BTDM_CTRL_MODE_BLE_ONLY=y
+CONFIG_BT_NIMBLE_BLUFI_ENABLE=y
+# ── NimBLE 连接资源按 BluFi 实际形态收敛（2026-11-07 moe 内存治理）──
+# 本板 BLE 只承担 BluFi 配网（moe_bluetooth.cc 仅注册 blufi profile，无自定义 GATT client
+# 业务），同一时刻只需 1 条 BLE 连接；IDF 默认 3 条连接会按最大值预建连接/ATT 资源，
+# 且 CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y 全部落在片内 RAM。降到 1 条 + CCCD 4 条
+# 可减少片内常驻，不影响配网流程。MAX_BONDS 保持 3（重配对/换手机不受影响）。
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_MAX_CCCDS=4
+CONFIG_NIMBLE_MAX_CCCDS=4
+
+# ── WiFi 静态 RX 缓冲收敛（2026-11-07 moe 内存治理）──
+# 静态 RX 缓冲在 esp_wifi_init 时一次性从**片内** DIRAM 申请，每块 1600B，无法落 PSRAM
+# （CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP 只管动态 pbuf，不管静态 RX）。
+# 10 块 = 16KB 片内常驻；本板此前已因片内不足出现 "Expected to init 10 rx buffer /
+# malloc buffer fail"（见 AGENTS.md 内存与任务栈纪律）。降到 6 块省约 6.4KB 片内，
+# 语音/WS 小包场景吞吐不受影响；代价是突发大包下的接收余量变小，需真机回归确认。
+# CONFIG_ESP32_WIFI_* 为旧前缀孤立键，同步修改避免配置漂移。
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6
+CONFIG_ESP32_WIFI_STATIC_RX_BUFFER_NUM=6
+
+# ── malloc 片内阈值收敛（2026-11-21 内存治理）──
+# IDF 默认 ≤16KB 的 malloc 全走片内，导致 WiFi RX / 下载栈所需的连续片内块被各种
+# 中小分配切碎。降到 4KB：仅真正需要快速/DMA 的小分配留片内，其余走 PSRAM。
+# 与已存在的 sdkconfig_moe 同步（本 defaults 只在首构生成时生效，既有配置以 sdkconfig 为准）。
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096

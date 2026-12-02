@@ -1,0 +1,39 @@
+{
+  "feature": "asset-build",
+  "component_path": "specs/specs/asset-build",
+  "status": "implementing",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "见 specify/design.md §0 与各设计份"
+  },
+  "lastVerify": {
+    "date": "2026-10-20",
+    "round": "20261020_asset-build 结构迁移 + 实现对齐",
+    "alignment_findings": {
+      "generator_location": "drift-fixed: design 旧记 tools/mkstorageimg/，现码 main/assets/mkstorageimg/（git db1f1d4，偏差②，embedded2-api §1 按现路径更新判据；AC-1『无中央打包脚本』仍成立）",
+      "multi_board_geometry": "aligned: 现码三板 assets 互异（qemu 0x9E0000 / 175c 8M / moe 0x7A0000），旧举例 1MB/8MB 修正（偏差③）；build/assets.bin=10354688==QEMU 声明，几何推导 PASS",
+      "backfill_multi_consumer_assets": "backfilled: clock/clock.bin、font/*.ttf、xiaozhi/0-emote.bin+1-KEEP.md 实资源在码未在册 → 新增 F-7/AC-8、data-model §1、TP-5；运行时消费契约引用 digital-human/clock-theme/font-render 全路径不重复",
+      "tool_subdir_self_inclusion": "known-defect(未收口): --src main/assets 递归拷贝把 main/assets/mkstorageimg/ 烤进分区，与 README『工具不进设备』不符；无排除分支 → spec F-2/偏差④/TP-7/tasks V1，本轮不改码（checklist DEC-2）",
+      "status": "draft(旧)→implementing(对齐): 代码已落地、converge/运行级/缺陷收口未完；与 specs/README.md draft 差异记 migration_note，禁编辑共享索引"
+    },
+    "structure_asserts": {
+      "AC-1": "PASS (根 CMakeLists 引用 main/assets 单源 + esptool_py_flash_to_partition(flash assets) + 无 tools/ 中央打包脚本)",
+      "AC-2": "PASS (mkstorageimg walk/copy_file 类型零知识；工具子目录自包含副作用记 V1)",
+      "AC-3": "PASS (partition_table_get_partition_info size → block_count 推导；无写死 BLOCK_COUNT 2048；build/assets.bin==分区声明)",
+      "AC-4": "PASS (assets_img ALL 目标 + add_dependencies(flash) + flash_args 含 assets 行)",
+      "AC-5": "PASS (host 挂载列目录相对路径正确；设备 fopen 读回 SKIPPED(env))",
+      "AC-6": "PASS (三板分区互异=多板通用证据；源缺失→空镜像不报错；逐板运行级构建 SKIPPED(env))",
+      "AC-7": "PASS (size%BLOCK_SIZE 校验 + 超容 lfs_file_write 失败 + unlink(out) 清理；负向 2026-09-20 实测 exit 1 无残留)",
+      "AC-8": "PASS (多消费方实资源子路径 host 列目录在位 + 产物大小==分区声明；设备运行读回条件项)",
+      "TP-3/逐板 TP-4 运行级": "SKIPPED (env: 迁移轮严禁跑构建/运行；设备/QEMU fopen 读回与逐板构建待空闲环境补跑，见 tasks V2)"
+    },
+    "cross_spec": "digital-human F-7/AC-22~24（双槽热替换运行时）、clock-theme AC-11（mmap 加载）、font-render /assets/font（批次 C 迁移进行中）运行时消费契约引用其组件全路径、不在本组件重复；multilingual 旧目录 locales 覆盖路径为旧路径口径（迁移进行中，不改其内容）",
+    "compliance": "PASS (embedded2 AGENTS：host 生成器独立不链 IDF、几何禁写死、运行期只读引用 framework storage、无中央打包脚本；符号归 plan、命令归 quickstart)"
+  }
+}

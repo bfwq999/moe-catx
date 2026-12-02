@@ -1,0 +1,20 @@
+命令	表情
+human happy / smile / joy / cheer / confident	开心
+human wink / blink / naughty	眨眼
+human heart / love	爱心眼
+human star / surprise	星星眼
+human shy / blush	害羞
+human cry / sad / wronged	委屈（含泪）
+human angry / mad	生气
+human daze / doubt / blank	发呆
+human sleepy / tired / drowsy	困倦
+human sleep	睡觉（QEMU 下有独立渲染问题，先避开）
+human listen	倾听
+human lowbattery	低电量
+human speak / talk / 说话	在当前表情上叠加说话口型（仅嘴部开合，非音量同步）；再敲一次关闭
+human speakon / talkon	显式开启说话口型
+human speakoff / talkoff / 闭嘴 / 停说	显式关闭说话口型
+human on / off	接管 / 交还
+
+用法示例：先 "human happy" 设开心表情，再 "human speak" 即显示 开心表情 + 说话动作。
+说话口型叠加在任意表情之上（脸/眼保持该表情，仅嘴开合）。

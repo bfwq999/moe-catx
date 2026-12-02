@@ -1,0 +1,22 @@
+menu "Xiaozhi Task Monitor (统一任务栈水位监控)"
+
+    config XZ_TASK_MON_ENABLE
+        bool "启用常驻任务栈水位监控"
+        default y
+
+    config XZ_TASK_MON_PERIOD_MS
+        int "监控采样周期 (ms)"
+        default 30000
+        depends on XZ_TASK_MON_ENABLE
+
+    config XZ_TASK_MON_INTERNAL_MIN_BYTES
+        int "片内堆告警阈值 (bytes，free 与 largest-block 取小)"
+        default 16384
+        depends on XZ_TASK_MON_ENABLE
+
+    config XZ_TASK_MON_SPIRAM_MIN_BYTES
+        int "PSRAM 堆告警阈值 (bytes)"
+        default 65536
+        depends on XZ_TASK_MON_ENABLE
+
+endmenu

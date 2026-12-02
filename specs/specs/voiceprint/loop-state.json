@@ -1,0 +1,25 @@
+{
+  "feature": "voiceprint",
+  "component_path": "specs/specs/voiceprint",
+  "status": "done",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": { "note": "见 specify/design.md 与 xiaozhi-esp32-server-api.md" },
+  "pendingSteps": [],
+  "codeLocation": {
+    "state": "merged",
+    "worktreePath": null,
+    "branch": null,
+    "mergedAt": "2026-11-12"
+  },
+  "lastVerify": {
+    "round": "20261112_voiceprint-rename 交付闸门",
+    "result": "PASS",
+    "note": "AC-6 修订（改名更新不插入：预配置更名/auto 更名 roster 持久化/命中他人归入/未知新增）+ AC-9 修订（注入门控覆盖已知说话人，静态断言）测试名带 AC 号可 grep；声纹相关 55 用例全绿（auto_enroll 20、http_routes 3、chat_music/wake_memory 32）。"
+  }
+}

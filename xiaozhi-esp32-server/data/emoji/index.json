@@ -1,0 +1,13 @@
+{
+    "emojis":[{
+        "id":"test1",
+        "name": "默认",
+        "path": "default",
+        "cover": "default/images/Happy.gif"
+    },{
+        "id":"test2",
+        "name": "Neko",
+        "path": "test2",
+        "cover": "test2/images/Happy.gif"
+    }]
+}

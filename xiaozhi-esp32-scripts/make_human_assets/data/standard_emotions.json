@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "emotions": {"love": 4, "joy": 3, "surprise": 1, "calm": 0, "sad": -4, "angry": -5},
+  "symbol_fallback": {
+    "😍": "love", "😘": "love", "🤤": "love", "😳": "love",
+    "🙂": "joy", "😆": "joy", "😂": "joy", "😎": "joy", "😌": "joy", "😉": "joy", "😜": "joy", "😏": "joy", "🎵": "joy",
+    "😲": "surprise", "😱": "surprise",
+    "😶": "calm", "🤔": "calm", "📢": "calm", "😴": "calm",
+    "😔": "sad", "😭": "sad", "🙄": "sad",
+    "😠": "angry"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "feature": "websocket2",
+  "component_path": "specs/specs/websocket2",
+  "status": "implementing",
+  "currentStep": "CONVERGE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "见 specify/design.md 与各设计份"
+  },
+  "pendingSteps": [
+    "V1 REQ-19/AC-19 停止与启停门控落地（specify/xiaozhi-esp32-embedded2-api.md §2.3 口径已冻结；ota F-5 门控的前置）",
+    "V2 运行级条件项全量补跑（AC-3/8/14/18/21 运行段；AC-21 段须先重合成 qemu_flash.bin）",
+    "V3 kConnecting 补投或删枚举（下一轮裁定）"
+  ],
+  "lastVerify": {
+    "round": "20261020_websocket2 结构迁移 + 实现对齐；2026-10-28 结构重写为文档对齐、未复跑验证",
+    "result": "PARTIAL",
+    "note": "结构面 AC 全 PASS（历史留档）；AC-19 未落地保留、无可跑判据；运行级条件项转 V2 待环境。历史细节（history_archive/alignment_findings/structure_asserts 等旧块）已由 review/review.md 与 20261020_websocket2 台账承载，本文件只存当前态；旧版全文看 git。"
+  }
+}

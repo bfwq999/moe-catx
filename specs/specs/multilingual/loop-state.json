@@ -1,0 +1,41 @@
+{
+  "feature": "multilingual",
+  "component_path": "specs/specs/multilingual",
+  "status": "draft",
+  "currentStep": "SPEC",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md"
+  },
+  "planState": {
+    "note": "见 specify/design.md §0 与各设计份"
+  },
+  "lastVerify": {
+    "date": "2026-10-20",
+    "round": "20261020_multilingual 结构迁移 + 实现对齐",
+    "verify_result": "MIGRATION-SELF-CHECK PASS（仅文档 + 静态核实；不动固件代码、不执行构建/测试）",
+    "alignment_findings": {
+      "drift": "3 项：① 资源打包模型 EMBED_FILES/EmbeddedResource 双源 → 单一 littlefs 随固件打包（asset-build 管线，checklist DEC-1 / embedded2-api 偏差③）；② OTA 落点 main/services/ota_service.cc → main/ota/ota_service.cc（偏差④）；③ 待替换硬编码 'hello world' 现码不存在，判据收敛为仅 'Booting...' 一处",
+      "backfill": "0 项——无已落码未在册的多语言能力；仅复用底座在位（Storage::file()/nvs()、littlefs /assets 打包、App::CreateContext 扩展点、CodecDevice/GetCodec），不构成 F/AC 补录",
+      "not_landed": "10 项——REQ-1~10 / AC-1~10 全部未落地（grep/find 证据见 quickstart §0，embedded2-api 偏差⑤）",
+      "ota_language_delivery": "现码双端均未落地——服务端 OTA 不下发 language、设备 ota_service.cc 不解析（ota 组件 AC-16 仅登记 no_voice_time）；multilingual F-1 仅声明消费方，语言下发为 OTA 侧未落地增量，目标契约见 xiaozhi-esp32-server-api.md",
+      "cross_component": "资源打包引用 asset-build（specs/specs/asset-build/，已迁入五件套）；显示消费指向 clock-theme（specs/specs/clock-theme/）/ font-render（specs/specs/font-render/，已迁入五件套），只声明消费；OTA 交叉 specs/specs/ota/（已迁）"
+    },
+    "structure_asserts": {
+      "AC-1": "NOT-LANDED（OTA 不解析/不下发 language，无 SetStr(\"language\")）",
+      "AC-2": "NOT-LANDED（CreateContext 仅 return &ctx_，无 GetStr(\"language\")/locale::Init）",
+      "AC-3": "NOT-LANDED（无 locale.cc、无白名单常量）",
+      "AC-4": "NOT-LANDED（无 language.json 任何文件）",
+      "AC-5": "NOT-LANDED（无 .ogg 任何文件）",
+      "AC-6": "NOT-LANDED（无 locale 模块/GetString/GetPrompt/EmbeddedResource）",
+      "AC-7": "NOT-LANDED（application.cc:166 仍 DrawTextCentered(\"Booting...\")）",
+      "AC-8": "NOT-LANDED（CodecDevice 无 PlaySound，无调用点，无 boot.ogg）",
+      "AC-9": "NOT-LANDED（无加载器，无回退逻辑）",
+      "AC-10": "NOT-LANDED（无 CMake 登记/无资源打包项）"
+    },
+    "runtime_verify": "SKIPPED(no-impl) —— 无实现可验；构建/资产打包/QEMU 行为均待实现轮执行（quickstart §2/§3），端口 5595/5597 且语言下发依赖服务端 OTA 携字段",
+    "compliance": "PASS（embedded2 AGENTS 依赖方向 + constitution §2/§3/§4；符号归 plan、命令归 quickstart、spec 主体零符号）"
+  }
+}
