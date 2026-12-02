@@ -70,6 +70,11 @@
 - **端口隔离**：本组件不起服务、不监听端口；桩 BLE 传输与桩帧均为内存态，不涉及端口。
 - **数据卫生**：无数据库、无持久化；测试产生的内存会话在 `afterEach` 清理；不写运行中的 `data/xiaozhi.db`。
 
+## 测试类落地核对（阶段 C）
+
+- IP-1 `PairRegistrationIT` / IP-2 `PairCredentialIT` / IP-3 `PairProgressIT` / IP-4 `PairHandoffIT`：均位于 `__tests__/it/PairProvisionIT.test.tsx`，7 个 it 全绿（含 AC-15/AC-16 补测）；小节标题即测试类名，无需另设「待回填」列。
+- 执行证据：`pnpm test -- --runTestsByPath __tests__/it/PairProvisionIT.test.tsx` → 7 passed。
+
 ## 变更记录
 
 - `20261202_ble-provisioning/TC-CHA-02`｜状态 `pending-impl-sync`｜batchId `20261202_ble-provisioning-b1`｜方向：用户裁定回流（CHK-1 成功判据来源）｜变更项：IP-3 断言③补注「`wifiOk` 来源 = 标准 BluFi Wi-Fi 连接状态上报；仅 `credentialSent` 不得判成功」｜原因：用户「其它按推荐」｜对端同步：`spec.md`（F-CHA-02）、`design.md`（D-CHA-02）、`data-model.md`（DM-CHA-02）｜关联 AC-5/AC-6。

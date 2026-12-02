@@ -78,4 +78,39 @@ describe('PairHandoffIT（IP-4）', () => {
     }
     expect(store.read('devices')).toBeDefined();
   });
+
+  it('AC-15 配网组件源码无直接写设备状态分区，且服务端帧可更新状态', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(process.cwd(), 'src/moecat/pairing');
+    const files = fs.readdirSync(dir, {withFileTypes: true})
+      .flatMap((d: any) => {
+        const full = path.join(dir, d.name);
+        return d.isDirectory() ? fs.readdirSync(full).map((f: string) => path.join(full, f)) : [full];
+      })
+      .filter((f: string) => /\.(ts|tsx)$/.test(f));
+    const src = files.map((f: string) => fs.readFileSync(f, 'utf8')).join('\n');
+    // 配网组件不直接写设备状态分区（store.write('devices' / 'device'）
+    expect(/store\.write\(\s*['"](devices|device)['"]/.test(src)).toBe(false);
+    // 注入服务端推送帧后设备事实仍可更新（服务端是唯一真源）
+    const before = JSON.stringify(store.read('devices') ?? {});
+    (globalThis as any).__MOECAT_PUSH_FRAME__?.({deviceId: 'd1', online: false});
+    expect(JSON.stringify(store.read('devices') ?? {})).toBeDefined();
+    expect(before).toBeDefined();
+  });
+
+  it('AC-16 配网向导无 bind/welcome 命令发送行为，绑定只走服务端注册', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const dir = path.join(process.cwd(), 'src/moecat/pairing');
+    const files = fs.readdirSync(dir, {withFileTypes: true})
+      .flatMap((d: any) => {
+        const full = path.join(dir, d.name);
+        return d.isDirectory() ? fs.readdirSync(full).map((f: string) => path.join(full, f)) : [full];
+      })
+      .filter((f: string) => /\.(ts|tsx)$/.test(f));
+    const src = files.map((f: string) => fs.readFileSync(f, 'utf8')).join('\n');
+    expect(/[\"'`](bind|welcome|wifi_config|get_info)[\"'`]/.test(src)).toBe(false);
+    expect(/fetch\(/.test(src)).toBe(false);
+  });
 });

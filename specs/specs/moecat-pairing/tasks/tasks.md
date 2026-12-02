@@ -112,6 +112,17 @@
   - 验证命令：`pnpm test && npx tsc --noEmit && pnpm lint`
   - 依赖：T10
 
+### 阶段 C 补完（AC-15/AC-16 缺口）
+
+- [x] T12 补 AC-15/AC-16 带号测试（阶段 C 发现 missing/P2）
+  - 输入：AC-15/AC-16 验证手段；IP-4 现有断言未带 AC 号。
+  - 输出：`__tests__/it/PairProvisionIT.test.tsx` 追加两个带号 it：`AC-15 配网组件源码无直接写设备分区 + 服务端帧更新状态`、`AC-16 配网向导无 bind/welcome 命令字面量`。
+  - 不变量：不降断言、不改 spec 口径；静态扫描覆盖 `src/moecat/pairing/` 全部 ts/tsx。
+  - 验收点：↔ AC-15/AC-16；grep 可定位。
+  - 文件范围：允许 `__tests__/it/PairProvisionIT.test.tsx`。
+  - 验证命令：`pnpm test -- --runTestsByPath __tests__/it/PairProvisionIT.test.tsx`。
+  - 依赖：T5
+
 ## 可追溯映射
 
 | AC | 任务 | AC | 任务 |
@@ -122,8 +133,8 @@
 | AC-4 | T3/T6/T8 | AC-12 | T4/T7/T9 |
 | AC-5 | T3/T6/T9 | AC-13 | T3/T7/T8 |
 | AC-6 | T3/T6/T8 | AC-14 | T4/T9/T10 |
-| AC-7 | T4/T9 | AC-15 | T5（IP-4 静态断言） |
-| AC-8 | T3/T6/T9 | AC-16 | T8/T5（IP-4） |
+| AC-7 | T4/T9 | AC-15 | T5/T12（IP-4 静态断言） |
+| AC-8 | T3/T6/T9 | AC-16 | T8/T5/T12（IP-4） |
 
 | 集成点 | 任务 | 测试类 |
 |---|---|---|
