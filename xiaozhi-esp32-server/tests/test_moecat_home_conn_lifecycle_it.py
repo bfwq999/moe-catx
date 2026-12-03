@@ -184,7 +184,7 @@ async def test_IT_7_2_device_ws_close_pushes_state_online_false(it_engine):
 
 @pytest.mark.asyncio
 async def test_IT_7_3_app_snapshot_contains_online_after_device_up(it_engine):
-    """④ 设备已上线时 app WS 建立 / 重连，快照帧须含 online:true（AC-34 / AC-40）。"""
+    """④ 设备已上线时 app 建立 / 重连，快照帧含 online:true（AC-34/AC-40）与 mood=100（AC-48）。"""
     _bind_device(it_engine)
     app = MemoryAppConn()
     fwd.register_app_connection(USER_ID, app)
@@ -203,4 +203,8 @@ async def test_IT_7_3_app_snapshot_contains_online_after_device_up(it_engine):
             snapshot = _state_frames(app)[-1]
             assert snapshot["d"].get("online") is True, (
                 "设备在线时 app 重连快照缺 online:true；缓存须由连接建立钩子写入"
+            )
+            assert snapshot["d"].get("mood") == 100, (
+                "缓存首次建立即写心情初值 100，绑定用户快照须恒带 mood（AC-48）；"
+                "不得等到首次互动才初始化，也不得呈未知态"
             )

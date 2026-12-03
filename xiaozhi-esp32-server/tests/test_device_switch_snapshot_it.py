@@ -158,9 +158,9 @@ async def test_AC41_set_default_success_pushes_exactly_one_state_frame(switch_en
     assert d["deviceId"] == NEW_DEVICE
     assert d["bound"] is True
     assert d["online"] is True  # online = 该设备连接事实（缓存预置在线）
-    # 不臆造未知态：battery 从未上报、mood 未初始化，帧载荷不得带这两个键
+    # battery 从未上报 → 不臆造；缓存经上线钩子建立即写心情初值 100（20261203_mood-init / AC-48）
     assert "battery" not in d
-    assert "mood" not in d
+    assert d["mood"] == 100
     # 落库事实：新设备已是默认、旧设备退位（帧推的确实是「新默认设备」）
     defaults = _device_defaults(switch_engine)
     assert defaults[NEW_DEVICE] is True
