@@ -131,19 +131,9 @@ module_test:
     - "What's the weather like today?"
     - "请用100字概括量子计算的基本原理和应用前景"
 
-# 唤醒词，用于识别唤醒词还是讲话内容
-wakeup_words:
-  - "你好小智"
-  - "嘿你好呀"
-  - "你好小志"
-  - "小爱同学"
-  - "你好小鑫"
-  - "你好小新"
-  - "小美同学"
-  - "小龙小龙"
-  - "喵喵同学"
-  - "小滨小滨"
-  - "小冰小冰"
+# 唤醒词文本清单已废止（20261203_wakeword-match-source / AC-203）：唤醒识别匹配
+# 集合唯一真源＝core/wake_words.py（随 data/wakenet/wakenet.json 词表演进，重启生效）；
+# 设备可选唤醒词经绑定接口（t_devices.wake_word）下发，本键不再被运行时读取。
 # MCP接入点地址，地址格式为：ws://你的mcp接入点ip或者域名:端口号/mcp/?token=你的token
 # 详细教程 https://github.com/xinnan-tech/xiaozhi-esp32-server/blob/main/docs/mcp-endpoint-integration.md
 mcp_endpoint: 你的接入点 websocket地址

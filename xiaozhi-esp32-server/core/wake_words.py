@@ -90,6 +90,10 @@ DEFAULT_WAKE_WORD = _DEFAULT_MODEL
 # 词清单（对外消费形状保持 {"model","text",...}；path 供模型分发定位）
 WAKE_WORDS = _WORDS
 
+# 全部唤醒词展示文本集合（20261203_wakeword-match-source / AC-203）：服务端唤醒
+# 识别（listen.detect 文本判定）唯一匹配真源——随 wakenet.json 词表演进、重启生效。
+WAKE_WORD_TEXTS = {w["text"] for w in WAKE_WORDS}
+
 _MODELS = {w["model"]: w for w in WAKE_WORDS}
 
 # 模型文件根（运行区 data/wakenet/；旧导出名 MODELS_DIR 保留兼容既有引用）

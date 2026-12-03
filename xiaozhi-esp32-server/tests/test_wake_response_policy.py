@@ -37,7 +37,7 @@ from core.handle.textHandler.listenMessageHandler import (  # noqa: E402
 )
 from core.handle.abortHandle import handleAbortMessage  # noqa: E402
 
-WAKE_WORD = "嘿你好呀"
+WAKE_WORD = "你好小智"  # 匹配集合真源＝core/wake_words.py 词表派生（wakenet.json 默认词）
 # 固定"当前时刻"：2025-11-28 12:00:00（本地时区下的固定锚点，供分档边界构造）
 NOW = 1764321600
 
@@ -99,10 +99,9 @@ class _TTSStub:
 
 
 class StubConn:
-    def __init__(self, wakeup_words=(WAKE_WORD,), enable_greeting=True):
+    def __init__(self, enable_greeting=True):
         self.logger = _Logger()
         self.config = {
-            "wakeup_words": list(wakeup_words),
             "enable_greeting": enable_greeting,
             "enable_wakeup_words_response_cache": True,
             "no_voice_byebye_time": 120,

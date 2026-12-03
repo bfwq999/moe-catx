@@ -17,6 +17,7 @@ from core.utils.util import remove_punctuation_and_length
 from core.providers.tts.dto.dto import ContentType, TTSMessageDTO, SentenceType
 from core.handle.chatMusicPump import REASON_INTERRUPTED
 from core.handle.intentHandler import speak_txt
+from core.wake_words import WAKE_WORD_TEXTS
 
 
 TAG = __name__
@@ -203,9 +204,9 @@ class ListenTextMessageHandler(TextMessageHandler):
                     conn.dialogue.put(Message(role="assistant", content=call_text))
                     return
 
-                # 识别是否是唤醒词（键缺失时必须回退空列表：远程配置可能不带该字段，
-                # `in None` 会抛 TypeError 使整条 detect 消息处理失败）
-                is_wakeup_words = filtered_text in (conn.config.get("wakeup_words") or [])
+                # 识别是否是唤醒词（匹配集合唯一真源＝core/wake_words.py 词表派生，
+                # 随 wakenet.json 演进重启生效；静态 config wakeup_words 键已废止，AC-203）
+                is_wakeup_words = filtered_text in WAKE_WORD_TEXTS
                 # 是否开启唤醒词回复
                 enable_greeting = conn.config.get("enable_greeting", True)
 

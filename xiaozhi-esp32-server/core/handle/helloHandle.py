@@ -14,6 +14,7 @@ from core.utils.wakeup_word import WakeupWordsConfig
 from core.handle.sendAudioHandle import sendAudioMessage, send_tts_message
 from core.utils.util import remove_punctuation_and_length, opus_datas_to_wav_bytes
 from core.api.ai_languages import get_language_ids
+from core.wake_words import WAKE_WORD_TEXTS
 from core.providers.tools.device_mcp import (
     MCPClient,
     DeviceMcpToolCache,
@@ -139,8 +140,9 @@ async def checkWakeupWords(conn: "ConnectionHandler", text):
         return False
 
     _, filtered_text = remove_punctuation_and_length(text)
-    # 键缺失时回退空列表（远程配置可能不带 wakeup_words；`in None` 会抛 TypeError）
-    if filtered_text not in (conn.config.get("wakeup_words") or []):
+    # 匹配集合唯一真源＝core/wake_words.py 词表派生（静态 config wakeup_words 键
+    # 已废止；集合随 wakenet.json 词表演进重启生效，恒非空，AC-203）
+    if filtered_text not in WAKE_WORD_TEXTS:
         return False
 
     conn.just_woken_up = True

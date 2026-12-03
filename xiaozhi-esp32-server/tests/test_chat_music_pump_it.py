@@ -62,7 +62,7 @@ from core.handle.chatMusicPump import (  # noqa: E402
     REASON_ERROR,
 )
 
-WAKE_WORD = "嘿你好呀"
+WAKE_WORD = "你好小智"  # 匹配集合真源＝core/wake_words.py 词表派生（wakenet.json 默认词）
 SONG_A = "小星星"
 SONG_B = "小苹果"
 MUSIC_SECONDS = 1.5  # 25 帧（60ms/帧）：16 起播突发 + 9 实时节拍帧
@@ -194,7 +194,6 @@ async def _make_conn(lib_dir: Path, start_threads=True):
     conn = ConnectionHandler.__new__(ConnectionHandler)
     conn.logger = MagicMock()
     conn.config = {
-        "wakeup_words": [WAKE_WORD],
         "enable_greeting": True,
         "enable_wakeup_words_response_cache": False,  # 关闭 wav 快速应答，招呼一律走大模型（CHK-6 先例）
         "plugins": {

@@ -28,7 +28,7 @@ from core.handle.textHandler.listenMessageHandler import (  # noqa: E402
     normalize_last_interaction,
 )
 
-WAKE_WORD = "嘿你好呀"
+WAKE_WORD = "你好小智"  # 匹配集合真源＝core/wake_words.py 词表派生（wakenet.json 默认词）
 # 有效时间戳（久别：两天前）。20261129_wake-response-policy 分档口径反转后，唤醒词命中
 # 走「久别档（≥4h 或跨日）⇒ 大模型招呼 / 非久别档 ⇒ 实时"我在"、零大模型」——本文件
 # 的招呼上下文断言须落在久别档方可复验（一小时前已属非久别档）。
@@ -91,10 +91,9 @@ class _TTSStub:
 
 
 class StubConn:
-    def __init__(self, wakeup_words=(WAKE_WORD,), enable_greeting=True, cache_enabled=True):
+    def __init__(self, enable_greeting=True, cache_enabled=True):
         self.logger = _Logger()
         self.config = {
-            "wakeup_words": list(wakeup_words),
             "enable_greeting": enable_greeting,
             "enable_wakeup_words_response_cache": cache_enabled,
             "no_voice_byebye_time": 120,

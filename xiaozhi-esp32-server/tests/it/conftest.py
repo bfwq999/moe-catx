@@ -395,14 +395,15 @@ def real_env():
 #   · 临时曲库：ffmpeg 现场生成 10 秒小 mp3（经配置覆盖 plugins.play_music.music_dir，
 #     不写用户 data/ 与 music/；10s 为实跑校准——2s 曲目泵送窗承载不了打断/替换场景）；
 #   · REPL 助手：QEMU UART1（tcp 5597）常驻连接，`say 文本` / `wake` 等效输入源；
-#   · 唤醒词表注入 "hi"（固件 kDefaultWakeWord，application.cc），使设备唤醒上报走
+#   · 唤醒词匹配集合随 core/wake_words.py 词表派生（设备经 OTA 装载默认词后上报
+#     词文本"你好小智"即命中），使设备唤醒上报走
 #     既有唤醒招呼路径（唤醒招呼指令上下文进大模型，F-13/DEC-4 形态零变更）。
 # 配置与 DB 均为运行期覆盖/独立库，teardown 逐字恢复/随 evidence 目录留存，零生产改动。
 
 import yaml  # noqa: E402  （.config.yaml 运行期程序化覆盖用）
 
 MUSIC_EVIDENCE = EVIDENCE / "music"
-MUSIC_WAKE_WORD = "hi"                      # 固件 kDefaultWakeWord（application.cc）
+MUSIC_WAKE_WORD = "你好小智"  # 匹配集合真源＝core/wake_words.py 词表派生（wakenet.json 默认词）；设备经 OTA 装载默认词后上报该词文本（20261203_wakeword-match-source，原固件 kDefaultWakeWord "hi" 口径废止）
 MUSIC_LIB_SONGS = ("小星星IT", "小苹果IT")   # 与 E2E 用例 SONG_A/SONG_B 一致
 MUSIC_SECONDS = 10.0                        # 泵送窗实跑校准（见模块 docstring）
 STUB_GREETING = "嘿，欢迎回来！很高兴又见到你，今天想听点什么呀？"
@@ -621,10 +622,10 @@ def _gen_mp3_file(path: Path, seconds: float = MUSIC_SECONDS) -> None:
 def _prepare_music_config(stub_base_url: str, music_dir: Path) -> str:
     """运行期改配置（teardown 逐字恢复）：sleep IT 端口隔离 + music 专用覆盖。
 
-    注意：data/.config.yaml 顶层已存在 selected_module / wakeup_words / plugins 键，
-    不能沿用 sleep IT 的「文本追加」法——YAML 重复顶层键后者整块胜出，会把既有
-    TTS/ASR 等配置静默丢掉。这里改为 safe_load 后程序化设键再 safe_dump，其余
-    键值语义逐项保持；teardown 恢复原文（含注释）。
+    注意：data/.config.yaml 顶层已存在 selected_module / plugins 键（wakeup_words 键
+    已随 20261203_wakeword-match-source 废止），不能沿用 sleep IT 的「文本追加」法
+    ——YAML 重复顶层键后者整块胜出，会把既有 TTS/ASR 等配置静默丢掉。这里改为
+    safe_load 后程序化设键再 safe_dump，其余键值语义逐项保持；teardown 恢复原文（含注释）。
     """
     original = CONFIG_FILE.read_text(encoding="utf-8")
     lines = []
@@ -661,9 +662,9 @@ def _prepare_music_config(stub_base_url: str, music_dir: Path) -> str:
     plugins_section["play_music"] = play_music_cfg
     config["plugins"] = plugins_section
 
-    # 唤醒词表注入固件默认唤醒词 "hi"：REPL wake 上报走既有唤醒招呼路径
-    # （唤醒招呼指令上下文进大模型，F-13/DEC-4；say 文本均不命中该表，链路不变）
-    config["wakeup_words"] = [MUSIC_WAKE_WORD]
+    # 唤醒词匹配集合随 core/wake_words.py 词表派生（20261203_wakeword-match-source，
+    # 静态 config wakeup_words 键废止）：REPL wake 上报默认词文本即命中，
+    # 走既有唤醒招呼路径（唤醒招呼指令上下文进大模型，F-13/DEC-4）；say 文本不命中，链路不变。
 
     CONFIG_FILE.write_text(
         yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
