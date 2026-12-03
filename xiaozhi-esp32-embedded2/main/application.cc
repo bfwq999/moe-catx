@@ -588,23 +588,32 @@ bool App::UpdateDigitalHumanTheme(const char* url) {
 
 void App::EmitWakeRequest(const char* word) {
     const char* text = (word != nullptr && word[0] != '\0') ? word : kDefaultWakeWord;
-    // 词名归一（2026-11-27 真机复盘）：esp-sr 的 get_word_name() 返回拼音词名
-    // （本工程 wn9 出厂模型为 Ni3Hao3Xiao3Zhi4），原样上报会让服务端 wakeup_words
-    // （"你好小智"）匹配失败，从而把唤醒词当用户话语交给大模型。此处映射为可读中文。
+    // 词名归一（2026-11-27 真机复盘）：esp-sr 的 get_word_name() 返回拼音词名，
+    // 原样上报无语义——原始词值仅日志展示用途（WakeWordDisplayText 映射）。
     const std::string display = WakeWordDisplayText(text);
-    ESP_LOGI(kWakeTag, "wake request: %s", display.c_str());
+    // 上报文本解析（20261203_wakeword-match-source / AC-34）：取持久化词文本
+    // （装载成功出口写入 NVS，与服务端识别匹配集合——wakenet.json 词表派生——
+    // 恒同源），缺省回退默认词文本；等效输入源（按键/控制台 wake）同口径。
+    char persisted[64] = {0};
+    size_t persisted_len = sizeof(persisted);
+    const esp_err_t got = framework::storage::Storage::nvs().GetStr(
+        kWakeWordTextNvsKey, persisted, &persisted_len);
+    const std::string report = ResolveWakeReportText(
+        (got == ESP_OK) ? std::string(persisted) : std::string());
+    ESP_LOGI(kWakeTag, "wake request: %s (report=%s)", display.c_str(),
+             report.c_str());
     // 无唤醒门禁（2026-11-28）：受理即置位，覆盖「状态迁移尚未落定、会话首帧已推表情」的窗口。
     wake_accepted_.store(true, std::memory_order_release);
     // 唤醒词暂存（app-manager REQ-8）：状态机（亦订阅唤醒事件）会据其迁移到 kAiChatting，
     // 由 AppManager 经 Start(xiaozhi) 把唤醒词随会话上报。本类不再直接开会话，避免与
     // 状态驱动的启停编排重复触发。
-    xiaozhi_app_.SetPendingWakeWord(display);
+    xiaozhi_app_.SetPendingWakeWord(report);
     // 20261128_speaking-half-duplex-wake / AC-172：会话内（播报期）唤醒命中时，主轴目标态
     // 仍是 kAiChatting、不会迁移 → 状态机不会再触发 Start。故会话内直接重入 StartChat
     // （其 is_wake && running_ 分支已实现 abort + 本地反馈 + 唤醒词上报，REQ-13/AC-13）；
     // 非会话态仍只暂存唤醒词，交给状态机迁移驱动。
     if (InSession()) {
-        xiaozhi_app_.StartChat(display);
+        xiaozhi_app_.StartChat(report);
     }
 }
 

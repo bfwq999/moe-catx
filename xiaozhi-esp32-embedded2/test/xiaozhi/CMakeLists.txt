@@ -126,6 +126,17 @@ target_include_directories(test_xiaozhi_wake_word_display PRIVATE
 )
 target_compile_options(test_xiaozhi_wake_word_display PRIVATE -Wall -Wextra)
 
+# 20261203_wakeword-match-source：唤醒上报文本解析（wake_word_display.h，AC-34 / IP-31⑥）。
+add_executable(test_xiaozhi_wake_word_report
+    ${CMAKE_CURRENT_LIST_DIR}/test_wake_word_report.cc
+    ${UNITY_SRC}/unity.c
+)
+target_include_directories(test_xiaozhi_wake_word_report PRIVATE
+    ${UNITY_SRC}
+    ${PROJ_ROOT}/main/xiaozhi/include
+)
+target_compile_options(test_xiaozhi_wake_word_report PRIVATE -Wall -Wextra)
+
 # 20261130_offline-wake-prompt：离线提示门控（offline_prompt_gate.h + 裸帧资源元数据，AC-196~199）。
 add_executable(test_xiaozhi_offline_prompt_gate
     ${CMAKE_CURRENT_LIST_DIR}/test_offline_prompt_gate.cc
@@ -167,3 +178,4 @@ add_test(NAME xiaozhi_idle_two_stage COMMAND test_xiaozhi_idle_two_stage)
 add_test(NAME xiaozhi_uplink_flush_gate COMMAND test_xiaozhi_uplink_flush_gate)
 add_test(NAME xiaozhi_tts_stop_gate COMMAND test_xiaozhi_tts_stop_gate)
 add_test(NAME xiaozhi_wake_word_display COMMAND test_xiaozhi_wake_word_display)
+add_test(NAME xiaozhi_wake_word_report COMMAND test_xiaozhi_wake_word_report)

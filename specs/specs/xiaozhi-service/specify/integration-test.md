@@ -399,8 +399,11 @@
 
 - 链路：设备唤醒 → `listen.detect{text=<当前装载模型词文本>}` 上报（wake AC-34）→ 服务端归一后匹配 `core/wake_words.py` 派生集合（AC-203）→ 命中 ⇒ 既有唤醒受理（F-13 分档、零 LLM 路径按档生效）/ 未命中 ⇒ 既有对话链路 ｜ [← 20261203_wakeword-match-source]
 - 真实依赖：真实 `ListenTextMessageHandler.handle` 与 `helloHandle.checkWakeupWords` 装配、真实 `core/wake_words.py` 词表派生（wakenet.json 真源）；LLM/TTS 以替身（L1 纪律——不联网、不起服务、不占 8000/8003/8013）。
-- 断言：① 派生集合含 wakenet.json 清单全部词文本且随词表加载（AC-203）② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径 1、大模型调用 0（AC-204）③ 默认词「你好小智」命中零回归（F-13 派生用例复跑）（AC-204）④ 清单外文本走对话链路（LLM 收到该文本）（AC-204）⑤ 运行时 config `wakeup_words` 读取点静态断言为 0（AC-203）⑥ 设备端上报文本解析纯逻辑：持久化值优先 → 拼音映射兜底 → 空串不持久化（wake AC-34，host 档）——断言 6 组。
+- 断言：① 派生集合含 wakenet.json 清单全部词文本且随词表加载（AC-203）② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径 1、大模型调用 0（AC-204）③ 默认词「你好小智」命中零回归（F-13 派生用例复跑）（AC-204）④ 清单外文本走对话链路（LLM 收到该文本）（AC-204）⑤ 运行时 config `wakeup_words` 读取点静态断言为 0（AC-203）⑥ 设备端上报文本解析纯逻辑：持久化值优先 → 默认词文本兜底（原始词值仅日志展示）→ 空串不持久化（wake AC-34，host 档）——断言 6 组。
 - 为什么单元测试抓不到：匹配集合真源在 `core/wake_words.py` 模块单例、消费点横跨两个 handler，静态清单漂移类缺陷只在「集合来源 vs 判定消费」串起来时可见；设备端持久化-上报链与 server 匹配集合同源性同理。
 - 装配同构声明：走生产 detect 受理调用序列与真实词表派生，不桩掉集合派生与命中判定；仅替换 LLM/TTS 外部调用。
-- 测试类（③ IMPLEMENT 回填）：`xiaozhi-esp32-server/tests/test_wake_word_match_source.py`（断言①~⑤，AC-203/204 带号）+ `xiaozhi-esp32-embedded2/test/xiaozhi/test_wake_word_report.cc`（断言⑥，AC-34 带号）。
+- 测试类（③ IMPLEMENT 已回填 2026-12-03）：
+  - `xiaozhi-esp32-server/tests/test_wake_word_match_source.py`（断言①~⑤，AC-203/204 带号；5 passed；随受影响唤醒用例集合复跑 33 passed / 1 skipped，替身装配不联网不占默认端口）；
+  - `xiaozhi-esp32-embedded2/test/xiaozhi/test_wake_word_report.cc`（断言⑥，AC-34 带号；CMake `xiaozhi_wake_word_report` 注册；实测 xiaozhi 模块 ctest 12/12 PASS）；
+  - 构建回归：qemu 板 `idf.py -B build_qemu_idf build` 退出码 0（application.cc / wake_model_update.cc 改动编译验证）。
 - 变更记录：TC-CHA-26（`20261203_wakeword-match-source`/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 设计缺口回流→设计 · 变更项：新增 IP-31/IT-31（6 组断言）与矩阵行 · 原因：动态词表落地后识别路径漏改、静态清单漂移；用户拍板口径 A + 固件段一并做 · 关联 AC-203、AC-204、AC-34（wake） · batchId `20261203_wakeword-match-source-01` · 对端回写：`spec.md` F-CHA-23、`design.md` D-CHA-32、`xiaozhi-esp32-server-api.md` API-CHA-15、wake 组件 F-CHA-10。

@@ -17,6 +17,23 @@
 
 namespace app {
 
+// 默认词上报文本（出厂预置模型 wn9l_nihaoxiaozhi_tts3 对应词文本，与服务端
+// wakenet.json 清单默认词 text 一致——识别匹配集合真源在服务端 core/wake_words.py）。
+inline const char* DefaultWakeWordText() { return "你好小智"; }
+
+// 唤醒词上报文本 NVS 键（20261203_wakeword-match-source / AC-34）：装载成功出口
+// 写入、唤醒上报读取；两端共用本常量（单一真源）。
+constexpr char kWakeWordTextNvsKey[] = "wake_word_text";
+
+// 唤醒上报文本解析（20261203_wakeword-match-source / AC-34）：持久化值优先，
+// 缺省（NVS 缺失/为空）回退默认词文本。persisted 为服务端下发词文本（OTA
+// wake_word_text / WS wake_word 帧 text）在装载成功后持久化的 NVS 值——与服务端
+// 识别匹配集合（wakenet.json 词表派生）恒同源；esp-sr/等效输入源的原始词值
+// （raw）仅日志展示用途（WakeWordDisplayText），不参与上报判定。
+inline std::string ResolveWakeReportText(const std::string& persisted) {
+    return persisted.empty() ? std::string(DefaultWakeWordText()) : persisted;
+}
+
 // 词名 → 上报/展示文本。仅覆盖确定已知的出厂词；未命中返回原串。
 inline std::string WakeWordDisplayText(const std::string& raw) {
     struct Entry {

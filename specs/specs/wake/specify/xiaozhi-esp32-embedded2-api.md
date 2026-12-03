@@ -193,5 +193,5 @@ GiveOfflineFeedback ─► ShowEmote("<name>") ─► EmoteView::ShowEmote ─�
 
 - **NVS 键**：`wake_word_text`（String；framework `Storage::nvs()` 承载；空串不写、缺失/为空 ⇒ 未持久化态）。
 - **写入口**：`app::WakeModelUpdate::RunOnce` 装载成功出口（`SwitchTo` 成功后）写 NVS＝服务端下发 `text`（OTA `wake_word_text` / WS `wake_word` 帧 `text` 同源）；失败回退分支不写。
-- **读出口与解析**：`app::ResolveWakeReportText(persisted, raw)`（header-only 纯逻辑，与 `WakeWordDisplayText` 同文件 `main/xiaozhi/include/wake_word_display.h`）——`persisted` 非空取之；否则 `WakeWordDisplayText(raw)` 拼音映射兜底；`App::EmitWakeRequest` 上报与暂存统一取本函数产物（等效输入源按键/控制台 wake 同口径）。
+- **读出口与解析**：`app::ResolveWakeReportText(persisted)`（header-only 纯逻辑，与 `WakeWordDisplayText` 同文件 `main/xiaozhi/include/wake_word_display.h`）——`persisted` 非空取之；否则回退默认词文本 `DefaultWakeWordText()`（"你好小智"，与服务端清单默认词一致）；esp-sr/等效输入源原始词值仅经 `WakeWordDisplayText` 做日志展示、不参与上报判定；`App::EmitWakeRequest` 上报与暂存统一取本函数产物（等效输入源按键/控制台 wake 同口径）。
 - **测试落点**：host `test/xiaozhi/test_wake_word_report.cc`（ctest：持久化优先 / 映射兜底 / 默认词一致性 / 空串不持久化）；三板构建回归。

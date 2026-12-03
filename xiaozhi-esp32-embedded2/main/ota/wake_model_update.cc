@@ -37,6 +37,7 @@
 #include "wake_word/wake_net.h"  // 双槽/默认词常量（单一真源，2026-11-22 双槽翻槽设计）
 
 #include "wake_model_gate.h"
+#include "wake_word_display.h"  // kWakeWordTextNvsKey（词文本持久化键，20261203_wakeword-match-source）
 
 namespace app {
 namespace {
@@ -57,6 +58,26 @@ constexpr size_t kMaxManifestBytes = 4u << 10;  // manifest 上限（解析器�
 // 槽目录 / 槽内信息文件路径（双槽翻槽设计）。
 std::string SlotDir(int slot) { return std::string(kWakeWordRoot) + "/" + kSlotNames[slot]; }
 std::string SlotInfoPath(int slot) { return SlotDir(slot) + "/" + kSlotInfoName; }
+
+// 词文本持久化（20261203_wakeword-match-source / AC-34）：装载成功出口把服务端
+// 下发词文本写 NVS（kWakeWordTextNvsKey），供唤醒上报解析（ResolveWakeReportText）
+// 与服务端识别匹配集合（wakenet.json 词表派生）对齐。空串不写（保持既有值）；
+// 写失败仅告警不断链（上报解析有默认词文本兜底）。切换失败/降级路径不调用本
+// 函数——持久化值与实际装载模型保持一致。
+void PersistWakeWordText(const std::string& text) {
+    if (text.empty()) {
+        ESP_LOGW(kTag, "下发词文本为空，跳过词文本持久化");
+        return;
+    }
+    const esp_err_t err =
+        framework::storage::Storage::nvs().SetStr(kWakeWordTextNvsKey, text.c_str());
+    if (err != ESP_OK) {
+        ESP_LOGW(kTag, "词文本持久化失败 (err=%d)，上报回退默认词文本",
+                 static_cast<int>(err));
+        return;
+    }
+    ESP_LOGI(kTag, "词文本已持久化: %s", text.c_str());
+}
 
 }  // namespace
 
@@ -380,6 +401,8 @@ void WakeModelUpdate::RunOnce() {
             if (valid[other]) {
                 RemoveFile(SlotInfoPath(other));
             }
+            // 装载成功出口：持久化词文本（AC-34，上报与服务端匹配集合对齐）。
+            PersistWakeWordText(text);
         }
         busy_.store(false);
         return;
@@ -400,11 +423,12 @@ void WakeModelUpdate::RunOnce() {
             ESP_LOGI(kTag, "翻槽完成: %s → %s（旧槽已降级）", kSlotNames[active],
                      kSlotNames[standby]);
         }
+        // 装载成功出口：持久化词文本（AC-34，上报与服务端匹配集合对齐）。
+        PersistWakeWordText(text);
     } else {
         ESP_LOGW(kTag, "备槽(%s)装载失败，保留旧活动槽(%s)，下轮下发兜底",
                  kSlotNames[standby], kSlotNames[active]);
     }
-    (void)text;  // 词文本仅日志用途（受理处已打印）
     // 整轮完成后才复位判忙位：期间 ApplyWakeWord 的 exchange 拒绝并发下发
     //（对齐 SleepThemeDownloader 不排队口径）；复位后下次 notify 开新轮。
     busy_.store(false);
