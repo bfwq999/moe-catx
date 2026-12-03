@@ -2,58 +2,50 @@
   "feature": "moecat-pairing",
   "component_path": "specs/specs/moecat-pairing",
   "subproject": "xiaozhi-esp32-mobile",
-  "currentStep": "IMPLEMENT_DONE",
+  "status": "spec_frozen",
+  "currentStep": "IMPLEMENT",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
-    "frCount": 3,
-    "acCount": 16,
-    "loopRound": "20261202_ble-provisioning",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md",
+    "loopRound": "20261203_pair-align",
     "designReady": true,
-    "note": "新建组件首轮：F-1~F-3 / AC-1~16 / P-1~P-2 / INV-1~5；界面按原型、协议按标准 BluFi；固件 board-moe 零改动"
-  },
-  "planState": {
-    "architecture": "移动端配网阶段开专用 BLE 直连通道（INV-10 例外），协议走标准 Espressif BluFi，固件零改动；配对成功后进 moecat-device 服务端注册",
-    "keyContracts": [
-      "ProvStageEvent.stage 由标准 BluFi Wi-Fi 连接状态上报转译，仅 wifiOk 判成功",
-      "Wi-Fi 凭据零明文（握手后密文下发、不落本地/不写日志/不写状态中心）",
-      "四屏 owner 改为 20261202_ble-provisioning，component 由 null 改为实装"
-    ]
+    "note": "新轮次 20261203_pair-align：AC-17~AC-22 四屏对齐原型 + 入口接线；会话加 ssid 字段（DM-CHA-03）；BluFi 协议链路/固件零改动；豁免项（记住网络取消/目的地注册屏/固件电量占位/友好名过滤/自动进 Pair4）不回改"
   },
   "pendingSteps": [
-    "人工裁决合并方式：clean-master 与需求分支历史不相关，未执行合并；worktree 保留"
+    "③ IMPLEMENT 阶段 A~B：T13~T21（地基/步骤条/测试先红/四屏改版/入口接线/自检）",
+    "阶段 C 完工归档 + 交付闸门合并主干（本分支自 master 14c514a5，含配网代码）+ ④代码审核 + ⑤用户验收"
   ],
   "pendingChangeIds": [
-    "20261202_ble-provisioning"
+    "F-CHA-03",
+    "D-CHA-03",
+    "DM-CHA-03",
+    "UI-CHA-03",
+    "TC-CHA-03"
   ],
-  "lastDecision": {
-    "date": "2026-12-02",
-    "user": "「记住网络」不要了，其它按推荐",
-    "result": "CHK-2 取消记住网络（SSID/密码均不暂存）；CHK-1/3/4/5 + DEC-1/2/3 + moecat-app CHK-1 全按推荐；结论已回流 spec/design/data-model/mobile-ui/integration-test（F-CHA-02/D-CHA-02/DM-CHA-02/UI-CHA-02/TC-CHA-02），两份确认区已删空，待 7c 二次确认"
-  },
-  "changeSeq": 2,
-  "lastVerify": {
-    "round": "阶段C完工检查",
-    "result": "PASSED",
-    "note": "AC-1~16全覆盖、IP-1~4落地、本次22/22+补测7/7全绿、4套件基线失败已排除、三方一致性通过"
-  },
+  "changeSeq": 3,
   "codeLocation": {
     "state": "worktree",
-    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-moecat-pairing",
-    "branch": "xiaozhi-esp32-moecat-pairing",
-    "note": "交付闸门通过；合并 clean-master 报 unrelated histories，worktree 保留待人工裁决"
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-pair-align",
+    "branch": "xiaozhi-esp32-pair-align",
+    "note": "20261203_pair-align 新需求 worktree（从 master 14c514a5 创建）；旧登记 xiaozhi-esp32-moecat-pairing worktree 已不存在、ble-provisioning 代码已在 master，属过期登记已刷新"
   },
-  "openBatch": null,
+  "openBatch": {
+    "batchId": "20261203_pair-align-b1",
+    "lifecycle": "open",
+    "startedAt": "2026-12-03",
+    "members": ["F-CHA-03"],
+    "designMembers": ["D-CHA-03", "DM-CHA-03", "UI-CHA-03", "TC-CHA-03"]
+  },
   "frozenBatch": {
     "batchId": "20261202_ble-provisioning-b1",
     "lifecycle": "frozen",
-    "members": [
-      "F-1",
-      "F-2",
-      "F-3"
-    ],
-    "startedAt": "2026-12-02",
-    "frozenAt": "2026-12-02",
-    "reason": "SPEC 设计出口 7c 用户显式确认；CHK/DEC 全闭环并回流；集成点矩阵缺口 0"
+    "frozenAt": "2026-12-02"
+  },
+  "lastVerify": {
+    "round": "20261203 SPEC 出口自检",
+    "result": "PASS（需求份 requirement/changes/spec AC-17~22 + 设计份 design/data-model/ui/IT/tasks 六份增量落盘；豁免清单已登记；用户预览回「1」构成 7c 确认）",
+    "note": "契约冻结：协议链路/固件/DDL 零改动；实现范围 = 四屏界面 + 会话 ssid + 入口接线"
   }
 }

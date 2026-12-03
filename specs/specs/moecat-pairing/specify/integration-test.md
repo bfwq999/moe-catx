@@ -78,3 +78,5 @@
 ## 变更记录
 
 - `20261202_ble-provisioning/TC-CHA-02`｜状态 `pending-impl-sync`｜batchId `20261202_ble-provisioning-b1`｜方向：用户裁定回流（CHK-1 成功判据来源）｜变更项：IP-3 断言③补注「`wifiOk` 来源 = 标准 BluFi Wi-Fi 连接状态上报；仅 `credentialSent` 不得判成功」｜原因：用户「其它按推荐」｜对端同步：`spec.md`（F-CHA-02）、`design.md`（D-CHA-02）、`data-model.md`（DM-CHA-02）｜关联 AC-5/AC-6。
+
+- `20261203_pair-align/TC-CHA-03`｜状态 `pending-impl-sync`｜batchId `20261203_pair-align-b1`｜方向：需求→测试（AC-17~AC-22）｜变更项：`PairProvisionIT` 扩展断言组——⑦入口可达（首页添加设备入口/OfflineForm 重新配网 → 当前屏 Pair1，禁止直跳 Pair2）⑧Pair1 三态标题+foundHeader 分区+help 按钮+防重禁用 ⑨Pair2 SSID 选择按钮形态+5G SSID 阻断+完整双频文案 ⑩Pair3 SVG 环 dashoffset 推进+失败返回 Pair2 ⑪Pair4 会话真实 SSID（configure 注入）+横排胶囊 ⑫外壳标题四键译文｜对端同步：`spec.md`（F-CHA-03）。

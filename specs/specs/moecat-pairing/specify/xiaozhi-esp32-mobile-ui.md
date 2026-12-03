@@ -151,6 +151,12 @@ __tests__/it/PairProvisionIT.test.tsx # (新增) 集成测试
 - `20261202_ble-provisioning` 新建本附录（契约边界 / 登记处 / 五签名 / 编排 / 错误语义）。
 - `20261202_ble-provisioning/UI-CHA-02`｜状态 `pending-impl-sync`｜batchId `20261202_ble-provisioning-b1`｜方向：用户裁定回流（CHK-2 取消 + CHK-3/4 + DEC-1/2/3 定稿）｜变更项：对账表删「记住这个网络」行；UI-C2 表单区确认无 `remember` 字段（SSID/密码均不暂存）；UI-C1 设备卡界面显示友好名、内部按 `Xiaozhi-Blufi` 过滤（CHK-4）；UI-C4 固件/电量取不到显示「—」（CHK-3）；DEC-3 四屏自绘、DEC-2 Web 提示引导已定稿｜原因：用户「记住网络不要了，其它按推荐」｜对端同步：`spec.md`（F-CHA-02）、`design.md`（D-CHA-02）、`data-model.md`（DM-CHA-02）｜关联 AC-1/AC-2/AC-3/AC-7。
 
+### 5.6 用户纠偏回写（20261203_pair-align，UI-CHA-03）
+
+- **状态** `pending-impl-sync`｜**batchId** `20261203_pair-align-b1`｜方向：用户验收纠正→UI（用户「配网屏对齐」）。
+- **变更项**：UI-C1 补三态标题/副文案/foundTitle 分区/help 按钮/脉冲动画/信号·绑定真实态/描边重新搜索小按钮；UI-C2 SSID 选择按钮形态（图标+值+2.4GHz 绿徽章+箭头，展开手填与扫描列表）/副文案/完整双频告警条/眼睛图标/渐变下一步；UI-C3 SVG 渐变进度环+阶段徽章三态+失败返回 Pair2；UI-C4 对勾角标+胶囊横排+会话真实 SSID；四屏外壳标题改判「添加设备 / 连接 Wi-Fi / 正在连接 / 连接成功」（§6 `nav.title.Pair1~4` 译文同步改）；**新增文案键**：`pair.search.subtitle`、`pair.search.found_title`、`pair.search.found_header`、`pair.wifi.subtitle`、`pair.wifi.band_hint_full`、`pair.connect.stage_doing`、`pair.connect.back`（zh/en 两译文）。
+- **对端同步**：`spec.md`（F-CHA-03 / AC-17~AC-22）、`design.md`（D-CHA-03）、`integration-test.md`（TC-CHA-03）。
+
 ## 6. 文案/资源键集对账表
 
 > 事实源：原型 Pair1~4 逐屏可见文案。片段类型逐类核对，G1~G3 缺口计数须全为 0。
