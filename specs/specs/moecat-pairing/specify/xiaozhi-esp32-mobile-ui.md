@@ -154,7 +154,7 @@ __tests__/it/PairProvisionIT.test.tsx # (新增) 集成测试
 ### 5.6 用户纠偏回写（20261203_pair-align，UI-CHA-03）
 
 - **状态** `pending-impl-sync`｜**batchId** `20261203_pair-align-b1`｜方向：用户验收纠正→UI（用户「配网屏对齐」）。
-- **变更项**：UI-C1 补三态标题/副文案/foundTitle 分区/help 按钮/脉冲动画/信号·绑定真实态/描边重新搜索小按钮；UI-C2 SSID 选择按钮形态（图标+值+2.4GHz 绿徽章+箭头，展开手填与扫描列表）/副文案/完整双频告警条/眼睛图标/渐变下一步；UI-C3 SVG 渐变进度环+阶段徽章三态+失败返回 Pair2；UI-C4 对勾角标+胶囊横排+会话真实 SSID；四屏外壳标题改判「添加设备 / 连接 Wi-Fi / 正在连接 / 连接成功」（§6 `nav.title.Pair1~4` 译文同步改）；**新增文案键**：`pair.search.subtitle`、`pair.search.found_title`、`pair.search.found_header`、`pair.wifi.subtitle`、`pair.wifi.band_hint_full`、`pair.connect.stage_doing`、`pair.connect.back`（zh/en 两译文）。
+- **变更项**：UI-C1 补三态标题/副文案/foundTitle 分区/help 按钮/脉冲动画/信号·绑定真实态/描边重新搜索小按钮；UI-C2 SSID 选择按钮形态（图标+值+2.4GHz 绿徽章+箭头，展开手填与扫描列表）/副文案/完整双频告警条/眼睛图标/渐变下一步；UI-C3 SVG 渐变进度环+阶段徽章三态+失败返回 Pair2；UI-C4 对勾角标+胶囊横排+会话真实 SSID；四屏外壳标题改判「添加设备 / 连接 Wi-Fi / 正在连接 / 连接成功」（§6 `nav.title.Pair1~4` 译文同步改）；**新增文案键**：`pair.search.subtitle`、`pair.search.found_title`、`pair.search.found_header`、`pair.wifi.subtitle`、`pair.wifi.band_hint_full`、`pair.connect.stage_doing`、`pair.connect.back`、设备卡副文拆分键 `pair.search.card_bluetooth`/`pair.search.signal_strong`/`pair.search.signal_weak`/`pair.search.not_bound`（原 pair.search.found 静态整句退役，2026-12-03 实现期拆分补登记；zh/en 两译文）。
 - **对端同步**：`spec.md`（F-CHA-03 / AC-17~AC-22）、`design.md`（D-CHA-03）、`integration-test.md`（TC-CHA-03）。
 
 ## 6. 文案/资源键集对账表
