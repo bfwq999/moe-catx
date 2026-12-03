@@ -74,9 +74,10 @@
 
 - IP-1 `PairRegistrationIT` / IP-2 `PairCredentialIT` / IP-3 `PairProgressIT` / IP-4 `PairHandoffIT`：均位于 `__tests__/it/PairProvisionIT.test.tsx`，7 个 it 全绿（含 AC-15/AC-16 补测）；小节标题即测试类名，无需另设「待回填」列。
 - 执行证据：`pnpm test -- --runTestsByPath __tests__/it/PairProvisionIT.test.tsx` → 7 passed。
+- 〔20261203_pair-align 完工回填〕AC-17~AC-21 单测落 `src/moecat/pairing/__tests__/PairAlign.test.tsx`（14 用例全绿）；AC-22 集成测试落新文件 `__tests__/it/PairAlignIT.test.tsx`（3 个 it 全绿：真装配 it-utils 链 + sim 通道，未扩展 PairProvisionIT——后者装置为 mock 装配，与本轮「入口可达」真链路语义隔离，断言组⑦~⑫落地该文件）。执行证据：`npx jest src/moecat/pairing __tests__/it/PairAlignIT.test.tsx --silent` → 全绿；全量回归 4 失败套件与基线（stash 对比）完全一致，零新增失败。
 
 ## 变更记录
 
 - `20261202_ble-provisioning/TC-CHA-02`｜状态 `pending-impl-sync`｜batchId `20261202_ble-provisioning-b1`｜方向：用户裁定回流（CHK-1 成功判据来源）｜变更项：IP-3 断言③补注「`wifiOk` 来源 = 标准 BluFi Wi-Fi 连接状态上报；仅 `credentialSent` 不得判成功」｜原因：用户「其它按推荐」｜对端同步：`spec.md`（F-CHA-02）、`design.md`（D-CHA-02）、`data-model.md`（DM-CHA-02）｜关联 AC-5/AC-6。
 
-- `20261203_pair-align/TC-CHA-03`｜状态 `pending-impl-sync`｜batchId `20261203_pair-align-b1`｜方向：需求→测试（AC-17~AC-22）｜变更项：`PairProvisionIT` 扩展断言组——⑦入口可达（首页添加设备入口/OfflineForm 重新配网 → 当前屏 Pair1，禁止直跳 Pair2）⑧Pair1 三态标题+foundHeader 分区+help 按钮+防重禁用 ⑨Pair2 SSID 选择按钮形态+5G SSID 阻断+完整双频文案 ⑩Pair3 SVG 环 dashoffset 推进+失败返回 Pair2 ⑪Pair4 会话真实 SSID（configure 注入）+横排胶囊 ⑫外壳标题四键译文｜对端同步：`spec.md`（F-CHA-03）。
+- `20261203_pair-align/TC-CHA-03`｜状态 `impl-synced`｜batchId `20261203_pair-align-b1`｜方向：需求→测试（AC-17~AC-22）｜变更项：`PairProvisionIT` 扩展断言组——⑦入口可达（首页添加设备入口/OfflineForm 重新配网 → 当前屏 Pair1，禁止直跳 Pair2）⑧Pair1 三态标题+foundHeader 分区+help 按钮+防重禁用 ⑨Pair2 SSID 选择按钮形态+5G SSID 阻断+完整双频文案 ⑩Pair3 SVG 环 dashoffset 推进+失败返回 Pair2 ⑪Pair4 会话真实 SSID（configure 注入）+横排胶囊 ⑫外壳标题四键译文｜对端同步：`spec.md`（F-CHA-03）｜完工回填：⑦~⑫实际落新文件 `__tests__/it/PairAlignIT.test.tsx`（真装配隔离），⑧~⑪单测落 `src/moecat/pairing/__tests__/PairAlign.test.tsx`，全绿证据见「测试类落地核对」节。

@@ -152,31 +152,31 @@
 本需求目标：Pair1~4 按 design/project/Pair1~4.dc.html 全量对齐（AC-17~AC-22）+ 入口接线；BluFi 协议链路与固件零改动
 本需求独立验证：cd xiaozhi-esp32-mobile && node_modules/.bin/jest src/moecat/pairing __tests__/it/PairProvisionIT.test.tsx --silent 全绿 + node_modules/.bin/tsc --noEmit 零新增错误 + pnpm web:build 通过
 
-- [ ] T13 [P] SPEC 增量实现地基：i18n-entries 新增 7 键 + zh/en 译文 + nav.title.Pair1~4 译文改判；types.ts ProvisionSession 加 ssid；api.ts 新增 scanWifi() 签名、configure() 写会话 ssid
+- [x] T13 [P] SPEC 增量实现地基：i18n-entries 新增 7 键 + zh/en 译文 + nav.title.Pair1~4 译文改判；types.ts ProvisionSession 加 ssid；api.ts 新增 scanWifi() 签名、configure() 写会话 ssid
   - 输入: DM-CHA-03 / UI-CHA-03；输出: 键集/类型/模块签名齐备；不变量: 不含密码键、既有 pair.* 键零改动；验收点: ↔ AC-18/AC-20/AC-21；文件范围: 允许 pairing/i18n-entries.ts、types.ts、api.ts、locales/zh.ts、locales/en.ts；禁止改 ble/ 协议文件；验证命令: cd xiaozhi-esp32-mobile && node_modules/.bin/tsc --noEmit
   - 依赖: 无
-- [ ] T14 [P] 新增 StepIndicator 三段步骤条组件（pairing/StepIndicator.tsx）：三段指示条、当前步点亮；Pair1~3 接入（step=1/2/3）
+- [x] T14 [P] 新增 StepIndicator 三段步骤条组件（pairing/StepIndicator.tsx）：三段指示条、当前步点亮；Pair1~3 接入（step=1/2/3）
   - 输入: AC-1/AC-17；输出: 组件 + 三屏接入；不变量: 零色值字面量；验收点: ↔ AC-17（步骤条）；文件范围: 允许 pairing/StepIndicator.tsx、Pair1~3Screen.tsx（接入行）；验证命令: 同上
   - 依赖: 无
-- [ ] T15 [P] 测试先红：pairing 屏单测按 AC-17~AC-21 新增带 AC 号用例；PairProvisionIT 扩展 AC-22 入口可达 + 断言组⑦~⑫；先跑确认失败
+- [x] T15 [P] 测试先红：pairing 屏单测按 AC-17~AC-21 新增带 AC 号用例；PairProvisionIT 扩展 AC-22 入口可达 + 断言组⑦~⑫；先跑确认失败〔完工回填 2026-12-03：AC-22 集成测试落新文件 __tests__/it/PairAlignIT.test.tsx（真装配 + sim 通道，与 PairProvisionIT 的 mock 装置隔离），integration-test.md TC-CHA-03 断言组⑦已回填指向该文件〕
   - 输入: AC-17~AC-22；输出: 失败态测试；不变量: 断言到文本/节点/导航层；验收点: ↔ AC-17~22（先红）；文件范围: 允许 src/moecat/pairing/__tests__/、__tests__/it/PairProvisionIT.test.tsx；禁止改生产码；验证命令: cd xiaozhi-esp32-mobile && node_modules/.bin/jest src/moecat/pairing __tests__/it/PairProvisionIT.test.tsx --silent（期望红）
   - 依赖: 无
-- [ ] T16 Pair1 改版（转绿）：三态状态标题 + 副文案 + found_header 分区 + help 按钮 + Animated 双环脉冲 + SVG 设备图 + 设备卡（rssi→强/弱、bound、独立渐变连接按钮）+ 扫描期防重禁用
+- [x] T16 Pair1 改版（转绿）：三态状态标题 + 副文案 + found_header 分区 + help 按钮 + Animated 双环脉冲 + SVG 设备图 + 设备卡（rssi→强/弱、bound、独立渐变连接按钮）+ 扫描期防重禁用
   - 输入: T13/T14/T15 地基 + AC-17；输出: Pair1 对齐原型；不变量: 零色值/零文案字面量、上行只经 api.ts；验收点: ↔ AC-17；文件范围: 允许 Pair1Screen.tsx；验证命令: node_modules/.bin/jest src/moecat/pairing/__tests__/ -q
   - 依赖: T13, T14, T15
-- [ ] T17 Pair2 改版（转绿）：SSID 选择按钮形态（展开手填 + scanWifi 列表）+ 副文案 + 完整双频告警条容器 + 眼睛图标 + 渐变下一步 + 5G 关键词阻断校验
+- [x] T17 Pair2 改版（转绿）：SSID 选择按钮形态（展开手填 + scanWifi 列表）+ 副文案 + 完整双频告警条容器 + 眼睛图标 + 渐变下一步 + 5G 关键词阻断校验
   - 输入: T13 地基 + AC-18；输出: Pair2 对齐原型；不变量: 凭据不落本地（INV-3）、显隐不改写值；验收点: ↔ AC-18；文件范围: 允许 Pair2Screen.tsx；验证命令: 同上
   - 依赖: T13, T14, T15
-- [ ] T18 Pair3 改版（转绿）：SVG 渐变进度环（dashoffset）+ 中央大百分比 + 阶段徽章三态（✓/进行中…/暗圈数字）+ 失败红条 + 返回 Pair2 按钮
+- [x] T18 Pair3 改版（转绿）：SVG 渐变进度环（dashoffset）+ 中央大百分比 + 阶段徽章三态（✓/进行中…/暗圈数字）+ 失败红条 + 返回 Pair2 按钮
   - 输入: T13 地基 + AC-19；输出: Pair3 对齐原型；不变量: 阶段单向推进、wifiOk 才进 Pair4（AC-6 不变）；验收点: ↔ AC-19；文件范围: 允许 Pair3Screen.tsx；验证命令: 同上
   - 依赖: T13, T14, T15
-- [ ] T19 Pair4 改版（转绿）：对勾角标 SVG + 设备图 + 三胶囊横排 + Wi-Fi 名读会话 ssid（零硬编码）
+- [x] T19 Pair4 改版（转绿）：对勾角标 SVG + 设备图 + 三胶囊横排 + Wi-Fi 名读会话 ssid（零硬编码）
   - 输入: T13 地基 + AC-20；输出: Pair4 对齐原型；不变量: 固件/电量「—」占位不变（CHK-3）、目的地 DeviceRegister 不变（AC-14）；验收点: ↔ AC-20；文件范围: 允许 Pair4Screen.tsx；验证命令: 同上
   - 依赖: T13, T15
-- [ ] T20 入口接线（moecat-home 旁路）：首页添加设备入口 → Pair1；OfflineForm 重新配网 → Pair1（修直跳 Pair2 反向偏差）
+- [x] T20 入口接线（moecat-home 旁路）：首页添加设备入口 → Pair1；OfflineForm 重新配网 → Pair1（修直跳 Pair2 反向偏差）
   - 输入: AC-22；输出: 两入口可达 Pair1；不变量: moecat-home 其余零改动、不经 Pair2；验收点: ↔ AC-22；文件范围: 允许 moecat/home/OfflineForm.tsx 与首页添加设备入口文件（探查后定）；验证命令: node_modules/.bin/jest __tests__/it/PairProvisionIT.test.tsx -q
   - 依赖: T16
-- [ ] T21 完工自检：pairing 单测 + PairProvisionIT 全绿、tsc 零新增错误、web:build 通过、全量回归与基线一致；IT 回填证据、loop-state 置交付
+- [x] T21 完工自检：pairing 单测 + PairProvisionIT 全绿、tsc 零新增错误、web:build 通过、全量回归与基线一致；IT 回填证据、loop-state 置交付
   - 输入: T16~T20；输出: 全绿证据；不变量: 不弱化断言；验收点: ↔ AC-17~22 全覆盖；文件范围: 允许 specs/specs/moecat-pairing/{tasks,integration-test,loop-state.json}；验证命令: cd xiaozhi-esp32-mobile && node_modules/.bin/jest src/moecat/pairing __tests__/it/PairProvisionIT.test.tsx --silent && node_modules/.bin/tsc --noEmit && pnpm web:build
   - 依赖: T20
 

@@ -2,8 +2,8 @@
   "feature": "moecat-pairing",
   "component_path": "specs/specs/moecat-pairing",
   "subproject": "xiaozhi-esp32-mobile",
-  "status": "spec_frozen",
-  "currentStep": "IMPLEMENT",
+  "status": "delivered",
+  "currentStep": "DELIVERED",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
@@ -11,11 +11,11 @@
     "reviewPath": "review/review.md",
     "loopRound": "20261203_pair-align",
     "designReady": true,
-    "note": "新轮次 20261203_pair-align：AC-17~AC-22 四屏对齐原型 + 入口接线；会话加 ssid 字段（DM-CHA-03）；BluFi 协议链路/固件零改动；豁免项（记住网络取消/目的地注册屏/固件电量占位/友好名过滤/自动进 Pair4）不回改"
+    "note": "新轮次 20261203_pair-align：AC-17~AC-22 四屏对齐原型 + 入口接线；会话加 ssid 字段（DM-CHA-03）；BluFi 协议链路/固件零改动；豁免项（记住网络取消/目的地注册屏/固件电量占位/友好名过滤/自动进 Pair4）不回改；2026-12-03 IMPLEMENT 完工：T13~T21 全勾，AC-17~22 全绿（PairAlign.test 14 用例 + PairAlignIT 3 用例），tsc 零新增（21=21 基线对比），web:build 通过，全量回归 4 失败套件与基线一致；moecat-home 已旁路登记入口语义变更"
   },
   "pendingSteps": [
-    "③ IMPLEMENT 阶段 A~B：T13~T21（地基/步骤条/测试先红/四屏改版/入口接线/自检）",
-    "阶段 C 完工归档 + 交付闸门合并主干（本分支自 master 14c514a5，含配网代码）+ ④代码审核 + ⑤用户验收"
+    "④代码审核 + ⑤用户验收测试（user-acceptance-test 产出 testcases.xlsx）",
+    "交付闸门：合并主干由用户裁定"
   ],
   "pendingChangeIds": [
     "F-CHA-03",
@@ -33,10 +33,18 @@
   },
   "openBatch": {
     "batchId": "20261203_pair-align-b1",
-    "lifecycle": "open",
+    "lifecycle": "closed",
     "startedAt": "2026-12-03",
-    "members": ["F-CHA-03"],
-    "designMembers": ["D-CHA-03", "DM-CHA-03", "UI-CHA-03", "TC-CHA-03"]
+    "members": [
+      "F-CHA-03"
+    ],
+    "designMembers": [
+      "D-CHA-03",
+      "DM-CHA-03",
+      "UI-CHA-03",
+      "TC-CHA-03"
+    ],
+    "closedAt": "2026-12-03"
   },
   "frozenBatch": {
     "batchId": "20261202_ble-provisioning-b1",

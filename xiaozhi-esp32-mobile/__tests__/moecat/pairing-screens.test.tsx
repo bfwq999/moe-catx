@@ -26,7 +26,7 @@ describe('AC-1 四屏核心控件', () => {
   it('AC-1 Pair1 呈现脉冲/设备卡/重新搜索与步骤条', async () => {
     const tree = await render(<Pair1Screen />);
     const texts = textOf(tree.toJSON());
-    expect(texts.join(' ')).toMatch(/正在搜索|添加设备/);
+    expect(texts.join(' ')).toMatch(/找到你的小泡泡啦|还没有发现设备|正在搜索/); // 20261203_pair-align 三态标题
     expect(texts.join(' ')).toContain('重新搜索');
     expect(findPressable(tree.root, '重新搜索')).not.toBeNull();
   });
@@ -34,7 +34,7 @@ describe('AC-1 四屏核心控件', () => {
     const tree = await render(<Pair2Screen />);
     const texts = textOf(tree.toJSON()).join(' ');
     expect(texts).toContain('Wi-Fi 名称');
-    expect(texts).toContain('Wi-Fi 密码');
+    expect(tree.root.findAll((n: any) => n.props?.testID === 'pair2-pwd')[0].props.placeholder).toContain('Wi-Fi 密码'); // 新 UI 密码无 label（选择按钮形态）
     expect(texts).toContain('5GHz');
     expect(texts).not.toContain('记住');
   });
@@ -66,7 +66,7 @@ describe('AC-2 发现列表过滤与单次连接', () => {
     const texts = textOf(tree.toJSON()).join(' ');
     expect(texts).toContain('Moe-Cat X');
     expect(texts).not.toContain('Other-Device');
-    const connect = findPressable(tree.root, 'Moe-Cat X');
+    const connect = findPressable(tree.root, '连接'); // 新 UI 独立渐变「连接」按钮（整卡不可点）
     await act(async () => {
       connect?.props.onPress();
       connect?.props.onPress();

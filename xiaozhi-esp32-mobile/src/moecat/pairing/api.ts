@@ -13,7 +13,7 @@ import {
   translateStageEvent,
 } from './ble/blufi';
 import {bleAvailable, scanDevices, type BleScanSource} from './ble/scanner';
-import {beginSession, currentConnectionId, endSession, rotateConnection, session, updateStage} from './ble/session';
+import {beginSession, currentConnectionId, endSession, rotateConnection, session, setSsid, updateStage} from './ble/session';
 import type {BleDeviceItem, FailureReason, ProvisionStageEvent, Unsubscribe} from './types';
 
 let permissionGranted = true;
@@ -61,6 +61,7 @@ export async function configure(ssid: string, password: string): Promise<void> {
   if (!permissionGranted) throw pairError('permissionDenied');
   // AC-13：每次下发都开新连接（失败重试不复用旧连接）
   rotateConnection();
+  setSsid(ssid); // 20261203_pair-align / DM-CHA-03：Pair4 成功页展示用（不含密码）
   resetHandshake();
   const frames: Array<{opcode: number; payload: string}> = [];
   const write = async (opcode: number, data: string, encrypted: boolean) => {
@@ -83,6 +84,23 @@ export async function configure(ssid: string, password: string): Promise<void> {
 export function status(listener: (e: ProvisionStageEvent) => void): Unsubscribe {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+let wifiListResult: string[] = [];
+
+/** 〔20261203_pair-align / AC-18〕设备侧扫描 Wi-Fi 列表（Pair2 SSID 选择列表来源；无结果时仅手填） */
+export async function scanWifi(): Promise<string[]> {
+  if (!bleAvailable()) return [];
+  return [...wifiListResult];
+}
+
+export function __setWifiListForTest(list: string[]): void {
+  wifiListResult = list;
+}
+
+/** 〔20261203_pair-align / AC-20〕供 Pair4 读取会话真实 SSID（未提交为 null） */
+export function currentSsid(): string | null {
+  return session()?.ssid ?? null;
 }
 
 export async function cancel(): Promise<void> {
@@ -121,6 +139,7 @@ export function __resetPairingForTest(): void {
   connectCalls = 0;
   disconnectCalls = 0;
   stageEventStub = null;
+  wifiListResult = [];
   (globalThis as any).__pairConnectCalls = 0;
   (globalThis as any).__pairDisconnectCalls = 0;
   (globalThis as any).__pairSentFrames = [];

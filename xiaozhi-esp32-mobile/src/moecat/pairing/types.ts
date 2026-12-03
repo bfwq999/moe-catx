@@ -31,6 +31,8 @@ export interface ProvisionSession {
   deviceId: string | null;
   failureReason: FailureReason | null;
   startedAt: number;
+  /** 〔20261203_pair-align / DM-CHA-03〕Pair2 提交的 Wi-Fi 名称（Pair4 展示用，不含密码） */
+  ssid: string | null;
 }
 
 /** 配网发现项（单次扫描，界面显示友好名、内部按广播名过滤） */

@@ -23,6 +23,7 @@ export function beginSession(deviceId: string): ProvisionSession {
     deviceId,
     failureReason: null,
     startedAt: Date.now(),
+    ssid: null,
     connectionId: connectionSeq,
   } as ProvisionSession & {connectionId: number};
   return current;
@@ -36,6 +37,13 @@ export function updateStage(stage: ProvisionSession['stage'], reason?: Provision
   if (current) {
     current.stage = stage;
     current.failureReason = reason ?? null;
+  }
+}
+
+/** 〔20261203_pair-align / DM-CHA-03〕记录 Pair2 提交的 SSID（Pair4 展示，不含密码） */
+export function setSsid(ssid: string): void {
+  if (current) {
+    current.ssid = ssid;
   }
 }
 

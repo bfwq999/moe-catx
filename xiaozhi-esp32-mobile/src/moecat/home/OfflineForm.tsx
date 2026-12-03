@@ -87,7 +87,7 @@ export function OfflineForm({ view }: { view: HomeDeviceView }): React.ReactElem
             style={styles.repairBtn}
             accessibilityLabel="home-offline-repair"
             testID="home-offline-repair"
-            onPress={() => navigateTo('Pair2')}
+            onPress={() => navigateTo('Pair1')}
           >
             <Text style={styles.repairText}>{t('home.offline.repair')}</Text>
           </Pressable>
