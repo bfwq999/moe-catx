@@ -95,7 +95,8 @@
 
 - 链路：设备 WS 建立（server `core/websocket_server` 连接生命周期）→ `set_device_online(True)`（进程内缓存置 `online=true` 并向绑定用户 App 推 `state{online:true}` + 缓存已知 `battery`/`charging`/`mood`，尚无 battery 时仅 `online=true`）↔ mobile `device` 分区（`online` 字段）→ 状态条 / 离线形态分支；设备 WS 断开 → `set_device_online(False)` + 推 `state{online:false}`；app WS 建立 / 重连 → 从进程内缓存推 `state` 快照（含 `online`/`battery`/`charging`/`mood`/`bound` 已知字段，缓存无设备状态时仅带 `bound`）。
 - 真实依赖：server pytest 桩（真实 `core/websocket_server` 连接建立 / 断开事件 + 内存 app 连接 + 进程内缓存）、mobile 真装配（`sim` 通道 + 真实 `frame.ts`/`slices.ts`/`HomeScreen`）；server 侧不得桩掉 `set_device_online` 与缓存读取；不得测试直写分区喂值。
-- 断言（4 组）：① 设备 WS 建立 → 绑定用户 App 收到 `state{online:true}`（无 battery 时仅 `online=true`）→ 状态条由未知态切「在线」（AC-38）；② 设备 `device_state` 上报后 App 收到 `state{battery,charging}`（AC-30 / AC-40）；③ 设备 WS 断开 → App 收到 `state{online:false}` → 切离线形态 `Offline`（AC-39）；④ app WS 建立 / 重连 → 从缓存收到含 `online` 的 `state` 快照（缓存无设备状态时仅带 `bound`）（AC-34 / AC-40）。
+- 断言（4 组）：① 设备 WS 建立 → 绑定用户 App 收到 `state{online:true}`（无 battery 时仅 `online=true`）→ 状态条由未知态切「在线」（AC-38）；② 设备 `device_state` 上报后 App 收到 `state{battery,charging}`（AC-30 / AC-40）；③ 设备 WS 断开 → App 收到 `state{online:false}` → 切离线形态 `Offline`（AC-39）；④ app WS 建立 / 重连 → 从缓存收到含 `online` 的 `state` 快照（缓存无设备状态时仅带 `bound`）；缓存建立即写 mood 初值 100——绑定设备快照恒带 `mood` 字段（互动后取累加钳制值）（AC-34 / AC-40 / AC-48，`20261203_mood-init`）。
+- 测试类回填：`xiaozhi-esp32-server/tests/test_moecat_home_conn_lifecycle_it.py`（3 用例：①上线在线期间推帧 / ③断连推帧 / ④app 快照含 online+mood；2026-11-09 实跑 3/3、2026-12-03 AC-48 断言回填后续跑 3/3）。
 - 装配同构声明：设备 WS 建立 / 断开走真实连接生命周期事件（不直调 `set_device_online` 模拟），帧经真实 app 推送通道注入 mobile；三侧以同一组帧样本串联。上线帧须在**设备连接仍在线期间**产生（2026-11-09 缺陷回流：钩子不得挂到长驻 `handle_connection` 返回之后）；端口由系统动态分配、库用独立临时库。
 
 ## 本期不做与执行策略

@@ -13,4 +13,6 @@
 
 > **契约冻结状态（2026-11-06）**：`data-model.md`、`xiaozhi-esp32-mobile-ui.md` §8 模块契约附录（原 `xiaozhi-esp32-mobile-api.md`，2026-11-07 等价并入）、`xiaozhi-esp32-server-api.md`、`xiaozhi-esp32-embedded2-api.md` 均已冻结；`integration-test.md` 集成点矩阵缺口 0；组件 `specify/` 各份为唯一真源。
 > **契约冻结状态（2026-11-11 增量）**：`20261111_device-switch-online` 本需求分节已删空（CHK-1~CHK-5 与 DEC-1 共 6 项由用户 2026-11-11「按推荐冻结spec」拍板全部按 AI 推荐口径裁定回写——切换成功服务端即重推新默认设备一帧 `state`；未达快照前清空未知态；`imu`/`touch` 照旧全记入；缺 `deviceId` 按非默认设备整帧丢弃 + 忽略计数；设备标识归一化 / MCP 就绪窗口 / 5s↔30s 倒挂本期不修仅登记升级条件；DEC-1 服务端 `set-default` 成功后 `snapshot_state(新设备)` 恰推 1 帧）；本需求增量份（`spec.md` F-13 / `design.md` / `data-model.md` / 两份 `-api.md` / `-ui.md` / `integration-test.md` IP-8）已冻结，集成点矩阵 8 个 IP 缺口 0；冻结批次 `20261111_switch-b1` 记于 `loop-state.json`。
+- `20261203_mood-init` 心情初值写入时机改定 —— **已闭环删除（2026-12-03）**：DEC-1 由用户答复「1」（即选项 1 / 推荐 A）裁定——心情初值 100 的写入落点取 **A：`_ensure_cache` 缓存首次建立即写 `mood=100`**（单点改动，覆盖设备绑定后首次连接 / 首次上报 / 首次互动与进程重启重建全部路径；绑定设备 `state` 快照恒带 `mood`，效果与「绑定 handler 写 + 上线钩子兜底」等价且少两处改动）；现行口径以 `spec.md` AC-48 与 `xiaozhi-esp32-server-api.md` §1.6/§5 为真源。
+
 

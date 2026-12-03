@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """moecat-home server 端单测（归属 20261102_moecat-home · tasks T17）。
 
-覆盖 AC-30~AC-34、AC-38~AC-40：device_state 钳制与丢弃、device_event 校验与心情维护、
+覆盖 AC-30~AC-34、AC-38~AC-40、AC-48：device_state 钳制与丢弃、device_event 校验与心情维护、
 转写映射表逐行、只推绑定用户、重连快照、连接生命周期（上线 / 断连）推 state、设备上报
-直转（缓存同源）。分发走真实 TextMessageHandlerRegistry；app 连接为内存桩（真实 WS
-通道归 20261104_moecat-server-channel，经 seam 接入）。
+直转（缓存同源）、心情初值 100 在缓存建立时写入。分发走真实 TextMessageHandlerRegistry；
+app 连接为内存桩（真实 WS 通道归 20261104_moecat-server-channel，经 seam 接入）。
 
 设备状态当前值自 2026-11-08 第 8 轮回流起**不再落库** `t_device_state`，改用进程内缓存
 （`fwd._state_cache`）为单源；本测试据此移除 DB 状态行夹具，改为直接读写缓存。断言口径
@@ -400,7 +400,7 @@ async def test_AC_34_snapshot_state_device_scoped_once_per_call(fwd_engine, regi
 @pytest.mark.asyncio
 async def test_AC_38_device_ws_online_pushes_state_online_true(fwd_engine, registry):
     """设备 WS 建立 → 置缓存 online=true 并推一帧 state（online=true + 已知 charging）；
-    尚无电量时帧不带 battery / mood（不臆造，缓存未知）。"""
+    尚无电量时帧不带 battery（不臆造）；缓存建立即写 mood 初值 100，帧带 mood（AC-48）。"""
     bind(fwd_engine, 1, "dev1")
     fwd.register_app_connection(1, app := MemoryAppConn())
 
@@ -409,11 +409,13 @@ async def test_AC_38_device_ws_online_pushes_state_online_true(fwd_engine, regis
     assert len(frames_of(app)) == 1
     f = frames_of(app)[0]
     assert f["n"] == "state"
-    assert f["d"] == {"deviceId": "dev1", "bound": True, "online": True, "charging": False}
-    # 缓存 online 已置（连接生命周期推导）
+    assert f["d"] == {"deviceId": "dev1", "bound": True, "online": True, "charging": False,
+                      "mood": 100}
+    # 缓存 online 已置（连接生命周期推导）；mood 在缓存建立即写入初值（AC-48）
     state = await asyncio.to_thread(_read_state_row, "dev1")
     assert state is not None
     assert state["online"] is True
+    assert state["mood"] == 100
     assert state["battery"] is None  # 尚未上报电量，不臆造
 
 
@@ -466,7 +468,7 @@ async def test_AC_40_device_state_report_updates_cache_and_forwards(fwd_engine, 
     fwd.register_app_connection(1, app2)
     await fwd.snapshot_state("dev1")
     assert app2.frames[0]["d"] == {"deviceId": "dev1", "bound": True, "online": True,
-                                   "charging": True, "battery": 100}
+                                   "charging": True, "battery": 100, "mood": 100}
 
 
 @pytest.mark.asyncio
@@ -485,6 +487,50 @@ async def test_AC_40_device_event_mood_direct_forward(fwd_engine, registry):
     assert state["mood"] == 100
     assert frames_of(app)[1] == {"t": "evt", "n": "state", "s": 2,
                                  "d": {"deviceId": "dev1", "mood": 100}}
+
+
+# ---------------------------------------------------------------------------
+# AC-48 心情初值写入时机（20261203_mood-init）
+# ---------------------------------------------------------------------------
+@pytest.mark.asyncio
+@pytest.mark.parametrize("entry", ["direct", "device_online", "device_state", "device_event"])
+async def test_AC_48_cache_creation_seeds_mood_initial_100(fwd_engine, registry, entry: str):
+    """缓存首次建立即写 mood=100：直接建缓存 / 上线钩子 / device_state / device_event 四入口一致。"""
+    bind(fwd_engine, 1, "dev1")
+
+    if entry == "direct":
+        fwd._ensure_cache("dev1")
+    elif entry == "device_online":
+        await fwd.set_device_online("dev1", True)
+    elif entry == "device_state":
+        await dispatch(registry, StubConn("dev1"), {"session_id": "s1", "type": "device_state",
+                                                   "payload": {"battery": 80, "charging": False}})
+    else:
+        await dispatch(registry, StubConn("dev1"), {"session_id": "s1", "type": "device_event",
+                                                   "payload": {"action": "touch"}})
+
+    state = await asyncio.to_thread(_read_state_row, "dev1")
+    assert state is not None
+    assert state["mood"] == 100  # 值层断言：初值 100，不是 None / 0
+
+
+@pytest.mark.asyncio
+async def test_AC_48_bound_user_snapshot_always_carries_mood(fwd_engine, registry):
+    """绑定用户快照恒带 mood：缓存新建后为初值 100；已维护值不被初值覆盖。"""
+    bind(fwd_engine, 1, "dev1")
+    fwd.register_app_connection(1, app := MemoryAppConn())
+
+    await fwd.set_device_online("dev1", True)  # 经上线钩子建缓存
+    await fwd.push_user_snapshot(1)
+    snapshot = [f for f in frames_of(app) if f["n"] == "state" and "online" in f["d"]][-1]
+    assert snapshot["d"]["mood"] == 100  # 快照含 mood 且为初值，不再缺字段
+
+    # 已维护心情值（如互动后）保持不被初值覆盖
+    seed_state("dev1", mood=66)
+    app2 = MemoryAppConn()
+    fwd.register_app_connection(1, app2)
+    await fwd.push_user_snapshot(1)
+    assert app2.frames[0]["d"]["mood"] == 66
 
 
 # ---------------------------------------------------------------------------

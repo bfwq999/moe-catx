@@ -138,10 +138,16 @@ _state_cache: Dict[str, Dict[str, Any]] = {}
 
 
 def _ensure_cache(device_id: str) -> Dict[str, Any]:
-    """取（或按需创建）设备状态缓存；创建时 mood 保持 None（未初始化不臆造）。"""
+    """取（或按需创建）设备状态缓存；创建时写入心情初值 100（20261203_mood-init / AC-48）。
+
+    DEC-5 推翻落库改进程内缓存后，原「首次绑定时写入初值」无实现载体——绑定 handler
+    不触缓存，导致绑定后首次互动前快照恒缺 mood。现以缓存首次建立为写入时机，覆盖
+    上线钩子 / device_state / device_event / 快照读取各入口；进程重启后重建同样回初值，
+    互动累加口径（_sync_bump_mood 的 min(+1,100)）不变。
+    """
     s = _state_cache.get(device_id)
     if s is None:
-        s = {"battery": None, "charging": False, "online": False, "mood": None}
+        s = {"battery": None, "charging": False, "online": False, "mood": MOOD_INITIAL}
         _state_cache[device_id] = s
     return s
 

@@ -45,3 +45,34 @@
   - 回链 AC：AC-34（对端快照路径恢复真实查库）。
   - 文件范围 / owner：`xiaozhi-esp32-server/tests/test_app_ws_handler.py` / server。
   - 验证命令：`python -m pytest tests/ -q --ignore=tests/test_clock_package_import.py`（415 passed；余 7 例打包器缺件 + 2 例迁移链断言 + 12 例三端 IT 夹具陈旧断言均为存量环境失败，与本改动无关）。
+
+## 20261203_mood-init 心情初值未写入补全
+
+本需求目标：服务端设备状态缓存首次建立即写 `mood=100`，绑定用户 `state` 快照恒含 `mood`，首页心情卡不再因快照缺字段呈「心情未知」。
+本需求独立验证：`python -m pytest tests/test_moecat_home_state.py tests/test_moecat_home_conn_lifecycle_it.py -q` 全绿，且缓存新建场景断言 `mood==100`、快照断言含 `mood` 字段。
+
+- [ ] T32 单测先红：AC-48 缓存初值与快照恒带 mood
+  - 输入：AC-48 判定句（缓存首次建立即写 100；绑定用户快照恒含 `mood`）；`tests/test_moecat_home_state.py` 既有 pytest 约定（`__reset_for_test` 清缓存 / 内存桩连接）。
+  - 输出：在 `tests/test_moecat_home_state.py` 新增带 `AC-48` 号的测试方法，覆盖①新设备缓存任意入口（上线钩子 / `device_state` / `device_event`）建立后 mood 初值 100；②绑定用户 app 连接快照恒带 `mood` 字段且值为 100（互动后按累加钳制值）。
+  - 不变量：断言到值层（`mood == 100` / 快照 `d['mood'] == 100`），不以「键存在」浅断言单独兑 AC；不连真库 / 常驻端口；不桩掉被测缓存读写；本任务只改测试文件，生产代码零改动。
+  - 验收点：↔ AC-48。`__reset_for_test` 后、生产实现未改时先跑一次须失败（红），证明用例守住该行为。
+  - 文件范围 / owner：允许 `xiaozhi-esp32-server/tests/test_moecat_home_state.py`；禁止 `core/`、`specify/`、`tasks.md`；owner=server。
+  - 验证命令：`cd xiaozhi-esp32-server && python -m pytest tests/test_moecat_home_state.py -q -k 'AC_48'`（实现前红、实现后绿）。
+
+- [ ] T33 实现：`_ensure_cache` 新建缓存写心情初值 100
+  - 输入：T32 红例；`xiaozhi-esp32-server-api.md` §1.6 定稿口径；`core/api/moecat_home_forward.py` 现状。
+  - 输出：`_ensure_cache()` 新建缓存时 `mood` 由 `None` 改为 `MOOD_INITIAL`（100）；`_sync_bump_mood` 与 `_snapshot_d` 既有逻辑保持不变。
+  - 不变量：AC-32 累加 `min(+1,100)` 与 120ms 去重口径不变；不落库、不新增 DDL、不改绑定 handler、不改 app 推帧形状（`d` 仍每帧带 `deviceId`）、移动端零改动；仅新建路径写入初值，不清空已维护值。
+  - 验收点：↔ AC-48 + AC-32 回归（T32 用例转绿且既有用例不回归）。
+  - 文件范围 / owner：允许 `xiaozhi-esp32-server/core/api/moecat_home_forward.py`；禁止测试文件与移动端 / 固件目录；owner=server。
+  - 验证命令：`cd xiaozhi-esp32-server && python -m pytest tests/test_moecat_home_state.py tests/test_moecat_home_device_state_it.py -q`。
+
+- [ ] T34 IT-7 回填与交付自洽
+  - 输入：`integration-test.md` IT-7 断言④已补的 AC-48 口径（缓存建立即写初值 100、绑定设备快照恒带 `mood`）；T32/T33 绿例。
+  - 输出：在 IT-7 的真实连接生命周期测试类补一条断言——app WS 建立/重连 → 绑定用户收到含 `mood=100` 的 `state` 快照；回填 `integration-test.md` IT-7 的测试类（若已回填则补方法名）。
+  - 不变量：不桩掉 `set_device_online` / `_snapshot_d` / 缓存读取；动态端口 + 干净临时库；IT-7 现有 4 组断言不删不弱化；集成点矩阵缺口保持 0。
+  - 验收点：↔ IP-7 / IT-7 / AC-48。
+  - 文件范围 / owner：允许 `xiaozhi-esp32-server/tests/test_moecat_home_conn_lifecycle_it.py`、`specs/specs/moecat-home/specify/integration-test.md`（IT-7 行）；禁止生产代码；owner=server。
+  - 验证命令：`cd xiaozhi-esp32-server && python -m pytest tests/test_moecat_home_conn_lifecycle_it.py -q`。
+
+依赖顺序：T32（先红）→ T33（转绿）→ T34（IT-7 回填）；三任务同属 server 子工程、文件范围互不重叠，按串行执行（共享 `_state_cache` 状态、先红后绿需顺序）。

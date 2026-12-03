@@ -1,5 +1,14 @@
 # 设计主纲：moecat-home — Moe-Cat 首页
 
+## 20261203_mood-init 增量：心情初值 100 写入时机改定（缓存建立即写）
+
+- **结论**：心情初值 100（CHK-9）的写入时机由「新设备首次绑定时写入」改定为「服务端设备状态进程内缓存**首次建立时**写入」——`_ensure_cache` 创建缓存即 `mood=100`，设备绑定后首次连接 / 首次上报 / 首次互动任一路径、以及进程重启后缓存重建均回到初值 100；绑定用户收到的 `state` 快照自此恒含 `mood` 字段，首页心情卡不再因「快照缺 mood」呈现未知态（移动端零改动）。DEC-1 经用户 2026-12-03 答复「1」裁定取 A（缓存建立即写），结论已落本段、`xiaozhi-esp32-server-api.md` §1.6/§5 与需求份 AC-48。
+- **理由**：用户 2026-12-03 报「首页当前心情一直没值（心情未知）」——排查确认：原契约「绑定时写入初值」在 2026-11-08 DEC-5 推翻落库（`t_device_state` → 进程内缓存）后失去实现载体，绑定 handler 不触缓存，`MOOD_INITIAL=100` 仅作 `_sync_bump_mood` 首次互动的累加基准；绑定后首次互动前快照恒缺 `mood`，server 重启后静默设备长期未知。实现单点 = `core/api/moecat_home_forward.py` `_ensure_cache`（新建缓存即写初值），效果与「绑定 handler 写 + 上线钩子兜底」等价且少两处改动，经 DEC-1 用户裁定取 A。
+- **落点**：`xiaozhi-esp32-server-api.md` §1.6（初始值 / 越界与未知两行改写）与 §5 验证⑧；`integration-test.md` IT-7 断言④补 mood 初值；server 侧实现 `_ensure_cache` 单点 + pytest（AC-48）；`xiaozhi-esp32-mobile` 零改动。
+- **基线符合性门禁（I-5）**：已核对 `xiaozhi-esp32-server/AGENTS.md`（异步优先、loguru `bind(tag)`、测试与验证隔离——干净临时库 / 动态端口 / 避开常驻 8000/8003/8013）；**本需求零 DDL、零 vp-config**，不新增实体 / 字段 / 表，workspace「自建表、禁用 VP 实体配置」规则不触发 vp-config 前置查询。
+- **本期不做（升级条件）**：心情互动史 / 衰减的持久化（CHK-7 每日衰减本期不做照旧；若启用衰减须先解决缓存重启丢互动史，另立需求）；多进程部署下的状态共享（DEC-5 既有边界照旧）。
+- **变更记录**：`20261203_mood-init/D-CHA-04`｜状态 `done`（DEC-1 经用户 2026-12-03 答复「1」裁定取 A，结论已回流需求份与设计份；待 7c 二次确认进 ③ IMPLEMENT）｜方向：实现暴露缺口→设计｜batchId `20261203_moodinit-b1`｜对端需求份：F-10 / AC-48（F-CHA-03）。
+
 ## 20261201_offline-reconnect 增量：离线态「重新连接」真实重连
 
 - **结论**：「重新连接」由 `RECONNECT_DEMO_MS=2500` 纯前端演示态改为真实重连——点击经 `home/reconnect.ts` 语义化 helper 触发三步：① `syncDevicesFromServer()` 刷新设备台账校正 `currentId`（解 `20261111_device-switch-online` 归属判定卡住的假离线）；② `stopPush()` + `startPush()` 重连 app WS 推送通道；③ 服务端认证成功经 `push_user_snapshot` 重推当前 `state` 快照，经既有帧解码 / `deviceId` 归属判定写 `device` 分区 → 首页按快照 `online` 如实收敛形态（真在线回常规、真离线保持离线）。busy 以「当前默认设备 `state` 快照帧到达」为结束判据 + 超时兜底（DEC-2 定稿 8000 ms），非当前设备帧不结束 busy。机制层 `moecat-app` 与服务端零改动、零新增接口。CHK-1（快照帧为判据）、CHK-2（真离线如实保持）、CHK-3（动作限两步）、DEC-1（`home/reconnect.ts` 语义化 helper）经用户 2026-12-01「确认」全部按推荐口径裁定，结论已落本段与需求份 F-8 / AC-45~AC-47。
