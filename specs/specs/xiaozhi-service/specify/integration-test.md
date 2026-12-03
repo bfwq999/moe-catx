@@ -37,6 +37,7 @@
 | IP-28 | abort 受理点 `was_speaking` 快照 ↔ `listen.detect` 分档判定 ↔ 实时 TTS"我在"/大模型招呼双路径 ↔ 播后续听（服务端内部链路 + 既有下行续听） | abort 清 speaking 前写快照 → detect 读快照 + 按上次交互间隔分档 → 非久别（含播放中打断）走实时"我在"（零 LLM/零 wav）、久别走大模型简短招呼 → `tts stop` 后既有 `listen start(auto)` 续听（F-11）；两路径调用和恒 1 | 本轮新增（20261129_wake-response-policy）：pytest（替身 LLM/TTS 合成队列，不联网、不起服务、不占 8000/8003/8013）；设备端/移动端零改动 | IT-28 |
 | IP-29 | 离线唤起分支（C 轴 `kCloudDown`+`OpenSession()` 失败）↔ 本地 PCM 播报端口 ↔ 独立 10s 定时器 ↔ 既有 `kXiaozhiIdleTimeout` 回钟表链路（设备端内部链路） | 失效分支播本地预置语音（结束后装 10s 一次性定时器）→ 到点 `StopChat()`+投既有空闲超时事件 → 状态机 `kAiChatting→kClock`+AppManager `Resume(clock)`；播报与 TTS 互斥、打断/退出取消定时器 | 本轮新增（20261130_offline-wake-prompt）：host 纯逻辑（定时器装载口径/互斥门控）+ QEMU 离线场景运行级条件项（`SKIPPED(env)` 不判 FAIL）；server/mobile 零改动 | IT-29 |
 | IP-30 | 离线提示任务重启 / 服务端 TTS 交错 ↔ OPUS 解码器生命周期（设备端内部链路，bugfix 回归锁） | 重复唤起：旧播报任务先确认退出（`offline_hint_exited_`）再拉新任务、`offline_decoder_` 不被跨任务 close 置空；会话解码器 `ReopenDecoder`/`OpenAudioCodec` 与 `DecodePacketToPlayback` decode 同一互斥串行；两场景日志零 `handle(0)` | 本轮新增（20261201_opus-dec-lifecycle）：host 纯逻辑（等待旧任务退出 + 锁内检查-调用原子性）+ QEMU 交错场景日志断言；server/mobile 零改动 | IT-30 |
+| IP-31 | 会话上行 AFE 装配 ↔ AEC/NS 关闭 ↔ 上行直通（设备端内部链路） | `AfeAudioEngine::Init` 装配 `kAecEnabled=false`/`kNsEnabled=false` → `aec_init` 恒 false（不随 has_reference）+ `ns_init` 恒 false → 上行帧不经非线性压制；参考回环/校准/`LastEchoCorrPeak`/wake 通路/播报降档零改动 | 本轮新增（20261203_disable-aec）：host 纯逻辑（常量与接线断言）+ 真机弱音复测（人工，`SKIPPED(env)` 不判 FAIL）；server/mobile 零改动 | IT-31 |
 
 ### IP-1 hello 协商与会话就绪 ｜ P1 ｜ 静态断言（已覆盖）
 - 链路：消息通道连接就绪 → 协议层自动组包发起协商 → 解析回应 → 就绪/回落三态投递；协商超时 ⇒ 回落 ｜ [→ 20260922_xiaozhi-service / 20261020_transport hello 移交]
@@ -389,3 +390,19 @@
   - `xiaozhi-esp32-embedded2/test/xiaozhi/test_opus_dec_lifecycle.cc`：host 纯逻辑 6 用例（AC-202 ① 重启等待门控 / ② 句柄收敛任务栈 / ③ 同锁守卫），CMake `xiaozhi_opus_dec_lifecycle` 注册；实测 xiaozhi 模块 11/11 PASS（含本组 + offline_prompt_gate）。
   - `xiaozhi-esp32-embedded2/test/boot/run_offline_prompt_e2e.sh`：QEMU 交错场景（REPL 5598，连续两次 wake）断言④零 handle(0)；本环境 2026-12-02 设备未绑定（ws_token 空）wake 未进离线分支，按 `SKIPPED(env)`（同 IP-29）不虚报 FAIL。
 - 变更记录：TC-CHA-25（`20261201_opus-dec-lifecycle` · 状态 `done`） · 方向 缺陷修复→设计 · 变更项：新增 IP-30/IT-30（5 组断言）与矩阵行 · 原因：真机 `handle(0)` 竞态复盘，既有 IT-29 单线程时序踩不到并发窗口 · 关联 AC-199、AC-202 · batchId `20261201_opus-dec-lifecycle-01` · 对端回写：`spec.md` F-CHA-22、`design.md` D-CHA-31、`xiaozhi-esp32-embedded2-api.md` API-CHA-18。
+
+### IP-31 会话上行 AFE 装配 ↔ AEC/NS 关闭零回归 ｜ P1 ｜ 设备端 host 纯逻辑 + 真机弱音场景（人工）【← 20261203_disable-aec】
+
+- 链路：`AfeAudioEngine::Init` 装配段（`main/audio/afe_audio_engine.cc`）→ `cfg->aec_init` 恒 false（`kAecEnabled=false && has_reference`）+ `cfg->ns_init` 恒 false（`kNsEnabled=false`）→ 上行帧不经 AEC/NS 非线性处理，mic 直通 + VAD 旁挂 → opus 上行 ｜ [← 20261203_disable-aec]
+- 真实依赖：生产 `AfeAudioEngine::Init` 装配路径与关闭常量本体；host 档断言常量值与接线组合（aec_init 恒 false、不随 has_reference 变化、ns_init 恒 false、agc/vad 不变位）；真机档由用户烧录后弱音场景复测（"请关机"类弱音节识别恢复）。
+- 断言：
+  1. （AC-203）装配常量 `kAecEnabled == false`、`kNsEnabled == false`；`aec_init` 接线含 `&& has_reference` 组合但常量恒 false、`ns_init` 直接取常量——host 纯逻辑断言（编译期常量 + 装配函数最小可测片段）；
+  2. （AC-203）真机弱音复测：烧录后说"请关机"，EOU 诊断落盘 wav 中"请/机"类弱音节不再贴底噪消失、识别恢复完整——人工执行，环境不满足按 `SKIPPED(env)`（77）登记、不虚报 FAIL；
+  3. （AC-204）零回归：git diff 范围仅 `afe_audio_engine.cc` 装配段；既有 host 全量 ctest 零新增失败；两板（moe/qemu）`idf.py build` EXIT=0；
+  4. （AC-204）设施在位：参考回环/`CalibrateRefDelay`/`LastEchoCorrPeak`/wake 通路/播报降档代码零改动（diff 断言 + 既有 codec/wake 用例回归）。
+- 测试类（③ IMPLEMENT 已回填 2026-12-03）：
+  - `xiaozhi-esp32-embedded2/test/xiaozhi/test_afe_assembly.cc`：host 纯逻辑 4 用例（AC-203 AEC/NS 常量关闭 + 接线语义锁定、AC-204 constexpr 回退口径），CMake `test_xiaozhi_afe_assembly` 注册；生产装配行以同常量接线（`cfg->aec_init = app::kAfeAecEnabled && has_reference` / `cfg->ns_init = app::kAfeNsEnabled`，grep 可核）。实测 xiaozhi 模块 12/12 PASS。
+  - AC-203 断言②真机弱音复测：人工执行（烧录 build_moe_aec 固件），环境不满足按 `SKIPPED(env)` 登记不判 FAIL。
+  - 全量回归证据（2026-12-03）：host 25 模块全绿（alarm 模块编译失败为 master 既存基线 `alarm_loop.h:73` 主工作区同错复现，非本轮引入）；`xiaozhi_opus_dec_lifecycle` 偶发时序抖动（连跑 5/5 通过，改动范围不涉解码器）；moe/qemu 两板 `idf.py build` EXIT=0（build_moe_aec / build_qemu_aec）。
+- 变更记录：TC-CHA-26（`20261203_disable-aec` · 状态 `done`） · 方向 需求→设计 · 变更项：新增 IP-31/IT-31（4 组断言） · 原因：用户裁定关 AEC/NS 对齐老固件直通 · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端回写：`spec.md` F-CHA-23、`design.md` D-CHA-32。
+

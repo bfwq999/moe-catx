@@ -27,6 +27,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
+#include "afe_assembly_config.h"  // AEC/NS 装配开关常量（20261203_disable-aec）
 #include "afe_fetch_gate.h"
 #include "barge_in_gate.h"  // app::VadEdgeDebouncer（VAD 起音去抖纯逻辑，与 host 单测共用）
 

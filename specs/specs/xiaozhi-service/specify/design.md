@@ -485,3 +485,20 @@ xiaozhi-esp32-event-xiaozhi/
 - D-CHA-31 状态 `done` · 方向 实现暴露缺陷→设计（bugfix 边界补全，AC 口径零变更、追加 AC-202） · 变更项：§3.20 新增「解码器生命周期互斥」段——① `StartOfflineHint()` 启动新播报任务前有界等待 `offline_hint_exited_`、超时仅装定时器降级；`offline_decoder_` open/decode/close 收敛播报任务栈内；② 会话解码器 `ReopenDecoder`/`OpenAudioCodec` 的 close-重建与 `DecodePacketToPlayback` 检查+decode 收敛同一专用互斥（不复用 `playback_mutex_`） · 原因：真机日志 `ESP_OPUS_DEC: Invalid parameter, handle(0)` 两帧连续，定位任务重启竞态 + TOCTOU；用户裁定方案 X（备选 Y 引用计数封装覆盖 4 调用点过度设计、Z 仅加空判竞态仍在，均不采纳） · 关联 AC-199、AC-202 · batchId `20261201_opus-dec-lifecycle-01` · 对端需求份回写：`spec.md` F-CHA-22、`xiaozhi-esp32-embedded2-api.md` API-CHA-18、`integration-test.md` TC-CHA-25。
 - 归因：属纯 Bug 修复暴露的既有 AC 未显式约束的并发边界（I-8.1 须回五件套追加 AC），非规范漏洞；按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。
 - 裁定状态（2026-12-01 用户「A + 推荐X，按此执行」）：DEC-13＝X 已回流 §3.20 解码器生命周期互斥段并核验到位。
+
+## 3.21 会话上行关闭 AEC/NS（方案之纲，20261203_disable-aec）
+
+- **基线门禁（本轮核对）**：已读 `xiaozhi-esp32-embedded2/AGENTS.md` 与宿主工程根 `AGENTS.md`；无「跨工程基线」小节，只核工程特有条款，不阻塞、不新建独立宪法文件。本需求不涉及实体/字段/视图/字典/菜单、零 DDL、零 vp-config、零运行时第三方依赖。
+- **总体取向（结论 + 理由）**：`AfeAudioEngine::Init`（`main/audio/afe_audio_engine.cc`）装配段把 AEC 与 NS 以**关闭常量**承载——`kAecEnabled=false`、`kNsEnabled=false`，`cfg->aec_init = kAecEnabled && has_reference`（恒 false）、`cfg->ns_init = kNsEnabled`（恒 false），不再随 `has_reference` 开启；vadnet（VAD）、60ms 组帧、feed/fetch 任务链全部保留。理由：① 真机诊断实证非线性压制削近端弱音节（"请关机"→"关"，mic 峰值 19456 → AFE 输出 1200~3000 的历史同源证据）；② moe 板软件参考时延校准 64/80ms 跳变、对齐不稳，AEC 有效性前提不成立；③ 老固件探索实证其运行期上行期 `disable_aec` + `ns_init=false` 直通不丢字；④ 20261128 半双工回退后聆听期无回声可消，AEC 只剩副作用。
+- **改动面（最小化）**：仅 `afe_audio_engine.cc` 装配段两处布尔 + 常量定义与中文注释（记录裁定与老固件对齐依据）；`agc_init` 维持 false 不动；`AEC_MODE_FD_LOW_COST` 等死代码随 aec_init=false 不再生效（保留代码结构便于回退，仅布尔翻转即恢复）。
+- **零改动声明**：参考通道软件回环（Write 存环 + Read 取延迟样本 + `CalibrateRefDelay` 时延校准）、`LastEchoCorrPeak()` 互相关诊断（AC-165 信号，后续 wake 回声防御复用）、wake 裸麦通路（`moe_wake.cc` 降混取 ch0）、播报期增益降档（`mic_gain_gate` AC-26）、喇叭播放路径（`codec Write` → ES8311 → PA）、服务端/移动端/协议帧——全部零改动。QEMU 板 AFE 装配同参数（其无回声场景，行为不变）。
+- **行为影响评估**：播报期回声不再被 AFE 消除——但播报期上行已暂停（AC-170/172 半双工），服务端不受影响；music 播放态 AFE 打断通路在回声下误触发风险回归（真机注意项，本期登记不处理——music 态 AFE wakenet 通路的回声防御属后续独立需求）。
+- **Project Structure（本需求落点）**：
+  ```
+  xiaozhi-esp32-embedded2/
+  ├── main/audio/afe_audio_engine.cc   # Init 装配段：kAecEnabled/kNsEnabled 常量 + 布尔接线 + 裁定注释
+  └── test/audio/                      # host 纯逻辑用例（AC-203 装配参数 / AC-204 零回归）
+  ```
+- **复杂度/自研举证**：纯配置布尔翻转，零新增机制、零第三方依赖、零自研；回退方式＝两常量翻回 true。
+- D-CHA-32 状态 `done` · 方向 需求→设计 同步 · 变更项：新增 §3.21（AFE 装配 AEC/NS 关闭常量方案：改动面、零改动声明、行为影响评估） · 原因：用户裁定「彻底关掉 AEC」+「含 NS 一并关闭」（老固件直通实证对齐） · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端需求份回写：`spec.md` F-CHA-23。
+

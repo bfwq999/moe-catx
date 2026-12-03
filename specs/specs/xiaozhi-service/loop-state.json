@@ -1,0 +1,46 @@
+{
+  "feature": "xiaozhi-service",
+  "component_path": "specs/specs/xiaozhi-service",
+  "subproject": "xiaozhi-esp32-embedded2 + xiaozhi-esp32-server（聚合根）",
+  "status": "delivered",
+  "currentStep": "IMPLEMENT_DONE",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md",
+    "frCount": 30,
+    "loopRound": "20261203_disable-aec",
+    "designReady": true,
+    "note": "F-30（会话上行关闭 AEC/NS）+ AC-203~204 增量；20261202 判停驱动识别（F-CHA-15~17）与 20261130~1201 离线提示音系列已在 master 交付"
+  },
+  "planState": {
+    "batchId": "20261203_disable-aec-01",
+    "lifecycle": "frozen",
+    "frozenAt": "2026-12-03",
+    "members": ["F-CHA-23", "D-CHA-32", "TC-CHA-26"],
+    "summary": "AFE 装配 kAecEnabled/kNsEnabled=false（引擎层关闭，保留参考回环/校准/LastEchoCorrPeak/wake 通路/播报降档/播放路径零改动）；用户已显式确认落地方案，CHK/DEC 无待裁定项，契约零变更"
+  },
+  "pendingSteps": [
+    {
+      "step": "真机弱音复测（AC-203 断言②，人工烧录 build_moe_aec）+ ④ 代码审核 / ⑤ 用户验收（合并后主干）",
+      "status": "pending",
+      "dependsOn": "用户烧录验证 / 人工执行",
+      "outputs": ["真机 wav 对比结论（人工登记）"]
+    }
+  ],
+  "lastVerify": {
+    "round": "20261203_disable-aec 交付闸门",
+    "result": "PASS",
+    "evidence": "host test_afe_assembly 4 用例 PASS（xiaozhi 模块 12/12）；全量 host 25 模块绿（alarm 编译失败=master 既存基线主工作区同错、opus_dec_lifecycle 偶发抖动连跑 5/5 过，均非本轮引入）；moe/qemu 两板 idf.py build EXIT=0（build_moe_aec/build_qemu_aec）；diff 范围 7 文件与交付清单一致",
+    "note": "AC-203 断言②（真机弱音复测）待用户人工烧录验证——'请关机'弱音节应不再被削、识别恢复"
+  },
+  "pendingChangeIds": [],
+  "codeLocation": {
+    "state": "merged",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-xiaozhi-service",
+    "branch": "xiaozhi-esp32-xiaozhi-service",
+    "mergedAt": "2026-12-03",
+    "note": "交付闸门通过后自动合并回 master 并清理 worktree（I-7 机器闸门）；④⑤ 在合并后主干执行"
+  }
+}

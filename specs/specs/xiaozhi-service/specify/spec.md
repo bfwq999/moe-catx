@@ -924,3 +924,28 @@ wake 类入口 [F-7] → 读取本机上次交互时刻并随唤醒上报、大�
 - 裁定状态（2026-12-01 用户「A + 推荐X，按此执行」）：worktree 复用在途分支追加式编辑；DEC-13＝X（解码器生命周期互斥方案）已回流 `design.md` §3.20 解码器生命周期互斥段并核验到位。
 
 
+## 20261203_disable-aec 需求增量（SPEC 回流 · 用户已裁定）
+
+> 编号基线（复用新建 worktree 分支 `xiaozhi-esp32-xiaozhi-service`，基于 master `3f79b4f4`）：F 续 F-29 → F-30、AC 续 AC-202 → AC-203~204、IP/IT 续 30 → 31、D-CHA 续 31 → 32、TC-CHA 续 25 → 26、F-CHA 续 22 → 23。`xiaozhi-esp32-server-api.md` / `data-model.md` / `quickstart.md` 零变更声明。编号水位已核无撞号。
+
+### F-30 会话上行不经 AEC/NS 非线性压制（对齐老固件裸麦克风直通）
+
+设备会话聆听/上行链路的 AFE 装配关闭 **AEC 与 NS**：上行语音为"麦克风直通 + VAD 旁挂"，不再经回声消除与噪声抑制的非线性处理，弱音节原样进入 opus 上行。依据（真机诊断 + 老固件探索）：
+
+- 新固件 AFE 全程 `aec_init=true`（`AEC_MODE_FD_LOW_COST` + 非线性压制 AGGR）+ NS 开启；moe 板软件参考时延校准在 64/80ms 间来回跳（相关仅 0.5~0.7）对齐不稳，非线性压制把近端弱音节当残留回声削掉（真机实证：mic 峰值 ~19456 而 AFE 输出只剩 1200~3000；本次"请关机"→"关"，落盘 wav 实测"请/机"贴底噪）。
+- 老固件（`xiaozhi-esp32-embedded/` esp-moecat）`ns_init=false`、`agc_init=false`，且运行期会话聆听/上行期 `disable_aec`（仅唤醒词检测激活/speaking 期 enable）——上行直通故不丢字。
+- 20261128 回退后播报期上行已暂停（半双工），会话聆听期扬声器安静无回声可消——AEC 在当前架构下只剩削声副作用，无收益。
+
+**边界（零改动声明）**：参考通道软件回环（`moe_devices.h` Write 存/Read 取 + 时延校准）、`LastEchoCorrPeak()` 互相关诊断、wake 裸麦通路（`moe_wake.cc` 取 ch0）、播报期增益降档（`mic_gain_gate`）、喇叭播放路径（`codec Write` → ES8311 → PA）全部零改动；vadnet（VAD）保留；服务端/移动端/协议帧零改动。QEMU 板 AFE 装配路径同参数生效（其本就无回声场景，行为不变）。
+
+**验收标准**
+
+- **AC-203** 会话上行 AFE 装配 AEC/NS 关闭：`AfeAudioEngine::Init` 装配路径上 AEC 与 NS 以关闭常量承载（`kAecEnabled=false`、`kNsEnabled=false`，中文注释记录 20261203_disable-aec 裁定与老固件对齐依据），`cfg->aec_init` 恒 false、`cfg->ns_init` 恒 false，不随 `has_reference` 变化；上行帧不经 AEC/NS 非线性处理。（验证手段：host 纯逻辑断言装配参数常量与传入组合；真机烧录后弱音场景复测——落盘 wav 中"请/机"类弱音节能量不再被非线性压制到贴底噪、识别恢复，由用户人工执行）
+- **AC-204** 关闭零回归：参考回环/时延校准/`LastEchoCorrPeak`/wake 裸麦通路/播报降档/播放路径零代码改动（diff 仅 `afe_audio_engine.cc` 装配段）；既有 host 用例全量回归零新增失败；两板（moe/qemu）固件构建通过。（验证手段：git diff 范围断言 + host 全量 ctest + idf.py build）
+
+**本期不做**：播报期唤醒打断（AFE WakeNet + AEC 的老固件式 barge-in，含 wake 回声防御——升级条件＝用户要求播报中打断体验，另立需求）；AGC 引入（升级条件＝关 AEC/NS 后弱音仍不足时另议）；NS 动态开关。
+
+**变更记录**：
+- F-CHA-23 状态 `done` · 方向 设计取舍裁定→需求 · 变更项：新增 F-30 与 AC-203~204 · 原因：真机弱音丢字诊断（"请关机"→"关"，wav 逐块能量实证"请/机"贴底噪）+ 老固件探索实证其上行直通不丢字；用户裁定「彻底关掉 AEC」并确认「含 NS 一并关闭」的引擎层关闭方案（保留参考回环设施） · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端设计份同步：`design.md` §3.21（D-CHA-32）、`integration-test.md` IP-31/IT-31（TC-CHA-26）；`xiaozhi-esp32-server-api.md` / `data-model.md` / `quickstart.md` 零变更声明。
+- 归因：本条属设计取舍裁定（消声链路开关取舍，无法靠改规范提升），非规范漏洞；按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。用户已对落地方案（文件级清单 + 夹带决定 + 回退方式）显式确认「按此执行」，CHK/DEC 无待裁定项，契约零变更，批次随轮冻结。
+
