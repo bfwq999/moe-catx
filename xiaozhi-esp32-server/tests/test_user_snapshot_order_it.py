@@ -122,12 +122,13 @@ async def test_AC55_every_snapshot_frame_carries_deviceId_even_when_state_unknow
     frames_by_device = {f["d"]["deviceId"]: f["d"] for f in app.frames}
     # 每帧恒带 deviceId 键（冻结契约 d 必带 deviceId）
     assert set(frames_by_device) == {"dev-a", "dev-b"}
-    # 已知态如实携带：dev-a online=True（缓存事实）、charging=False（持久布尔事实）
+    # 已知态如实携带：dev-a online=True（缓存事实）、charging=False（持久布尔事实），
+    # 缓存经上线钩子建立即写心情初值 100（20261203_mood-init / AC-48）
     assert frames_by_device["dev-a"]["online"] is True
     assert frames_by_device["dev-a"]["charging"] is False
-    # 未知态不臆造：battery 从未上报、mood 未初始化，两帧都不得带这两个键
+    assert frames_by_device["dev-a"]["mood"] == 100
+    # battery 从未上报：两帧都不臆造
     for d in frames_by_device.values():
         assert "battery" not in d
-        assert "mood" not in d
-    # 全未知设备：帧最小形状只有 deviceId + bound
+    # 全未知设备（缓存从未建立）：帧最小形状只有 deviceId + bound，mood 不臆造
     assert frames_by_device["dev-b"] == {"deviceId": "dev-b", "bound": True}

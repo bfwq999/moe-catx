@@ -3,7 +3,7 @@
 - **需求 ID**：`20261203_mood-init`
 - **归属组件**：`moecat-home`（F-10 服务端心情维护；同源增量回原五件套，不新建组件）
 - **创建时间**：2026-12-03
-- **状态**：SPEC 回流完成（DEC-1 经用户 2026-12-03 答复「1」裁定取 A，checklist 分节删空留痕；待 7c 二次确认进 ③ IMPLEMENT）
+- **状态**：已交付（2026-12-03；③ IMPLEMENT 阶段 C 收口，证据见 `specs/specs/moecat-home/review/20261203_mood-init-delivery.md`）
 - **分支**：`xiaozhi-esp32-moecat-home`（worktree：`/home/leiyf/esp/xiaozhi-esp32-moecat-home`，`loop-state.json` 的 `codeLocation` 为真源）
 
 ## 原始需求（用户原话）
