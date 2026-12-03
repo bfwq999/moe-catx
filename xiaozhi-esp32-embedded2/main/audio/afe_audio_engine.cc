@@ -99,16 +99,22 @@ bool AfeAudioEngine::Init(int channels, bool has_reference, int frame_duration_m
         ESP_LOGE(kTag, "afe_config_init 失败 (format=%s)", input_format.c_str());
         return false;
     }
-    // AEC：仅在有播放参考通道时启用（无参考通道时消不了回声，保持关闭以免误抑制）。
-    cfg->aec_init = has_reference;
-    cfg->aec_mode = AEC_MODE_FD_LOW_COST;
+    // ── AEC/NS 开关（20261203_disable-aec / F-30 · AC-203，裁定与依据见
+    // afe_assembly_config.h 常量注释）──AEC 恒关闭（不随 has_reference 变化），
+    // NS 恒关闭（老固件同参）。moe 板参考时延校准对齐不稳，非线性压制把近端弱音节
+    // 当残留回声削掉（真机「请关机」→「关」）；老固件运行期上行 disable_aec 直通
+    // 不丢字；半双工回退后聆听期无回声可消。回退：常量翻回 true。
+    cfg->aec_init = app::kAfeAecEnabled && has_reference;  // 恒 false（AC-203）
+    cfg->aec_mode = AEC_MODE_FD_LOW_COST;  // 随 aec_init=false 不生效（结构保留便于回退）
     // 非线性残留压制档位：VERYAGGR → AGGR（2026-11-27 真机复盘）。参考时延校准在
     // 64ms/80ms 之间来回跳（相关仅 0.5~0.7），对齐不准时 VERYAGGR 会把近端语音
     // 当残留回声一并削掉——实测 mic 峰值 ~19456 而 AFE 输出常只剩 1200~3000，
     // 上行语音被切碎后云端 ASR 出「我妈是黄飞鸿」这类乱码。降一档保留语音，
     // 残留回声由 barge-in 回声门控（相关系数判据）兜底。
+    // 〔20261203_disable-aec〕随 aec_init=false 整体不生效（20261127 降档与其后
+    // 的弱音丢字证明非线性压制路径无法兼顾弱音节，最终裁定关闭，见常量注释）。
     cfg->aec_nlp_level = AEC_NLP_LEVEL_AGGR;
-    cfg->ns_init = false;      // 噪声抑制：本期不启用（避免与人声起音判定相互影响）
+    cfg->ns_init = app::kAfeNsEnabled;  // 恒 false（AC-203：老固件同参，显式常量承载）
     cfg->vad_init = true;      // VAD：vadnet 神经模型（可用时）/ WebRTC VAD（回退）
     // WebRTC 回退档 VAD_MODE_0→2：aggressiveness 提高，噪声误触发下降（vadnet 生效时
     // 该档由 vadnet 语义接管，仅影响回退路径）。

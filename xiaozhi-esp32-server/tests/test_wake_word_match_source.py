@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""20261203_wakeword-match-source：唤醒词文本匹配集合真源统一（AC-203 / AC-204）。
+"""20261203_wakeword-match-source：唤醒词文本匹配集合真源统一（AC-205 / AC-206）。
 
-IP-31 断言①~⑤（server 档，本文件承载）：
-① 派生集合含 data/wakenet/wakenet.json 清单全部词文本（AC-203）；
-② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径生效、大模型调用 0（AC-204）；
-③ 默认词「你好小智」命中零回归（AC-204，既有唤醒受理行为复验）；
-④ 清单外文本走对话链路（startToChat 收到原文，AC-204）；
-⑤ 运行时读取 config `wakeup_words` 的代码点为 0（AC-203，静态扫描 core/ + app.py）。
+IP-32 断言①~⑤（server 档，本文件承载）：
+① 派生集合含 data/wakenet/wakenet.json 清单全部词文本（AC-205）；
+② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径生效、大模型调用 0（AC-206）；
+③ 默认词「你好小智」命中零回归（AC-206，既有唤醒受理行为复验）；
+④ 清单外文本走对话链路（startToChat 收到原文，AC-206）；
+⑤ 运行时读取 config `wakeup_words` 的代码点为 0（AC-205，静态扫描 core/ + app.py）。
 
 纪律：不联网、不起服务、不占 8000/8003/8013；LLM/TTS 以替身承接（同
 test_wake_response_policy 装配先例）；落 tests/ 根级（替身装配、非全栈 IT）。
@@ -84,7 +84,7 @@ class _TTSStub:
 class StubConn:
     def __init__(self):
         self.logger = _Logger()
-        # 契约见证：config 不含 wakeup_words 键（静态键废止，AC-203⑤ 配套）
+        # 契约见证：config 不含 wakeup_words 键（静态键废止，AC-205⑤ 配套）
         self.config = {
             "enable_greeting": True,
             "enable_wakeup_words_response_cache": True,
@@ -177,10 +177,10 @@ async def _run_detect(conn_, text, last_interaction=None):
     await ListenTextMessageHandler().handle(conn_, msg)
 
 
-# ── 断言①：派生集合含清单全部词文本（AC-203）────────────────────────────────
+# ── 断言①：派生集合含清单全部词文本（AC-205）────────────────────────────────
 
 
-def test_ac203_d1_match_set_covers_wakenet_json():
+def test_ac205_d1_match_set_covers_wakenet_json():
     """匹配集合唯一真源＝core/wake_words.py 词表派生：集合与 wakenet.json 词文本
     逐项一致（随词表演进、重启生效）。"""
     import json as _json
@@ -195,10 +195,10 @@ def test_ac203_d1_match_set_covers_wakenet_json():
     assert len(WAKE_WORDS) == len(entries)
 
 
-# ── 断言②：非默认词文本命中唤醒受理（AC-204）────────────────────────────────
+# ── 断言②：非默认词文本命中唤醒受理（AC-206）────────────────────────────────
 
 
-def test_ac204_d2_non_default_word_wake_accepted_no_llm(conn):
+def test_ac206_d2_non_default_word_wake_accepted_no_llm(conn):
     """设备上报所选唤醒词文本「嗨喵喵」被判定为唤醒：走唤醒受理路径（非久别档
     实时"我在"、零大模型），不再把唤醒词当用户话语送进大模型。"""
     asyncio.run(_run_detect(conn, NON_DEFAULT_WORD, last_interaction=None))
@@ -208,10 +208,10 @@ def test_ac204_d2_non_default_word_wake_accepted_no_llm(conn):
     assert conn.just_woken_up is True
 
 
-# ── 断言③：默认词命中零回归（AC-204）────────────────────────────────────────
+# ── 断言③：默认词命中零回归（AC-206）────────────────────────────────────────
 
 
-def test_ac204_d3_default_word_zero_regression(conn):
+def test_ac206_d3_default_word_zero_regression(conn):
     """默认词「你好小智」命中零回归：既有唤醒受理行为不变（ASR 上报 +
     非久别档"我在"）。"""
     asyncio.run(_run_detect(conn, DEFAULT_WORD, last_interaction=None))
@@ -220,10 +220,10 @@ def test_ac204_d3_default_word_zero_regression(conn):
     assert len(conn.chat_to_calls) == 0
 
 
-# ── 断言④：清单外文本走对话链路（AC-204）────────────────────────────────────
+# ── 断言④：清单外文本走对话链路（AC-206）────────────────────────────────────
 
 
-def test_ac204_d4_outside_text_goes_to_chat(conn):
+def test_ac206_d4_outside_text_goes_to_chat(conn):
     """清单外文本不被判为唤醒：走普通对话链路（startToChat 收到原文）。"""
     asyncio.run(_run_detect(conn, OUTSIDE_TEXT, last_interaction=None))
     assert conn.chat_to_calls == [OUTSIDE_TEXT]
@@ -231,10 +231,10 @@ def test_ac204_d4_outside_text_goes_to_chat(conn):
     assert conn.just_woken_up is True  # 既有非唤醒 detect 分支行为保留
 
 
-# ── 断言⑤：静态 config wakeup_words 运行时读取点清零（AC-203）────────────────
+# ── 断言⑤：静态 config wakeup_words 运行时读取点清零（AC-205）────────────────
 
 
-def test_ac203_d5_no_runtime_read_of_static_config_key():
+def test_ac205_d5_no_runtime_read_of_static_config_key():
     """全仓运行时代码（core/ + app.py + config/）不再读取 config `wakeup_words`：
     以「带引号的完整键字面量」为判据（不误伤 enable_wakeup_words_response_cache
     等子串）；唯一允许出现处为 config.yaml 模板的废止注释（键本身已删除）。"""

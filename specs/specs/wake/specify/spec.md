@@ -253,5 +253,5 @@ status: implementing（唤醒链路一期能力（REQ-2~REQ-22 的主体）已�
 
 ## SPEC 增量日志（20261203_wakeword-match-source）
 
-- F-CHA-10 状态 `pending-impl-sync` · 方向 跨组件设计缺口回流→需求（对端 xiaozhi-service 其 F-CHA-23） · 变更项：F-7 输出段补词文本持久化口径 + 新增 AC-34（上报文本与装载模型一致） · 原因：服务端唤醒识别匹配集合改为 wakenet.json 词表派生（静态 config `wakeup_words` 废止）后，设备端仅对默认词做拼音映射、非默认词上报 esp-sr 拼音词名服务端必不匹配——上报文本须与已装载模型对齐（持久化服务端下发 text） · 关联 AC-34 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md`（D-CHA-20）、`xiaozhi-esp32-embedded2-api.md` §6 符号真源；跨组件对端：`specs/specs/xiaozhi-service/`（F-23⑥/AC-203/204，其 F-CHA-23）。
+- F-CHA-10 状态 `pending-impl-sync` · 方向 跨组件设计缺口回流→需求（对端 xiaozhi-service 其 F-CHA-23） · 变更项：F-7 输出段补词文本持久化口径 + 新增 AC-34（上报文本与装载模型一致） · 原因：服务端唤醒识别匹配集合改为 wakenet.json 词表派生（静态 config `wakeup_words` 废止）后，设备端仅对默认词做拼音映射、非默认词上报 esp-sr 拼音词名服务端必不匹配——上报文本须与已装载模型对齐（持久化服务端下发 text） · 关联 AC-34 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md`（D-CHA-20）、`xiaozhi-esp32-embedded2-api.md` §6 符号真源；跨组件对端：`specs/specs/xiaozhi-service/`（F-23⑥/AC-205/204，其 F-CHA-23）。
 - 归因：属跨组件设计缺口回流（识别链路两端真源未同步），非规范漏洞；按 I-4.6 不登记 feedback 候选，按 I-4.4.1 在此留归因。

@@ -37,7 +37,8 @@
 | IP-28 | abort 受理点 `was_speaking` 快照 ↔ `listen.detect` 分档判定 ↔ 实时 TTS"我在"/大模型招呼双路径 ↔ 播后续听（服务端内部链路 + 既有下行续听） | abort 清 speaking 前写快照 → detect 读快照 + 按上次交互间隔分档 → 非久别（含播放中打断）走实时"我在"（零 LLM/零 wav）、久别走大模型简短招呼 → `tts stop` 后既有 `listen start(auto)` 续听（F-11）；两路径调用和恒 1 | 本轮新增（20261129_wake-response-policy）：pytest（替身 LLM/TTS 合成队列，不联网、不起服务、不占 8000/8003/8013）；设备端/移动端零改动 | IT-28 |
 | IP-29 | 离线唤起分支（C 轴 `kCloudDown`+`OpenSession()` 失败）↔ 本地 PCM 播报端口 ↔ 独立 10s 定时器 ↔ 既有 `kXiaozhiIdleTimeout` 回钟表链路（设备端内部链路） | 失效分支播本地预置语音（结束后装 10s 一次性定时器）→ 到点 `StopChat()`+投既有空闲超时事件 → 状态机 `kAiChatting→kClock`+AppManager `Resume(clock)`；播报与 TTS 互斥、打断/退出取消定时器 | 本轮新增（20261130_offline-wake-prompt）：host 纯逻辑（定时器装载口径/互斥门控）+ QEMU 离线场景运行级条件项（`SKIPPED(env)` 不判 FAIL）；server/mobile 零改动 | IT-29 |
 | IP-30 | 离线提示任务重启 / 服务端 TTS 交错 ↔ OPUS 解码器生命周期（设备端内部链路，bugfix 回归锁） | 重复唤起：旧播报任务先确认退出（`offline_hint_exited_`）再拉新任务、`offline_decoder_` 不被跨任务 close 置空；会话解码器 `ReopenDecoder`/`OpenAudioCodec` 与 `DecodePacketToPlayback` decode 同一互斥串行；两场景日志零 `handle(0)` | 本轮新增（20261201_opus-dec-lifecycle）：host 纯逻辑（等待旧任务退出 + 锁内检查-调用原子性）+ QEMU 交错场景日志断言；server/mobile 零改动 | IT-30 |
-| IP-31 | 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/普通对话分流（跨设备端与服务端） | 设备按当前装载模型上报词文本（wake 组件 AC-34：装载成功持久化 NVS、上报取持久化值）→ 服务端以 `core/wake_words.py`（wakenet.json 词表）派生集合匹配（AC-203）→ 命中走唤醒受理（不调大模型）、未命中走对话 | 本轮新增（20261203_wakeword-match-source）：server pytest（替身 LLM/TTS，不联网不占 8000/8003/8013）+ embedded2 host 纯逻辑（上报文本解析）；QEMU 端到端为运行级条件项 | IT-31 |
+| IP-31 | 会话上行 AFE 装配 ↔ AEC/NS 关闭 ↔ 上行直通（设备端内部链路） | `AfeAudioEngine::Init` 装配 `kAecEnabled=false`/`kNsEnabled=false` → `aec_init` 恒 false（不随 has_reference）+ `ns_init` 恒 false → 上行帧不经非线性压制；参考回环/校准/`LastEchoCorrPeak`/wake 通路/播报降档零改动 | 本轮新增（20261203_disable-aec）：host 纯逻辑（常量与接线断言）+ 真机弱音复测（人工，`SKIPPED(env)` 不判 FAIL）；server/mobile 零改动 | IT-31 |
+| IP-32 | 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/普通对话分流（跨设备端与服务端） | 设备按当前装载模型上报词文本（wake 组件 AC-34：装载成功持久化 NVS、上报取持久化值）→ 服务端以 `core/wake_words.py`（wakenet.json 词表）派生集合匹配（AC-205）→ 命中走唤醒受理（不调大模型）、未命中走对话 | 本轮新增（20261203_wakeword-match-source；合并主干后由 IP-31 顺延）：server pytest（替身 LLM/TTS，不联网不占 8000/8003/8013）+ embedded2 host 纯逻辑（上报文本解析）；QEMU 端到端为运行级条件项 | IT-32 |
 
 ### IP-1 hello 协商与会话就绪 ｜ P1 ｜ 静态断言（已覆盖）
 - 链路：消息通道连接就绪 → 协议层自动组包发起协商 → 解析回应 → 就绪/回落三态投递；协商超时 ⇒ 回落 ｜ [→ 20260922_xiaozhi-service / 20261020_transport hello 移交]
@@ -393,17 +394,33 @@
 
 ## 20261203_wakeword-match-source 集成点增量（SPEC 出口冻结）
 
-> 缺口 0：本需求新增跨单元集成点为 IP-31（设备上报文本 ↔ 服务端匹配集合 ↔ 分流）；匹配集合派生为服务端内部链路（pytest 单测档覆盖），设备端上报文本解析为 wake 组件 host 纯逻辑档，无其它跨设备集成点。
+> 编号顺延说明（合并主干 `20261203_disable-aec` 后）：本轮 IP-31/IT-31、TC-CHA-26 让与主干需求，整体顺延为 IP-32/IT-32、TC-CHA-27，AC 用 AC-205/206。
 
-### IP-31 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/对话分流 ｜ P1 ｜ server pytest + embedded2 host 纯逻辑【跨组件闭环档】｜ [← 20261203_wakeword-match-source]
+> 缺口 0：本需求新增跨单元集成点为 IP-32（设备上报文本 ↔ 服务端匹配集合 ↔ 分流）；匹配集合派生为服务端内部链路（pytest 单测档覆盖），设备端上报文本解析为 wake 组件 host 纯逻辑档，无其它跨设备集成点。
 
-- 链路：设备唤醒 → `listen.detect{text=<当前装载模型词文本>}` 上报（wake AC-34）→ 服务端归一后匹配 `core/wake_words.py` 派生集合（AC-203）→ 命中 ⇒ 既有唤醒受理（F-13 分档、零 LLM 路径按档生效）/ 未命中 ⇒ 既有对话链路 ｜ [← 20261203_wakeword-match-source]
+### IP-32 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/对话分流 ｜ P1 ｜ server pytest + embedded2 host 纯逻辑【跨组件闭环档】｜ [← 20261203_wakeword-match-source]
+
+- 链路：设备唤醒 → `listen.detect{text=<当前装载模型词文本>}` 上报（wake AC-34）→ 服务端归一后匹配 `core/wake_words.py` 派生集合（AC-205）→ 命中 ⇒ 既有唤醒受理（F-13 分档、零 LLM 路径按档生效）/ 未命中 ⇒ 既有对话链路 ｜ [← 20261203_wakeword-match-source]
 - 真实依赖：真实 `ListenTextMessageHandler.handle` 与 `helloHandle.checkWakeupWords` 装配、真实 `core/wake_words.py` 词表派生（wakenet.json 真源）；LLM/TTS 以替身（L1 纪律——不联网、不起服务、不占 8000/8003/8013）。
-- 断言：① 派生集合含 wakenet.json 清单全部词文本且随词表加载（AC-203）② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径 1、大模型调用 0（AC-204）③ 默认词「你好小智」命中零回归（F-13 派生用例复跑）（AC-204）④ 清单外文本走对话链路（LLM 收到该文本）（AC-204）⑤ 运行时 config `wakeup_words` 读取点静态断言为 0（AC-203）⑥ 设备端上报文本解析纯逻辑：持久化值优先 → 默认词文本兜底（原始词值仅日志展示）→ 空串不持久化（wake AC-34，host 档）——断言 6 组。
+- 断言：① 派生集合含 wakenet.json 清单全部词文本且随词表加载（AC-205）② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径 1、大模型调用 0（AC-206）③ 默认词「你好小智」命中零回归（F-13 派生用例复跑）（AC-206）④ 清单外文本走对话链路（LLM 收到该文本）（AC-206）⑤ 运行时 config `wakeup_words` 读取点静态断言为 0（AC-205）⑥ 设备端上报文本解析纯逻辑：持久化值优先 → 默认词文本兜底（原始词值仅日志展示）→ 空串不持久化（wake AC-34，host 档）——断言 6 组。
 - 为什么单元测试抓不到：匹配集合真源在 `core/wake_words.py` 模块单例、消费点横跨两个 handler，静态清单漂移类缺陷只在「集合来源 vs 判定消费」串起来时可见；设备端持久化-上报链与 server 匹配集合同源性同理。
 - 装配同构声明：走生产 detect 受理调用序列与真实词表派生，不桩掉集合派生与命中判定；仅替换 LLM/TTS 外部调用。
 - 测试类（③ IMPLEMENT 已回填 2026-12-03）：
-  - `xiaozhi-esp32-server/tests/test_wake_word_match_source.py`（断言①~⑤，AC-203/204 带号；5 passed；随受影响唤醒用例集合复跑 33 passed / 1 skipped，替身装配不联网不占默认端口）；
+  - `xiaozhi-esp32-server/tests/test_wake_word_match_source.py`（断言①~⑤，AC-205/206 带号；5 passed；随受影响唤醒用例集合复跑 33 passed / 1 skipped，替身装配不联网不占默认端口）；
   - `xiaozhi-esp32-embedded2/test/xiaozhi/test_wake_word_report.cc`（断言⑥，AC-34 带号；CMake `xiaozhi_wake_word_report` 注册；实测 xiaozhi 模块 ctest 12/12 PASS）；
   - 构建回归：qemu 板 `idf.py -B build_qemu_idf build` 退出码 0（application.cc / wake_model_update.cc 改动编译验证）。
-- 变更记录：TC-CHA-26（`20261203_wakeword-match-source`/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 设计缺口回流→设计 · 变更项：新增 IP-31/IT-31（6 组断言）与矩阵行 · 原因：动态词表落地后识别路径漏改、静态清单漂移；用户拍板口径 A + 固件段一并做 · 关联 AC-203、AC-204、AC-34（wake） · batchId `20261203_wakeword-match-source-01` · 对端回写：`spec.md` F-CHA-23、`design.md` D-CHA-32、`xiaozhi-esp32-server-api.md` API-CHA-15、wake 组件 F-CHA-10。
+- 变更记录：TC-CHA-27（`20261203_wakeword-match-source`/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 设计缺口回流→设计 · 变更项：新增 IP-32/IT-32（6 组断言）与矩阵行 · 原因：动态词表落地后识别路径漏改、静态清单漂移；用户拍板口径 A + 固件段一并做 · 关联 AC-205、AC-206、AC-34（wake） · batchId `20261203_wakeword-match-source-01` · 对端回写：`spec.md` F-CHA-24、`design.md` D-CHA-33、`xiaozhi-esp32-server-api.md` API-CHA-15、wake 组件 F-CHA-10。
+### IP-31 会话上行 AFE 装配 ↔ AEC/NS 关闭零回归 ｜ P1 ｜ 设备端 host 纯逻辑 + 真机弱音场景（人工）【← 20261203_disable-aec】
+
+- 链路：`AfeAudioEngine::Init` 装配段（`main/audio/afe_audio_engine.cc`）→ `cfg->aec_init` 恒 false（`kAecEnabled=false && has_reference`）+ `cfg->ns_init` 恒 false（`kNsEnabled=false`）→ 上行帧不经 AEC/NS 非线性处理，mic 直通 + VAD 旁挂 → opus 上行 ｜ [← 20261203_disable-aec]
+- 真实依赖：生产 `AfeAudioEngine::Init` 装配路径与关闭常量本体；host 档断言常量值与接线组合（aec_init 恒 false、不随 has_reference 变化、ns_init 恒 false、agc/vad 不变位）；真机档由用户烧录后弱音场景复测（"请关机"类弱音节识别恢复）。
+- 断言：
+  1. （AC-203）装配常量 `kAecEnabled == false`、`kNsEnabled == false`；`aec_init` 接线含 `&& has_reference` 组合但常量恒 false、`ns_init` 直接取常量——host 纯逻辑断言（编译期常量 + 装配函数最小可测片段）；
+  2. （AC-203）真机弱音复测：烧录后说"请关机"，EOU 诊断落盘 wav 中"请/机"类弱音节不再贴底噪消失、识别恢复完整——人工执行，环境不满足按 `SKIPPED(env)`（77）登记、不虚报 FAIL；
+  3. （AC-204）零回归：git diff 范围仅 `afe_audio_engine.cc` 装配段；既有 host 全量 ctest 零新增失败；两板（moe/qemu）`idf.py build` EXIT=0；
+  4. （AC-204）设施在位：参考回环/`CalibrateRefDelay`/`LastEchoCorrPeak`/wake 通路/播报降档代码零改动（diff 断言 + 既有 codec/wake 用例回归）。
+- 测试类（③ IMPLEMENT 已回填 2026-12-03）：
+  - `xiaozhi-esp32-embedded2/test/xiaozhi/test_afe_assembly.cc`：host 纯逻辑 4 用例（AC-203 AEC/NS 常量关闭 + 接线语义锁定、AC-204 constexpr 回退口径），CMake `test_xiaozhi_afe_assembly` 注册；生产装配行以同常量接线（`cfg->aec_init = app::kAfeAecEnabled && has_reference` / `cfg->ns_init = app::kAfeNsEnabled`，grep 可核）。实测 xiaozhi 模块 12/12 PASS。
+  - AC-203 断言②真机弱音复测：人工执行（烧录 build_moe_aec 固件），环境不满足按 `SKIPPED(env)` 登记不判 FAIL。
+  - 全量回归证据（2026-12-03）：host 25 模块全绿（alarm 模块编译失败为 master 既存基线 `alarm_loop.h:73` 主工作区同错复现，非本轮引入）；`xiaozhi_opus_dec_lifecycle` 偶发时序抖动（连跑 5/5 通过，改动范围不涉解码器）；moe/qemu 两板 `idf.py build` EXIT=0（build_moe_aec / build_qemu_aec）。
+- 变更记录：TC-CHA-26（`20261203_disable-aec` · 状态 `done`） · 方向 需求→设计 · 变更项：新增 IP-31/IT-31（4 组断言） · 原因：用户裁定关 AEC/NS 对齐老固件直通 · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端回写：`spec.md` F-CHA-23、`design.md` D-CHA-32。

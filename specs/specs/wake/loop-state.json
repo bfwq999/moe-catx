@@ -18,10 +18,11 @@
     "note": "20261128_speaking-half-duplex-wake 已闭环（CHK-9/DEC-4 全按推荐、AC-30 冻结、D-CHA-19 随轮关闭）；20261129 真机复盘新轮待 CHK-1/DEC-1/DEC-2 裁定（checklists.md 待裁定分节）"
   },
   "codeLocation": {
-    "state": "worktree",
+    "state": "merged",
     "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-wakeword-src",
     "branch": "xiaozhi-esp32-xiaozhi-service-wakeword-src",
-    "note": "20261203_wakeword-match-source 固件段（F-7/AC-34 上报文本持久化）随对端 xiaozhi-service 需求 worktree 同步；原记录指向的 xiaozhi-service worktree 已不存在（陈旧，随本轮如实刷新）"
+    "mergedAt": "2026-12-03",
+    "note": "20261203_wakeword-match-source 固件段（F-7/AC-34 上报文本持久化）随对端 xiaozhi-service 需求合并主干；原记录指向的 xiaozhi-service worktree 已不存在（陈旧，随本轮如实刷新）"
   },
   "pendingSteps": [
     {

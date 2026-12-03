@@ -1,55 +1,39 @@
 {
   "feature": "xiaozhi-service",
   "component_path": "specs/specs/xiaozhi-service",
-  "currentStep": "IMPLEMENT",
+  "subproject": "xiaozhi-esp32-embedded2 + xiaozhi-esp32-server（聚合根）",
+  "status": "delivered",
+  "currentStep": "IMPLEMENT_DONE",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
     "tasksPath": "tasks/tasks.md",
+    "reviewPath": "review/review.md",
+    "frCount": 30,
+    "loopRound": "20261203_wakeword-match-source",
     "designReady": true,
-    "note": "20261203_wakeword-match-source：F-23 补⑥识别匹配集合唯一真源 + AC-203/204（设计缺口回流，用户 2026-12-03 拍板口径 A + 固件段一并做，裁定状态见 spec.md 需求增量节）；本文件为按 I-8.3 补建的初版"
-  },
-  "changeState": {
-    "changeId": "20261203_wakeword-match-source",
-    "status": "implementing",
-    "batchId": "20261203_wakeword-match-source-01",
-    "note": "SPEC 回流已落盘（spec/design/server-api/integration-test 四份增量），无遗留 CHK/DEC；③ IMPLEMENT 按已确认文件清单推进"
-  },
-  "codeLocation": {
-    "state": "worktree",
-    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-wakeword-src",
-    "branch": "xiaozhi-esp32-xiaozhi-service-wakeword-src",
-    "mergedAt": null
+    "note": "20261203_wakeword-match-source：F-23 补⑥识别匹配集合唯一真源 + AC-205/206（跨组件 wake F-7/AC-34）；并行需求 20261203_disable-aec（F-30/AC-203~204）先交付并保留原编号，本轮合并后整体顺延避免撞号"
   },
   "planState": {
-    "architecture": "服务端唤醒词文本匹配集合改由 core/wake_words.py 派生（wakenet.json 词表），listenMessageHandler/helloHandle 两消费点替换；静态 config wakeup_words 键废止。设备端对端：装载成功后词文本 NVS 持久化、上报取持久化值（wake 组件 F-7/AC-34）",
-    "keyContracts": "协议帧/端点零变更；F-13 分档逻辑零改动（server-api §1.19）"
-  },
-  "pendingSteps": [
-    {
-      "step": "③ IMPLEMENT：server 段（all_texts + 两消费点 + config 废止 + 测试）与固件段（NVS 持久化 + ResolveWakeReportText + host 单测）→ 交付闸门",
-      "status": "in_progress",
-      "dependsOn": "SPEC 回流已落盘、用户已拍板",
-      "outputs": ["tests/test_wake_word_match_source.py", "test/xiaozhi/test_wake_word_report.cc", "config.yaml/.config.yaml wakeup_words 废止"]
-    }
-  ],
-  "lastVerify": {
-    "round": "SPEC-20261203",
-    "result": "编号水位核对无撞号（AC-203~204/D-CHA-32/API-CHA-15/TC-CHA-26/IP-31/跨组件 wake AC-34/F-CHA-10/D-CHA-20）",
-    "note": "wake 组件 loop-state 的陈旧 codeLocation（已不存在的 xiaozhi-service worktree）随本轮刷新至本 worktree"
-  },
-  "pendingChangeIds": ["F-CHA-23", "D-CHA-32", "API-CHA-15", "TC-CHA-26"],
-  "openBatch": null,
-  "frozenBatch": {
     "batchId": "20261203_wakeword-match-source-01",
-    "lifecycle": "implementing",
-    "members": ["F-CHA-23", "D-CHA-32", "API-CHA-15", "TC-CHA-26"],
-    "frozenAt": "2026-12-03"
+    "lifecycle": "closed",
+    "frozenAt": "2026-12-03",
+    "members": ["F-CHA-24", "D-CHA-33", "API-CHA-15", "TC-CHA-27"],
+    "summary": "服务端唤醒词文本匹配集合改由 core/wake_words.py（wakenet.json 词表）派生，listenMessageHandler/helloHandle 两消费点替换，静态 config wakeup_words 键废止；设备端对端：装载成功后词文本 NVS 持久化、上报取持久化值（wake F-7/AC-34）；用户拍板口径 A + 固件段一并做"
   },
-  "implementation": {
-    "allTasksDone": false,
-    "commits": [],
-    "verification": "",
-    "next": "server 段实现 + 测试 → 固件段实现 + host 单测 → 构建回归 → 阶段 C 完工归档"
+  "pendingSteps": [],
+  "lastVerify": {
+    "round": "20261203_wakeword-match-source 交付闸门",
+    "result": "PASS",
+    "evidence": "server pytest：新增 test_wake_word_match_source.py 5 断言全绿，随受影响唤醒用例集合复跑 33 passed / 1 skipped（音乐泵 2 例为主干既有失败，对拍零新增）；host ctest：xiaozhi 模块 12/12 PASS（含 test_wake_word_report AC-34）；qemu 板 idf.py -B build_qemu_idf build EXIT=0；AC-205/206/AC-34 与 IP-32/IT-32 均有带号测试可 grep",
+    "note": "合并主干并行需求 20261203_disable-aec 时发生编号撞车（AC-203/204、F-CHA-23、D-CHA-32、IP-31、TC-CHA-26、§3.21），主干需求保留原号、本轮顺延为 AC-205/206、F-CHA-24、D-CHA-33、IP-32/IT-32、TC-CHA-27、§3.22；两需求文档与代码均已合并共存"
+  },
+  "pendingChangeIds": [],
+  "codeLocation": {
+    "state": "merged",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-wakeword-src",
+    "branch": "xiaozhi-esp32-xiaozhi-service-wakeword-src",
+    "mergedAt": "2026-12-03",
+    "note": "交付闸门通过后合并回 master 并清理 worktree（I-7 机器闸门）；④⑤ 在合并后主干执行"
   }
 }

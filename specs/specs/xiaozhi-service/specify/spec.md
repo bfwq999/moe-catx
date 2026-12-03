@@ -480,15 +480,15 @@ WebSocket 连接建立且会话就绪后，系统须通过小智协议提供的�
 - AC-136 会话提示词唤醒词注入：设备设置非默认 `wake_word` ⇒ 渲染产物含唤醒词句（原称呼身份句同位：固定段之前）；默认/未设置 ⇒ 与现状逐字一致（零回归对拍）。验证手段：pytest 渲染对拍。
 - AC-137 存储迁移：V 迁移新增 `t_devices.wake_word`（VARCHAR(64) NULL）并删除 `bot_name` 列；存量 bot_name 数据不迁移（统一回默认）；迁移在临时库可执行、`schema.sql` 同步。验证手段：pytest 迁移实跑。
 - AC-138 bot_name/pinyin 残留清零：`core/utils/bot_name_pinyin.py` 删除、requirements `pypinyin` 移除、全仓 `bot_name`/`bot_name_pinyin` 业务引用零命中。验证手段：静态 grep。
-- AC-203（新增 · 20261203_wakeword-match-source）服务端唤醒词文本匹配集合唯一真源：`listen.detect` 文本与文本直传输入的唤醒判定一律匹配 `core/wake_words.py` 派生的词文本集合（含清单全部词文本、随 wakenet.json 演进重启生效）；全仓运行时读取 config `wakeup_words` 的代码点为 0（config.yaml 模板与 data/.config.yaml 同步废止该键）。验证手段：pytest（集合派生含全部清单文本）+ 静态 grep（读取点 0）。
-- AC-204（新增 · 20261203_wakeword-match-source）动态词唤醒识别端到端（server 侧）：设备上报所选唤醒词文本（任一清单词，如「嗨喵喵」）被判定为唤醒——走 F-13 分档回应、不调大模型；默认词「你好小智」判定零回归；清单外文本仍走普通对话链路。验证手段：pytest（替身 LLM/TTS，不联网不占默认端口）。
+- AC-205（新增 · 20261203_wakeword-match-source）服务端唤醒词文本匹配集合唯一真源：`listen.detect` 文本与文本直传输入的唤醒判定一律匹配 `core/wake_words.py` 派生的词文本集合（含清单全部词文本、随 wakenet.json 演进重启生效）；全仓运行时读取 config `wakeup_words` 的代码点为 0（config.yaml 模板与 data/.config.yaml 同步废止该键）。验证手段：pytest（集合派生含全部清单文本）+ 静态 grep（读取点 0）。
+- AC-206（新增 · 20261203_wakeword-match-source）动态词唤醒识别端到端（server 侧）：设备上报所选唤醒词文本（任一清单词，如「嗨喵喵」）被判定为唤醒——走 F-13 分档回应、不调大模型；默认词「你好小智」判定零回归；清单外文本仍走普通对话链路。验证手段：pytest（替身 LLM/TTS，不联网不占默认端口）。
 - 废止标注：AC-126~AC-130（bot_name 称呼链路与 esp-sr MultiNet 命令词）随本需求废止——正文已改写为 wake_word 口径，历史口径见台账与本条变更记录。
 - 成功度量：N/A（AC 已覆盖功能级判据）。
 - 变更记录：
   - 20261116_role-prompt 条件回写（2026-11-16）：用户条件 2 新增 F-23（受影响 AC-126~129；音频唤醒生效路径待 CHK-7，切片 B 本期不做）
   - 20261116_role-prompt 第二轮裁定回写（受影响 AC-126、AC-127、AC-130）
   - 20261118_wakenet-switch F-23 整体改写：bot_name 称呼/MultiNet 命令词链路废止，改「绑定设备选 WakeNet 内置唤醒词 + 固件热更新装载」——新增 AC-131~138、AC-126~130 废止标注（受影响 AC-126~AC-138）
-  - 20261203_wakeword-match-source F-23 补⑥识别匹配集合唯一真源 + 新增 AC-203/AC-204：静态 config `wakeup_words` 键废止（受影响 AC-203、AC-204）
+  - 20261203_wakeword-match-source F-23 补⑥识别匹配集合唯一真源 + 新增 AC-205/AC-206：静态 config `wakeup_words` 键废止（受影响 AC-205、AC-206）
 
 ## 流程描述（跨功能 · 同组件端到端）
 
@@ -928,10 +928,35 @@ wake 类入口 [F-7] → 读取本机上次交互时刻并随唤醒上报、大�
 
 ## 20261203_wakeword-match-source 需求增量（SPEC 回流 · 设计缺口补全 · 用户已裁定）
 
-> 编号基线（worktree 分支 `xiaozhi-esp32-xiaozhi-service-wakeword-src`，基于主干 `3f79b4f4`）：AC 续 AC-202 → AC-203~204、D-CHA 续 31 → 32、TC-CHA 续 25 → 26、API-CHA 续 14（§1.15 已占用）→ 15、F-CHA 续 22 → 23、IP/IT 续 30 → 31。编号水位已核无撞号。
+> 编号基线（合并主干并行需求 `20261203_disable-aec` 后顺延；其 AC-203~204 / F-CHA-23 / D-CHA-32 / IP-31 / TC-CHA-26 / §3.21 保留原号）：本轮 AC 续 AC-204 → AC-205~206、D-CHA 续 32 → 33、TC-CHA 续 26 → 27、API-CHA 续 14（§1.15 已占用）→ 15、F-CHA 续 23 → 24、IP/IT 续 31 → 32、设计 §3.22。编号水位已核无撞号。
 
-- F-CHA-23 状态 `pending-impl-sync` · 方向 设计缺口回流→需求（用户拍板后同轮落地） · 变更项：F-23 server 条目补⑥「唤醒词文本识别匹配集合唯一真源」+ 新增 AC-203（匹配集合派生自 `core/wake_words.py`、静态 `wakeup_words` 键废止读取点清零）、AC-204（动态词唤醒识别端到端 + 默认词零回归） · 原因：`20261118_wakenet-switch` 动态真源落地后服务端识别路径漏改——`listenMessageHandler`/`helloHandle` 仍匹配静态 config `wakeup_words`，两份清单漂移（动态 9 词仅 3 词重合），非默认词唤醒的 `listen.detect` 文本被当用户话语送大模型（真机同类缺陷已在固件侧 `wake_word_display` 复盘过一次） · 关联 AC-203、AC-204 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md` §3.21（D-CHA-32）、`xiaozhi-esp32-server-api.md` §1.19（API-CHA-15）、`integration-test.md` IP-31/IT-31（TC-CHA-26）；跨组件对端：`specs/specs/wake/`（F-7 上报文本持久化，其 F-CHA-10/AC-34）。
+- F-CHA-24 状态 `pending-impl-sync` · 方向 设计缺口回流→需求（用户拍板后同轮落地） · 变更项：F-23 server 条目补⑥「唤醒词文本识别匹配集合唯一真源」+ 新增 AC-205（匹配集合派生自 `core/wake_words.py`、静态 `wakeup_words` 键废止读取点清零）、AC-206（动态词唤醒识别端到端 + 默认词零回归） · 原因：`20261118_wakenet-switch` 动态真源落地后服务端识别路径漏改——`listenMessageHandler`/`helloHandle` 仍匹配静态 config `wakeup_words`，两份清单漂移（动态 9 词仅 3 词重合），非默认词唤醒的 `listen.detect` 文本被当用户话语送大模型（真机同类缺陷已在固件侧 `wake_word_display` 复盘过一次） · 关联 AC-205、AC-206 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md` §3.22（D-CHA-33）、`xiaozhi-esp32-server-api.md` §1.19（API-CHA-15）、`integration-test.md` IP-32/IT-32（TC-CHA-27）；跨组件对端：`specs/specs/wake/`（F-7 上报文本持久化，其 F-CHA-10/AC-34）。
 - 归因：属既有特性（20261118_wakenet-switch）的设计缺口回流（识别路径未随动态真源同步），非规范漏洞、非纯实现偏差（识别集合语义变更须回流 AC）；按 I-4.6 准入判据不登记 feedback 候选，按 I-4.4.1 在此留归因。
 - 裁定状态（2026-12-03 用户「确认」）：口径 A（匹配集合唯一真源＝wakenet.json 词表派生、静态键彻底废止）+ 固件段一并做（上报文本按已装载模型映射）；无遗留 CHK/DEC，契约随本轮落盘冻结、实现段按已确认文件清单推进。
 
+
+## 20261203_disable-aec 需求增量（SPEC 回流 · 用户已裁定）
+
+> 编号基线（复用新建 worktree 分支 `xiaozhi-esp32-xiaozhi-service`，基于 master `3f79b4f4`）：F 续 F-29 → F-30、AC 续 AC-202 → AC-203~204、IP/IT 续 30 → 31、D-CHA 续 31 → 32、TC-CHA 续 25 → 26、F-CHA 续 22 → 23。`xiaozhi-esp32-server-api.md` / `data-model.md` / `quickstart.md` 零变更声明。编号水位已核无撞号。
+
+### F-30 会话上行不经 AEC/NS 非线性压制（对齐老固件裸麦克风直通）
+
+设备会话聆听/上行链路的 AFE 装配关闭 **AEC 与 NS**：上行语音为"麦克风直通 + VAD 旁挂"，不再经回声消除与噪声抑制的非线性处理，弱音节原样进入 opus 上行。依据（真机诊断 + 老固件探索）：
+
+- 新固件 AFE 全程 `aec_init=true`（`AEC_MODE_FD_LOW_COST` + 非线性压制 AGGR）+ NS 开启；moe 板软件参考时延校准在 64/80ms 间来回跳（相关仅 0.5~0.7）对齐不稳，非线性压制把近端弱音节当残留回声削掉（真机实证：mic 峰值 ~19456 而 AFE 输出只剩 1200~3000；本次"请关机"→"关"，落盘 wav 实测"请/机"贴底噪）。
+- 老固件（`xiaozhi-esp32-embedded/` esp-moecat）`ns_init=false`、`agc_init=false`，且运行期会话聆听/上行期 `disable_aec`（仅唤醒词检测激活/speaking 期 enable）——上行直通故不丢字。
+- 20261128 回退后播报期上行已暂停（半双工），会话聆听期扬声器安静无回声可消——AEC 在当前架构下只剩削声副作用，无收益。
+
+**边界（零改动声明）**：参考通道软件回环（`moe_devices.h` Write 存/Read 取 + 时延校准）、`LastEchoCorrPeak()` 互相关诊断、wake 裸麦通路（`moe_wake.cc` 取 ch0）、播报期增益降档（`mic_gain_gate`）、喇叭播放路径（`codec Write` → ES8311 → PA）全部零改动；vadnet（VAD）保留；服务端/移动端/协议帧零改动。QEMU 板 AFE 装配路径同参数生效（其本就无回声场景，行为不变）。
+
+**验收标准**
+
+- **AC-203** 会话上行 AFE 装配 AEC/NS 关闭：`AfeAudioEngine::Init` 装配路径上 AEC 与 NS 以关闭常量承载（`kAecEnabled=false`、`kNsEnabled=false`，中文注释记录 20261203_disable-aec 裁定与老固件对齐依据），`cfg->aec_init` 恒 false、`cfg->ns_init` 恒 false，不随 `has_reference` 变化；上行帧不经 AEC/NS 非线性处理。（验证手段：host 纯逻辑断言装配参数常量与传入组合；真机烧录后弱音场景复测——落盘 wav 中"请/机"类弱音节能量不再被非线性压制到贴底噪、识别恢复，由用户人工执行）
+- **AC-204** 关闭零回归：参考回环/时延校准/`LastEchoCorrPeak`/wake 裸麦通路/播报降档/播放路径零代码改动（diff 仅 `afe_audio_engine.cc` 装配段）；既有 host 用例全量回归零新增失败；两板（moe/qemu）固件构建通过。（验证手段：git diff 范围断言 + host 全量 ctest + idf.py build）
+
+**本期不做**：播报期唤醒打断（AFE WakeNet + AEC 的老固件式 barge-in，含 wake 回声防御——升级条件＝用户要求播报中打断体验，另立需求）；AGC 引入（升级条件＝关 AEC/NS 后弱音仍不足时另议）；NS 动态开关。
+
+**变更记录**：
+- F-CHA-23 状态 `done` · 方向 设计取舍裁定→需求 · 变更项：新增 F-30 与 AC-203~204 · 原因：真机弱音丢字诊断（"请关机"→"关"，wav 逐块能量实证"请/机"贴底噪）+ 老固件探索实证其上行直通不丢字；用户裁定「彻底关掉 AEC」并确认「含 NS 一并关闭」的引擎层关闭方案（保留参考回环设施） · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端设计份同步：`design.md` §3.21（D-CHA-32）、`integration-test.md` IP-31/IT-31（TC-CHA-26）；`xiaozhi-esp32-server-api.md` / `data-model.md` / `quickstart.md` 零变更声明。
+- 归因：本条属设计取舍裁定（消声链路开关取舍，无法靠改规范提升），非规范漏洞；按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。用户已对落地方案（文件级清单 + 夹带决定 + 回退方式）显式确认「按此执行」，CHK/DEC 无待裁定项，契约零变更，批次随轮冻结。
 

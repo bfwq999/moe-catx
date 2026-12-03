@@ -166,7 +166,20 @@ target_include_directories(test_xiaozhi_opus_dec_lifecycle PRIVATE
 target_link_libraries(test_xiaozhi_opus_dec_lifecycle PRIVATE Threads::Threads)
 target_compile_options(test_xiaozhi_opus_dec_lifecycle PRIVATE -Wall -Wextra)
 
+# 20261203_disable-aec：AFE 装配开关常量（afe_assembly_config.h，AC-203/AC-204 / IP-31）。
+# AfeAudioEngine::Init 本体依赖 esp-sr 无法 host 编译，装配判定收敛 header-only 常量直断言。
+add_executable(test_xiaozhi_afe_assembly
+    ${CMAKE_CURRENT_LIST_DIR}/test_afe_assembly.cc
+    ${UNITY_SRC}/unity.c
+)
+target_include_directories(test_xiaozhi_afe_assembly PRIVATE
+    ${UNITY_SRC}
+    ${PROJ_ROOT}/main/audio/include
+)
+target_compile_options(test_xiaozhi_afe_assembly PRIVATE -Wall -Wextra)
+
 enable_testing()
+add_test(NAME xiaozhi_afe_assembly COMMAND test_xiaozhi_afe_assembly)
 add_test(NAME xiaozhi_opus_dec_lifecycle COMMAND test_xiaozhi_opus_dec_lifecycle)
 add_test(NAME xiaozhi_offline_prompt_gate COMMAND test_xiaozhi_offline_prompt_gate)
 add_test(NAME xiaozhi_emotion COMMAND test_xiaozhi_emotion)

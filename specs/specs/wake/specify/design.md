@@ -90,6 +90,6 @@ xiaozhi-esp32-event-xiaozhi/
 
 ## 20261203_wakeword-match-source 唤醒上报文本持久化（D-CHA-20 对端）
 
-- **取向**：服务端唤醒识别匹配集合已统一为 wakenet.json 词表派生（xiaozhi-service F-23⑥/AC-203），设备端上报文本必须与已装载模型对齐——`WakeModelUpdate` 装载成功出口把服务端下发词文本写 NVS（`wake_word_text`），`EmitWakeRequest` 上报经 `ResolveWakeReportText`（持久化值优先 → 默认词文本兜底；拼音映射仅日志展示）解析；等效输入源同口径。切换失败回退不写 NVS（持久化值与实际装载模型保持一致）。
+- **取向**：服务端唤醒识别匹配集合已统一为 wakenet.json 词表派生（xiaozhi-service F-23⑥/AC-205），设备端上报文本必须与已装载模型对齐——`WakeModelUpdate` 装载成功出口把服务端下发词文本写 NVS（`wake_word_text`），`EmitWakeRequest` 上报经 `ResolveWakeReportText`（持久化值优先 → 默认词文本兜底；拼音映射仅日志展示）解析；等效输入源同口径。切换失败回退不写 NVS（持久化值与实际装载模型保持一致）。
 - **不可动契约**：`listen.detect` 帧格式零变更；`WakeDevice` 抽象与 `SetWakeWordModel` 签名零变更（持久化在 app 层 `WakeModelUpdate` 出口完成，不入板级）。
 - D-CHA-20 状态 `pending-impl-sync` · 方向 跨组件设计缺口回流→设计 · 变更项：新增本节（NVS 键 / 写入口 / 读出口与解析纯函数 / 测试落点，符号真源见 api §「20261203_wakeword-match-source」） · 原因：对端 server 匹配集合真源统一后，非默认词上报拼音词名必不匹配 · 关联 AC-34 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-7（F-CHA-10）。

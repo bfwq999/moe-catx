@@ -486,13 +486,31 @@ xiaozhi-esp32-event-xiaozhi/
 - 归因：属纯 Bug 修复暴露的既有 AC 未显式约束的并发边界（I-8.1 须回五件套追加 AC），非规范漏洞；按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。
 - 裁定状态（2026-12-01 用户「A + 推荐X，按此执行」）：DEC-13＝X 已回流 §3.20 解码器生命周期互斥段并核验到位。
 
-## 3.21 唤醒词文本识别匹配集合统一（方案之纲，20261203_wakeword-match-source）
+## 3.21 会话上行关闭 AEC/NS（方案之纲，20261203_disable-aec）
+
+- **基线门禁（本轮核对）**：已读 `xiaozhi-esp32-embedded2/AGENTS.md` 与宿主工程根 `AGENTS.md`；无「跨工程基线」小节，只核工程特有条款，不阻塞、不新建独立宪法文件。本需求不涉及实体/字段/视图/字典/菜单、零 DDL、零 vp-config、零运行时第三方依赖。
+- **总体取向（结论 + 理由）**：`AfeAudioEngine::Init`（`main/audio/afe_audio_engine.cc`）装配段把 AEC 与 NS 以**关闭常量**承载——`kAecEnabled=false`、`kNsEnabled=false`，`cfg->aec_init = kAecEnabled && has_reference`（恒 false）、`cfg->ns_init = kNsEnabled`（恒 false），不再随 `has_reference` 开启；vadnet（VAD）、60ms 组帧、feed/fetch 任务链全部保留。理由：① 真机诊断实证非线性压制削近端弱音节（"请关机"→"关"，mic 峰值 19456 → AFE 输出 1200~3000 的历史同源证据）；② moe 板软件参考时延校准 64/80ms 跳变、对齐不稳，AEC 有效性前提不成立；③ 老固件探索实证其运行期上行期 `disable_aec` + `ns_init=false` 直通不丢字；④ 20261128 半双工回退后聆听期无回声可消，AEC 只剩副作用。
+- **改动面（最小化）**：仅 `afe_audio_engine.cc` 装配段两处布尔 + 常量定义与中文注释（记录裁定与老固件对齐依据）；`agc_init` 维持 false 不动；`AEC_MODE_FD_LOW_COST` 等死代码随 aec_init=false 不再生效（保留代码结构便于回退，仅布尔翻转即恢复）。
+- **零改动声明**：参考通道软件回环（Write 存环 + Read 取延迟样本 + `CalibrateRefDelay` 时延校准）、`LastEchoCorrPeak()` 互相关诊断（AC-165 信号，后续 wake 回声防御复用）、wake 裸麦通路（`moe_wake.cc` 降混取 ch0）、播报期增益降档（`mic_gain_gate` AC-26）、喇叭播放路径（`codec Write` → ES8311 → PA）、服务端/移动端/协议帧——全部零改动。QEMU 板 AFE 装配同参数（其无回声场景，行为不变）。
+- **行为影响评估**：播报期回声不再被 AFE 消除——但播报期上行已暂停（AC-170/172 半双工），服务端不受影响；music 播放态 AFE 打断通路在回声下误触发风险回归（真机注意项，本期登记不处理——music 态 AFE wakenet 通路的回声防御属后续独立需求）。
+- **Project Structure（本需求落点）**：
+  ```
+  xiaozhi-esp32-embedded2/
+  ├── main/audio/afe_audio_engine.cc   # Init 装配段：kAecEnabled/kNsEnabled 常量 + 布尔接线 + 裁定注释
+  └── test/audio/                      # host 纯逻辑用例（AC-203 装配参数 / AC-204 零回归）
+  ```
+- **复杂度/自研举证**：纯配置布尔翻转，零新增机制、零第三方依赖、零自研；回退方式＝两常量翻回 true。
+- D-CHA-32 状态 `done` · 方向 需求→设计 同步 · 变更项：新增 §3.21（AFE 装配 AEC/NS 关闭常量方案：改动面、零改动声明、行为影响评估） · 原因：用户裁定「彻底关掉 AEC」+「含 NS 一并关闭」（老固件直通实证对齐） · 关联 AC-203、AC-204 · batchId `20261203_disable-aec-01` · 对端需求份回写：`spec.md` F-CHA-23。
+
+## 3.22 唤醒词文本识别匹配集合统一（方案之纲，20261203_wakeword-match-source）
+
+> 编号顺延说明（2026-12-03 合并主干后）：本轮与并行需求 `20261203_disable-aec` 同日落盘、撞用 AC-203/204、D-CHA-32、§3.21 等编号；合并时主干需求保留原编号，本轮整体顺延为 AC-205/206、D-CHA-33、§3.22（需求份 F-CHA-24、集成点 IP-32/IT-32、TC-CHA-27 同步顺延）。
 
 - **基线门禁（本轮核对）**：已读 `xiaozhi-esp32-server/AGENTS.md`（配置驱动 / 异步优先 / loguru 统一日志 / DDL 前向-only）与宿主工程根 `AGENTS.md`；按 I-5，无「跨工程基线」小节时只核工程特有条款、不阻塞。本需求零 DDL、零 vp-config、零第三方依赖、零协议帧变更。
-- **总体取向（结论 + 理由）**：服务端唤醒词文本匹配集合改由**动态真源派生**——`core/wake_words.py` 新增 `all_texts()`（清单词文本集合），`listenMessageHandler`（detect 受理判定）与 `helloHandle`（唤醒词回复缓存判定）两处消费点统一替换；静态配置键 `wakeup_words`（config.yaml 模板与 `data/.config.yaml`）废止删除。理由：① 动态词表（wakenet.json）已是唯一真源，静态键是第二份会漂移的事实源（9 词仅 3 词重合）；② 集合派生零成本、词表演进重启生效口径与清单模块既有约定一致；③ 判定语义收敛——任何清单词文本命中即唤醒，未命中走对话，与 F-13 分档逻辑正交。
-- **影响面收敛**：`core/wake_words.py`（新增 `all_texts()`，纯派生、读既有模块级单例）、`core/handle/textHandler/listenMessageHandler.py`（`conn.config.get("wakeup_words") or []` 替换为派生集合）、`core/handle/helloHandle.py`（同口径替换）、`config.yaml` / `data/.config.yaml`（`wakeup_words` 段废止）、`tests/`（唤醒相关用例的词文本来源适配）；不改协议帧、不改 F-13 分档、不新增 provider/端点。
+- **总体取向（结论 + 理由）**：服务端唤醒词文本匹配集合改由**动态真源派生**——`core/wake_words.py` 模块级常量 `WAKE_WORD_TEXTS`（清单词文本集合），`listenMessageHandler`（detect 受理判定）与 `helloHandle`（唤醒词回复缓存判定）两处消费点统一替换；静态配置键 `wakeup_words`（config.yaml 模板与 `data/.config.yaml`）废止删除。理由：① 动态词表（wakenet.json）已是唯一真源，静态键是第二份会漂移的事实源（9 词仅 3 词重合）；② 集合派生零成本、词表演进重启生效口径与清单模块既有约定一致；③ 判定语义收敛——任何清单词文本命中即唤醒，未命中走对话，与 F-13 分档逻辑正交。
+- **影响面收敛**：`core/wake_words.py`（新增 `WAKE_WORD_TEXTS`，纯派生、读既有模块级单例）、`core/handle/textHandler/listenMessageHandler.py`（`conn.config.get("wakeup_words") or []` 替换为派生集合）、`core/handle/helloHandle.py`（同口径替换）、`config.yaml` / `data/.config.yaml`（`wakeup_words` 段废止）、`tests/`（唤醒相关用例的词文本来源适配）；不改协议帧、不改 F-13 分档、不新增 provider/端点。
 - **边界与兜底**：清单真源 `wakenet.json` 缺失/损坏时 `core/wake_words.py` 模块既有内置兜底清单生效 ⇒ 派生集合恒非空，原「键缺失回退空列表」防御分支随静态键废止一并移除；判定输入仍经 `remove_punctuation_and_length` 归一，口径不变。
 - **设备端对端（跨组件，机制归 `specs/specs/wake/` F-7/AC-34）**：设备把服务端下发词文本（WS `wake_word` 帧 `text` / OTA `wake_word_text`）在**装载成功后**持久化 NVS；唤醒上报 `listen.detect.text` 一律携带当前装载模型的词文本（缺省回退默认词文本；原始词值仅经 `WakeWordDisplayText` 做日志展示）；等效输入源（按键/控制台 wake）同口径上报当前词文本。服务端匹配集合已含全部清单词文本 ⇒ 非 default 词端到端闭环。
 - **不可动契约**：`listen.detect` / `listen start/stop` / `tts start/stop` / abort 帧格式零变更；F-13 分档判定（`was_speaking` 快照 / 间隔阈值 / 双路径互斥）零改动；`GET /xiaozhi/wake-words`、bind/update、OTA 三键、WS 热更新帧契约零改动。
 - **复杂度/自研举证**：纯服务端判定来源替换 + 固件纯逻辑扩展，零新增第三方、零新基础设施、零 DDL。
-- D-CHA-32 状态 `pending-impl-sync` · 方向 设计缺口回流→设计 · 变更项：新增 §3.21（匹配集合真源统一：`all_texts()` 派生 + 两消费点替换 + 静态键废止 + 设备端上报文本持久化对端口径） · 原因：动态词表落地后服务端识别路径漏改、清单漂移致非默认词唤醒误进大模型；用户拍板口径 A + 固件段一并做 · 关联 AC-203、AC-204 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-23（F-CHA-23）。
+- D-CHA-33 状态 `pending-impl-sync` · 方向 设计缺口回流→设计 · 变更项：新增 §3.22（匹配集合真源统一：`WAKE_WORD_TEXTS` 派生 + 两消费点替换 + 静态键废止 + 设备端上报文本持久化对端口径） · 原因：动态词表落地后服务端识别路径漏改、清单漂移致非默认词唤醒误进大模型；用户拍板口径 A + 固件段一并做 · 关联 AC-205、AC-206 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-23（F-CHA-24）。
