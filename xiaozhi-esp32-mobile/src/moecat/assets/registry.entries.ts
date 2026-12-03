@@ -62,3 +62,8 @@ import meAvatarImage from '../../assets/images/me/avatar.png';
 
 registerAsset({ id: 'me.avatar', source: meAvatarImage, owner: '20261102_moecat-me' });
 registerAsset({ id: 'about.appIcon', source: meAvatarImage, owner: '20261102_moecat-me' });
+
+// —— 我的设备屏头像（归属 20261202_device-info-align；DEC-2 专属登记项，不复用 home.hero）——
+// 与原型 DeviceInfo.dc.html 的 ai-hero 同源，按设备域 id 单点登记、零硬编码路径。
+import deviceAvatarImage from '../../assets/images/ai/ai-hero.jpg';
+registerAsset({ id: 'device.info.avatar', source: deviceAvatarImage, owner: '20261202_device-info-align' });

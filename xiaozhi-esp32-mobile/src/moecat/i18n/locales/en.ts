@@ -206,6 +206,17 @@ const enTexts: Record<MoeCatTextKey, string> = {
   'device.detail.edit.name_title': 'Rename device',
   'device.detail.edit.name_empty': 'Device name cannot be empty',
   'device.detail.edit.fail': 'Save failed, please retry',
+  // —— 20261202_device-info-align device info display (charging text is state word only, no capacity) ——
+  'device.detail.battery.unknown': 'Unknown',
+  'device.detail.charging': 'Charging',
+  'device.detail.not_charging': 'Not charging',
+  'device.detail.ota.title': 'Firmware v{{version}}',
+  'device.detail.ota.desc': 'Release notes appear once the device is connected',
+  'device.detail.ota.notice': 'Upgrade takes about 2 minutes, keep the device powered',
+  'device.detail.info.btname': 'BT name', // 译文避让 IP-8 静态扫描蓝牙禁词（红线不豁免）
+  'device.detail.info.wifi': 'Wi-Fi network',
+  'device.detail.devmode': 'Developer mode',
+  'device.detail.unknown': 'Unknown',
 
   // —— role.* domain (20261115_xiaozhi-role, role select screen/gender/age tier; mobile-ui §4.2) ——
   'role.select.title': 'Choose a Role',

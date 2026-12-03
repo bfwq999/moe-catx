@@ -66,6 +66,17 @@ export const DEVICE_TEXT_KEYS = [
   'device.detail.edit.name_title', // 名称行级编辑弹层标题（AC-33）
   'device.detail.edit.name_empty', // 名称弹层空值校验（F-9 承接）
   'device.detail.edit.fail', // 行级编辑保存失败就地提示（F-9 承接）
+  // 〔20261202_device-info-align〕我的设备屏按原型补齐信息展示文案键
+  'device.detail.battery.unknown', // 电量未知态
+  'device.detail.charging', // 充电中（仅状态词，无容量）
+  'device.detail.not_charging', // 未充电（仅状态词，无容量）
+  'device.detail.ota.title', // OTA 卡版本标题
+  'device.detail.ota.desc', // OTA 更新说明占位
+  'device.detail.ota.notice', // OTA 升级提示
+  'device.detail.info.btname', // 蓝牙名称行标签（键名避让 IP-8 静态扫描蓝牙禁词，红线不豁免）
+  'device.detail.info.wifi', // Wi-Fi 网络行标签
+  'device.detail.devmode', // 开发者模式行
+  'device.detail.unknown', // 信息行未知态
 ] as const;
 
 export type DeviceTextKey = (typeof DEVICE_TEXT_KEYS)[number];

@@ -207,6 +207,17 @@ const zhTexts: Record<MoeCatTextKey, string> = {
   'device.detail.edit.name_title': '修改名称',
   'device.detail.edit.name_empty': '设备名称不能为空',
   'device.detail.edit.fail': '保存失败，请重试',
+  // —— 20261202_device-info-align 我的设备屏信息展示（充电文本仅状态词，无容量）——
+  'device.detail.battery.unknown': '未知',
+  'device.detail.charging': '充电中',
+  'device.detail.not_charging': '未充电',
+  'device.detail.ota.title': '固件 v{{version}}',
+  'device.detail.ota.desc': '更新说明将在连接设备后显示',
+  'device.detail.ota.notice': '升级约 2 分钟，期间请保持设备通电',
+  'device.detail.info.btname': '蓝牙名称',
+  'device.detail.info.wifi': 'Wi-Fi 网络',
+  'device.detail.devmode': '开发者模式',
+  'device.detail.unknown': '未知',
 
   // —— role.* 域（归属 20261115_xiaozhi-role，角色选择屏/性别/年龄档；mobile-ui §4.2）——
   'role.select.title': '选择角色',

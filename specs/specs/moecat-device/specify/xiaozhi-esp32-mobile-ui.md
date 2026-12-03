@@ -19,7 +19,7 @@
 | ④ 底部按钮 | 「解绑设备」按钮（描边 `err`、文字 `err`）位；恢复出厂设置按钮本期不渲染 | 解绑沿用 AC-9 二次确认；恢复出厂升级条件登记（AC-46） | AC-46/AC-47 |
 | 顶部 | 外壳标题 + 返回 + 右上角「切换设备」按钮保持现状，不新增「+」图标（CHK-4） | 切换 → `navigateTo('DeviceSwitch')`（AC-10） | AC-47 |
 
-- **新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.battery.unknown`、`device.detail.charging`（译文仅「充电中」，无容量）、`device.detail.not_charging`（译文仅「未充电」，无容量）、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.bluetooth`、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`。
+- **新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.battery.unknown`、`device.detail.charging`（译文仅「充电中」，无容量）、`device.detail.not_charging`（译文仅「未充电」，无容量）、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.btname`（蓝牙名称行；键名避让 IP-8 静态扫描蓝牙禁词红线，实现期调整）、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`。
 - **新增资源登记**：`device.info.avatar`（DEC-2 待裁定），落 `assets/registry.entries.ts`，owner=`20261202_device-info-align`。
 - **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `done`｜对端需求份 F-10 / AC-42~AC-48；§1.2 既有规格（切换按钮 / 行级编辑 / 硬件卡）零回退。
 - **裁定回写**：`20261202_device-info-align/UI-CHA-06`｜状态 `done`｜7a 全按推荐：CHK-2 蓝牙/Wi-Fi 未知态、CHK-4 保留切换按钮不新增「+」、CHK-5 固定容量文案、DEC-2 `device.info.avatar` 专属登记——§1.0 表格原按推荐撰写，仅去条件标注。

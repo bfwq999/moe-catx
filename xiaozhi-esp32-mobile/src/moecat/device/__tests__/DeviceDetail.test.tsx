@@ -387,6 +387,149 @@ describe('AC-33 名称行级编辑（20261119_inline-edit：弹层回显 → 确
   });
 });
 
+// —— 20261202_device-info-align 我的设备屏信息展示对齐原型（F-10 / AC-42~AC-48）——
+/** 按 testID 找 host 节点的文本值 */
+function valueOf(tree: any, testID: string): string {
+  const node = tree.root.find((n: any) => n.props?.testID === testID);
+  return node ? (node.props.children ?? '') : '';
+}
+
+describe('AC-42 设备卡电量/在线/充电（仅状态词，无容量）', () => {
+  it('AC-42 注入电量66/在线/未充电 → 进度条66%、66%、在线、未充电（无容量字样）', async () => {
+    mockHardwareState.current = { battery: 66, online: true, charging: false };
+    const tree = await renderDetail();
+    const texts = textsOf(tree);
+    expect(texts).toContain('66%');
+    expect(texts).not.toContain('2000mAh'); // CHK-5 用户纠偏：充电文本无容量
+    expect(texts).not.toContain('mAh');
+    const bar = tree.root.find((n: any) => n.props?.testID === 'device-detail-battery-bar');
+    expect(bar).toBeTruthy();
+    expect(String(bar.props.accessibilityValue?.now ?? '')).toContain('66');
+  });
+
+  it('AC-42 充电 true → 文本「充电中」；电量 0/100 边界正确；非数值→未知态', async () => {
+    mockHardwareState.current = { battery: 100, charging: true, online: false };
+    let tree = await renderDetail();
+    expect(textsOf(tree)).toContain('充电中');
+    expect(textsOf(tree)).toContain('100%');
+    mockHardwareState.current = { battery: -5, charging: false, online: false };
+    tree = await renderDetail();
+    expect(textsOf(tree)).toContain('未知');
+    expect(textsOf(tree)).not.toContain('-5%');
+    mockHardwareState.current = { battery: NaN, online: false };
+    tree = await renderDetail();
+    expect(textsOf(tree)).toContain('未知');
+  });
+
+  it('AC-42 分区无字段 → 三字段未知态，不白屏', async () => {
+    const tree = await renderDetail();
+    expect(textsOf(tree)).toContain('未知');
+    expect(tree.root.findByProps({ testID: 'device-detail-screen' })).toBeTruthy();
+  });
+});
+
+describe('AC-43 头像资源登记', () => {
+  it('AC-43 设备卡呈现一枚头像 Image，且无硬编码路径', async () => {
+    const tree = await renderDetail();
+    const avatar = tree.root.find((n: any) => n.props?.testID === 'device-detail-avatar');
+    expect(avatar).toBeTruthy();
+    expect(avatar.props.source).toBeTruthy(); // 经 asset() 取登记资源，非空占位
+  });
+});
+
+describe('AC-44 信息卡七行行序与字段映射', () => {
+  it('AC-44 七行固定行序；型号/固件取分区、ID 取台账；蓝牙/Wi-Fi 未知态不写死', async () => {
+    mockHardwareState.current = { model: 'MoeCat X1', version: '1.2.0' };
+    const tree = await renderDetail();
+    const card = tree.root.find((n: any) => n.props?.testID === 'device-detail-info-card');
+    expect(card).toBeTruthy();
+    const labels: string[] = [];
+    const walk = (node: any): void => {
+      if (!node) return;
+      if (typeof node === 'string') {
+        labels.push(node);
+        return;
+      }
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+        return;
+      }
+      if (typeof node.props?.children === 'string') labels.push(node.props.children);
+      (node.children ?? []).forEach(walk);
+    };
+    walk(card);
+    const expected = ['名称', '蓝牙名称', 'Wi-Fi 网络', '型号', '固件版本', 'ID', '开发者模式'];
+    let last = -1;
+    for (const key of expected) {
+      const idx = labels.indexOf(key);
+      expect(idx).toBeGreaterThan(last); // 行序固定
+      last = idx;
+    }
+    expect(textsOf(tree)).toContain('MoeCat X1');
+    expect(textsOf(tree)).toContain('1.2.0');
+    expect(textsOf(tree)).not.toContain('Moe-Cat X'); // 不写死演示值
+    expect(textsOf(tree)).not.toContain('Home_2.4G');
+  });
+
+  it('AC-44 点开发者模式行 → navigateTo(DevMode)', async () => {
+    const tree = await renderDetail();
+    press(tree, 'device-detail-devmode');
+    expect(mockNavigateTo).toHaveBeenCalledWith('DevMode');
+  });
+});
+
+describe('AC-45 OTA 卡信息呈现、无升级入口', () => {
+  it('AC-45 OTA 卡呈现版本/说明/提示，渲染树无「立即升级」按钮与进度节点', async () => {
+    mockHardwareState.current = { version: '1.2.0' };
+    const tree = await renderDetail();
+    expect(tree.root.findByProps({ testID: 'device-detail-ota' })).toBeTruthy();
+    expect(textsOf(tree)).toContain('固件 v1.2.0');
+    expect(
+      tree.root.findAll((n: any) => String(n.props?.testID ?? '').includes('ota-upgrade')).length,
+    ).toBe(0);
+  });
+});
+
+describe('AC-46 无恢复出厂入口', () => {
+  it('AC-46 渲染树无恢复出厂按钮；解绑按钮仍在', async () => {
+    const tree = await renderDetail();
+    expect(
+      tree.root.findAll((n: any) => String(n.props?.testID ?? '').includes('factory')).length,
+    ).toBe(0);
+    expect(tree.root.findByProps({ testID: 'device-detail-unbind' })).toBeTruthy();
+  });
+});
+
+describe('AC-47 既有交互零回退', () => {
+  it('AC-47 切换/名称编辑/解绑入口在新增四块后仍存在且可点', async () => {
+    const tree = await renderDetail();
+    for (const id of ['device-detail-switch', 'device-detail-edit-name', 'device-detail-unbind']) {
+      const node = tree.root.find((n: any) => n.props?.testID === id);
+      expect(node).toBeTruthy();
+      expect(typeof node.props.onPress).toBe('function');
+    }
+  });
+});
+
+describe('AC-48 零字面量', () => {
+  it('AC-48 新增文案键齐备：zh/en 均有对应译文（未知/充电中/未充电/OTA/信息行）', () => {
+    const { localeValue } = require('../../i18n/locales/register');
+    for (const key of [
+      'device.detail.battery.unknown',
+      'device.detail.charging',
+      'device.detail.not_charging',
+      'device.detail.ota.title',
+      'device.detail.info.btname',
+      'device.detail.info.wifi',
+      'device.detail.devmode',
+      'device.detail.unknown',
+    ]) {
+      expect(localeValue('zh', key)).toBeTruthy();
+      expect(localeValue('en', key)).toBeTruthy();
+    }
+  });
+});
+
 describe('「角色」只读展示行（20261115_xiaozhi-role 旁路 / 20261117 改只读）', () => {
   it('服务端真相 roleId + 清单映射 → 角色名回显；无绑定显示未设置', async () => {
     mockListRoles.mockResolvedValue({

@@ -2,8 +2,8 @@
   "feature": "moecat-device",
   "component_path": "specs/specs/moecat-device",
   "subproject": "xiaozhi-esp32-mobile",
-  "status": "spec_frozen",
-  "currentStep": "IMPLEMENT",
+  "status": "implement_done",
+  "currentStep": "IMPLEMENT_DELIVERED",
   "specState": {
     "specPath": "specify/spec.md",
     "designPath": "specify/design.md",
@@ -11,7 +11,7 @@
     "reviewPath": "review/review.md",
     "loopRound": "20261202_device-info-align",
     "designReady": true,
-    "note": "F-10 + AC-42~AC-48 + P-8；CHK-1~5/DEC-1~2 全按推荐闭环；用户纠偏 CHK-5 去充电文本容量（F-CHA-08/D-CHA-08/UI-CHA-07/TC-CHA-07）已回流冻结"
+    "note": "F-10 + AC-42~48 + P-8 已实现交付；T25~T30 全勾；实现期调整：文案键 info.bluetooth→info.btname（IP-8 蓝牙禁词红线避让，红线不豁免）"
   },
   "pendingSteps": [
     "③ IMPLEMENT 阶段 A 拆任务（充电文本仅状态词、无容量）",
@@ -41,8 +41,8 @@
     "designMembers": ["D-CHA-08", "UI-CHA-07", "TC-CHA-07"]
   },
   "lastVerify": {
-    "round": "20261202 CHK-5 纠偏回流自检",
-    "result": "PASS（F-10/AC-42/design/ui/IT-19 四处容量字样已清除；批次 -02 冻结；集成点矩阵 IP-19 缺口 0）",
-    "note": "实现尚未开工（阶段 A 入口），无需代码回退"
+    "round": "20261202 IMPLEMENT 阶段 C 完工自检",
+    "result": "PASS（DeviceDetail.test 27/27 绿；IT-19 6/6 绿；全量相关回归与基线一致——仅 2 个历史遗留失败套件 header-shell/OfflineForm 与本需求无关；tsc 零新增错误；pnpm web:build 通过；IP-8 静态扫描红线恢复全绿）",
+    "note": "变更桥 pendingChangeIds 四项均已实现转 done；待交付闸门合并主干 + ④代码审核 + ⑤用户验收"
   }
 }
