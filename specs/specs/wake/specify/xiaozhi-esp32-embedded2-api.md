@@ -188,3 +188,10 @@ GiveOfflineFeedback ─► ShowEmote("<name>") ─► EmoteView::ShowEmote ─�
 - `App::DetectionEnabledFor(framework::MainState state)` 开集合增「`kAiChatting` 中的 TTS 播报二级态」——`main/application.cc` 需在状态迁移的二级态变更处理中同步调用 `SyncDetection(true)`；其余会话子态（聆听/思考/绑定/配网/OTA/睡眠）仍关（AC-16 零改动）。
 - `App::EmitWakeRequest` 播报期命中语义回退为与待机唤醒一致：`abort(wake_word_detected)` + 本地反馈 `GiveLocalAck` + `listen.detect` 上报 + 经状态机重走 `StartChat`（20261125 的「不重走/不反馈」barge-in 语义作废）。
 - 可观测锚点：播报态迁移日志 `[wake] detection=on`、命中日志 `[wake] detected`。
+
+## 20261203_wakeword-match-source 符号真源（唤醒上报文本持久化与映射）
+
+- **NVS 键**：`wake_word_text`（String；framework `Storage::nvs()` 承载；空串不写、缺失/为空 ⇒ 未持久化态）。
+- **写入口**：`app::WakeModelUpdate::RunOnce` 装载成功出口（`SwitchTo` 成功后）写 NVS＝服务端下发 `text`（OTA `wake_word_text` / WS `wake_word` 帧 `text` 同源）；失败回退分支不写。
+- **读出口与解析**：`app::ResolveWakeReportText(persisted, raw)`（header-only 纯逻辑，与 `WakeWordDisplayText` 同文件 `main/xiaozhi/include/wake_word_display.h`）——`persisted` 非空取之；否则 `WakeWordDisplayText(raw)` 拼音映射兜底；`App::EmitWakeRequest` 上报与暂存统一取本函数产物（等效输入源按键/控制台 wake 同口径）。
+- **测试落点**：host `test/xiaozhi/test_wake_word_report.cc`（ctest：持久化优先 / 映射兜底 / 默认词一致性 / 空串不持久化）；三板构建回归。

@@ -279,3 +279,18 @@
 - API-CHA-11（20261129_single-asr-turn-end/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 需求→设计 · 变更项：新增 §1.18（五段处理逻辑：ASR 产文本/语义判定/撤回续喂/直送提交/失败路径；provider 无关统一链路、云端 S2S 排除；零对外接口、协议帧零变更） · 原因：用户要求流式输出文本直接喂 EOU、说完直送大模型、不要双模型；DEC-1/DEC-2 裁定原 provider 保留但路径统一、云端流式同链路、S2S 暂不处理 · 关联 AC-182~188 · batchId `20261129_single-asr-turn-end-01` · 对端需求份回写：`spec.md` F-CHA-15。
 - API-CHA-12（20261129_single-asr-turn-end/全闭环裁定回写 · 状态 `pending-impl-sync`） · 方向 澄清/决策回写→设计 · 变更项：CHK-1/CHK-2 定稿「直送文本取判停当刻最新累计文本、与 EOU 同源；判停用原始文本、送大模型走既有说话人封装」已在 §1.18「直送提交」段落落定无需改写；契约冻结 · 原因：用户 2026-11-29「确认」＝6 条 CHK/DEC 全闭环 · 关联 AC-183、AC-94 · batchId `20261129_single-asr-turn-end-01` · 对端需求份回写：`spec.md` F-CHA-16。
 - API-CHA-13（20261129_nonstream-eou-fallback/用户纠偏回流 · 状态 `pending-impl-sync`） · 方向 用户纠偏→设计 · 变更项：§1.18 用途/输入/处理逻辑①收窄为具备 `current_text()` 的流式 provider，非流式退化既有 VAD 静音阈值 → `handle_voice_stop` → `speech_to_text` → `startToChat`，不调 `recognize()`；协议帧/端点零变更 · 原因：qwen3_asr_flash 实测 `AttributeError: recognize` 触发 EOU 降级与二次识别，用户裁定「不支持流式的退化到通过停顿阈值上传就行」 · 关联 AC-182、AC-189 · batchId `20261129_nonstream-eou-fallback-01` · 对端需求份回写：`spec.md` F-CHA-17。
+
+## 20261203_wakeword-match-source 接口设计增量（SPEC 回流 · 用户已裁定）
+
+### §1.19 唤醒词文本识别匹配集合（内部契约，非对外接口）  [覆盖 AC-203、AC-204]  [稳定性：协议帧/端点零变更，判定集合来源变更]
+
+- 用途：服务端判定 `listen.detect` 上报文本（去标点归一后）是否为唤醒词——命中走既有唤醒受理（F-13 分档），未命中走普通对话链路。
+- 输入（内部）：detect 归一文本；匹配集合＝`core/wake_words.py` 词文本集合（`all_texts()`，由 `data/wakenet/wakenet.json` 词表派生，随词表演进重启生效）。
+- 处理逻辑（三段）：
+  1. **集合派生**：`core/wake_words.py` 模块级词表单例派生词文本集合；清单真源缺失/损坏时模块既有内置兜底清单生效 ⇒ 集合恒非空。
+  2. **命中判定**：归一文本（既有 `remove_punctuation_and_length` 口径不变）`in` 集合。
+  3. **分流**：命中 ⇒ 既有唤醒受理（`helloHandle` 缓存回复 / `listenMessageHandler` F-13 分档，两消费点**同集合**）；未命中 ⇒ 既有对话链路。
+- 边界与废止：静态 config 键 `wakeup_words` 废止——`config.yaml` 模板与 `data/.config.yaml` 删除该段、运行时代码读取点清零（原「键缺失回退空列表」防御随之移除）；`GET /xiaozhi/wake-words`、bind/update、OTA 三键、WS 热更新帧契约零改动。
+- 变更记录：`20261203_wakeword-match-source` 新增 §1.19（识别匹配集合内部契约，协议帧/端点零变更）（API-CHA-15）。
+
+- API-CHA-15（20261203_wakeword-match-source/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 设计缺口回流→设计 · 变更项：新增 §1.19（三段处理逻辑：集合派生/命中判定/双消费点同集合；静态键废止声明） · 原因：动态词表落地后识别路径漏改、静态清单漂移（动态 9 词仅 3 词重合，非默认词唤醒误进大模型）；用户拍板口径 A（唯一真源）+ 固件段一并做 · 关联 AC-203、AC-204 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-23（F-CHA-23）。

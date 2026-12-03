@@ -37,6 +37,7 @@
 | IP-28 | abort 受理点 `was_speaking` 快照 ↔ `listen.detect` 分档判定 ↔ 实时 TTS"我在"/大模型招呼双路径 ↔ 播后续听（服务端内部链路 + 既有下行续听） | abort 清 speaking 前写快照 → detect 读快照 + 按上次交互间隔分档 → 非久别（含播放中打断）走实时"我在"（零 LLM/零 wav）、久别走大模型简短招呼 → `tts stop` 后既有 `listen start(auto)` 续听（F-11）；两路径调用和恒 1 | 本轮新增（20261129_wake-response-policy）：pytest（替身 LLM/TTS 合成队列，不联网、不起服务、不占 8000/8003/8013）；设备端/移动端零改动 | IT-28 |
 | IP-29 | 离线唤起分支（C 轴 `kCloudDown`+`OpenSession()` 失败）↔ 本地 PCM 播报端口 ↔ 独立 10s 定时器 ↔ 既有 `kXiaozhiIdleTimeout` 回钟表链路（设备端内部链路） | 失效分支播本地预置语音（结束后装 10s 一次性定时器）→ 到点 `StopChat()`+投既有空闲超时事件 → 状态机 `kAiChatting→kClock`+AppManager `Resume(clock)`；播报与 TTS 互斥、打断/退出取消定时器 | 本轮新增（20261130_offline-wake-prompt）：host 纯逻辑（定时器装载口径/互斥门控）+ QEMU 离线场景运行级条件项（`SKIPPED(env)` 不判 FAIL）；server/mobile 零改动 | IT-29 |
 | IP-30 | 离线提示任务重启 / 服务端 TTS 交错 ↔ OPUS 解码器生命周期（设备端内部链路，bugfix 回归锁） | 重复唤起：旧播报任务先确认退出（`offline_hint_exited_`）再拉新任务、`offline_decoder_` 不被跨任务 close 置空；会话解码器 `ReopenDecoder`/`OpenAudioCodec` 与 `DecodePacketToPlayback` decode 同一互斥串行；两场景日志零 `handle(0)` | 本轮新增（20261201_opus-dec-lifecycle）：host 纯逻辑（等待旧任务退出 + 锁内检查-调用原子性）+ QEMU 交错场景日志断言；server/mobile 零改动 | IT-30 |
+| IP-31 | 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/普通对话分流（跨设备端与服务端） | 设备按当前装载模型上报词文本（wake 组件 AC-34：装载成功持久化 NVS、上报取持久化值）→ 服务端以 `core/wake_words.py`（wakenet.json 词表）派生集合匹配（AC-203）→ 命中走唤醒受理（不调大模型）、未命中走对话 | 本轮新增（20261203_wakeword-match-source）：server pytest（替身 LLM/TTS，不联网不占 8000/8003/8013）+ embedded2 host 纯逻辑（上报文本解析）；QEMU 端到端为运行级条件项 | IT-31 |
 
 ### IP-1 hello 协商与会话就绪 ｜ P1 ｜ 静态断言（已覆盖）
 - 链路：消息通道连接就绪 → 协议层自动组包发起协商 → 解析回应 → 就绪/回落三态投递；协商超时 ⇒ 回落 ｜ [→ 20260922_xiaozhi-service / 20261020_transport hello 移交]
@@ -389,3 +390,17 @@
   - `xiaozhi-esp32-embedded2/test/xiaozhi/test_opus_dec_lifecycle.cc`：host 纯逻辑 6 用例（AC-202 ① 重启等待门控 / ② 句柄收敛任务栈 / ③ 同锁守卫），CMake `xiaozhi_opus_dec_lifecycle` 注册；实测 xiaozhi 模块 11/11 PASS（含本组 + offline_prompt_gate）。
   - `xiaozhi-esp32-embedded2/test/boot/run_offline_prompt_e2e.sh`：QEMU 交错场景（REPL 5598，连续两次 wake）断言④零 handle(0)；本环境 2026-12-02 设备未绑定（ws_token 空）wake 未进离线分支，按 `SKIPPED(env)`（同 IP-29）不虚报 FAIL。
 - 变更记录：TC-CHA-25（`20261201_opus-dec-lifecycle` · 状态 `done`） · 方向 缺陷修复→设计 · 变更项：新增 IP-30/IT-30（5 组断言）与矩阵行 · 原因：真机 `handle(0)` 竞态复盘，既有 IT-29 单线程时序踩不到并发窗口 · 关联 AC-199、AC-202 · batchId `20261201_opus-dec-lifecycle-01` · 对端回写：`spec.md` F-CHA-22、`design.md` D-CHA-31、`xiaozhi-esp32-embedded2-api.md` API-CHA-18。
+
+## 20261203_wakeword-match-source 集成点增量（SPEC 出口冻结）
+
+> 缺口 0：本需求新增跨单元集成点为 IP-31（设备上报文本 ↔ 服务端匹配集合 ↔ 分流）；匹配集合派生为服务端内部链路（pytest 单测档覆盖），设备端上报文本解析为 wake 组件 host 纯逻辑档，无其它跨设备集成点。
+
+### IP-31 设备唤醒上报文本 ↔ 服务端词文本匹配集合 ↔ 唤醒受理/对话分流 ｜ P1 ｜ server pytest + embedded2 host 纯逻辑【跨组件闭环档】｜ [← 20261203_wakeword-match-source]
+
+- 链路：设备唤醒 → `listen.detect{text=<当前装载模型词文本>}` 上报（wake AC-34）→ 服务端归一后匹配 `core/wake_words.py` 派生集合（AC-203）→ 命中 ⇒ 既有唤醒受理（F-13 分档、零 LLM 路径按档生效）/ 未命中 ⇒ 既有对话链路 ｜ [← 20261203_wakeword-match-source]
+- 真实依赖：真实 `ListenTextMessageHandler.handle` 与 `helloHandle.checkWakeupWords` 装配、真实 `core/wake_words.py` 词表派生（wakenet.json 真源）；LLM/TTS 以替身（L1 纪律——不联网、不起服务、不占 8000/8003/8013）。
+- 断言：① 派生集合含 wakenet.json 清单全部词文本且随词表加载（AC-203）② 非默认词文本（如「嗨喵喵」）detect 命中：唤醒受理路径 1、大模型调用 0（AC-204）③ 默认词「你好小智」命中零回归（F-13 派生用例复跑）（AC-204）④ 清单外文本走对话链路（LLM 收到该文本）（AC-204）⑤ 运行时 config `wakeup_words` 读取点静态断言为 0（AC-203）⑥ 设备端上报文本解析纯逻辑：持久化值优先 → 拼音映射兜底 → 空串不持久化（wake AC-34，host 档）——断言 6 组。
+- 为什么单元测试抓不到：匹配集合真源在 `core/wake_words.py` 模块单例、消费点横跨两个 handler，静态清单漂移类缺陷只在「集合来源 vs 判定消费」串起来时可见；设备端持久化-上报链与 server 匹配集合同源性同理。
+- 装配同构声明：走生产 detect 受理调用序列与真实词表派生，不桩掉集合派生与命中判定；仅替换 LLM/TTS 外部调用。
+- 测试类（③ IMPLEMENT 回填）：`xiaozhi-esp32-server/tests/test_wake_word_match_source.py`（断言①~⑤，AC-203/204 带号）+ `xiaozhi-esp32-embedded2/test/xiaozhi/test_wake_word_report.cc`（断言⑥，AC-34 带号）。
+- 变更记录：TC-CHA-26（`20261203_wakeword-match-source`/SPEC 增量日志 · 状态 `pending-impl-sync`） · 方向 设计缺口回流→设计 · 变更项：新增 IP-31/IT-31（6 组断言）与矩阵行 · 原因：动态词表落地后识别路径漏改、静态清单漂移；用户拍板口径 A + 固件段一并做 · 关联 AC-203、AC-204、AC-34（wake） · batchId `20261203_wakeword-match-source-01` · 对端回写：`spec.md` F-CHA-23、`design.md` D-CHA-32、`xiaozhi-esp32-server-api.md` API-CHA-15、wake 组件 F-CHA-10。

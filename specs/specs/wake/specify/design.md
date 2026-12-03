@@ -87,3 +87,9 @@ xiaozhi-esp32-event-xiaozhi/
 
 ## 20261128_speaking-half-duplex-wake 播报态开检测（已裁定冻结，D-CHA-19 对端）
 板级裸麦 `MoeWakeDevice` 在 TTS 播报期保持检测（不经 AEC），复用待机唤醒同一检测器与收敛入口；`DetectionEnabledFor` 开集合扩播报二级态，会话侧播报期不 Read 让位 wake 独占 codec 输入引用；命中走 `EmitWakeRequest` → `abort(wake_word_detected)` + `listen.detect` + 本地反馈 + 重走 StartChat。AFE wakenet 播报期不再承担打断职能（归 xiaozhi-service §3.16 撤销）。20261125 的「唤醒仅打断播报、不重走 StartChat」口径作废。
+
+## 20261203_wakeword-match-source 唤醒上报文本持久化（D-CHA-20 对端）
+
+- **取向**：服务端唤醒识别匹配集合已统一为 wakenet.json 词表派生（xiaozhi-service F-23⑥/AC-203），设备端上报文本必须与已装载模型对齐——`WakeModelUpdate` 装载成功出口把服务端下发词文本写 NVS（`wake_word_text`），`EmitWakeRequest` 上报经 `ResolveWakeReportText`（持久化值优先 → 拼音映射兜底）解析；等效输入源同口径。切换失败回退不写 NVS（持久化值与实际装载模型保持一致）。
+- **不可动契约**：`listen.detect` 帧格式零变更；`WakeDevice` 抽象与 `SetWakeWordModel` 签名零变更（持久化在 app 层 `WakeModelUpdate` 出口完成，不入板级）。
+- D-CHA-20 状态 `pending-impl-sync` · 方向 跨组件设计缺口回流→设计 · 变更项：新增本节（NVS 键 / 写入口 / 读出口与解析纯函数 / 测试落点，符号真源见 api §「20261203_wakeword-match-source」） · 原因：对端 server 匹配集合真源统一后，非默认词上报拼音词名必不匹配 · 关联 AC-34 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-7（F-CHA-10）。

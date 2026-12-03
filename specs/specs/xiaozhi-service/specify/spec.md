@@ -468,7 +468,7 @@ WebSocket 连接建立且会话就绪后，系统须通过小智协议提供的�
 
 绑定设备时可**选择唤醒词**（`wake_word`，取值＝服务端固化清单内的 esp-sr WakeNet 内置唤醒词模型名）：设备 assets 仅出厂预置默认词「你好小智」（wn9l_nihaoxiaozhi_tts3）；所选词经 OTA（开机兜底，恒携带解析结果）与 WS 下行帧（在线热更新）双通道下发，设备本地无该模型时从服务端下载（manifest + 逐文件 sha256 校验）后热装载切换，失败回退默认词（固件装载机制归 `specs/specs/wake/` F-7/AC-30~33）。原 esp-sr MultiNet 称呼命令词链路（`bot_name` 自由文本 + `bot_name_pinyin` + MultiNet 命令词检测）随本需求**整体移除**（20261118_wakenet-switch 用户裁定）。本特性承载唤醒词的**清单固化、选择、存储、下发、模型文件分发与会话提示词注入**（跨 server / mobile / embedded2 三工程）。
 
-- **server**：① 固化清单 `core/wake_words.py`——词集＝默认「你好小智」+ 嗨乐鑫 / Hi ESP / 小爱同学 / 你好小鑫 / 嗨喵喵 / 你好喵伴 / 你好东东 / 小明同学 共 9 项（DEC-6 采推荐；模型文件随仓库 `models/wake_word/<model>/` 携带，md5 与 esp-sr 2.4.7 原始模型一致）；② 存储 `t_devices.wake_word`（VARCHAR(64) NULL＝默认词；`bot_name` 列随迁移删除、存量不映射统一回默认，DEC-3 采推荐）；③ 接口：bind/update 可选 `wake_word`（清单内校验、空串清空回 NULL、缺省不变、响应与设备列表回显 `wake_word`+`wake_word_text`）+ 新增 `GET /xiaozhi/wake-words` 清单查询 + `GET /xiaozhi/wake-model/<model>/manifest.json`、`GET /xiaozhi/wake-model/<model>/<file>` 模型文件分发（非法模型名/路径穿越 404）；④ 下发双通道（DEC-2 采推荐）：OTA 响应**恒携带** `wake_word`（未设置＝默认）+ `wake_word_text` + `wake_model_url`（按请求绝对地址生成的下载根）+ WS 热更新帧 `{"type":"wake_word","wake_word":...,"text":...}`（bind/update 成功即推在线连接；设备侧下载根复用 OTA 已存值，帧不带 URL）；⑤ 会话提示词（DEC-4 采推荐）：设置非默认词 ⇒ 注入「你的唤醒词是『<词文本>』，用户会用它呼唤你。」（原称呼身份句废止）；默认/未设置 ⇒ 渲染零回归。
+- **server**：① 固化清单 `core/wake_words.py`——词集＝默认「你好小智」+ 嗨乐鑫 / Hi ESP / 小爱同学 / 你好小鑫 / 嗨喵喵 / 你好喵伴 / 你好东东 / 小明同学 共 9 项（DEC-6 采推荐；模型文件随仓库 `models/wake_word/<model>/` 携带，md5 与 esp-sr 2.4.7 原始模型一致）；② 存储 `t_devices.wake_word`（VARCHAR(64) NULL＝默认词；`bot_name` 列随迁移删除、存量不映射统一回默认，DEC-3 采推荐）；③ 接口：bind/update 可选 `wake_word`（清单内校验、空串清空回 NULL、缺省不变、响应与设备列表回显 `wake_word`+`wake_word_text`）+ 新增 `GET /xiaozhi/wake-words` 清单查询 + `GET /xiaozhi/wake-model/<model>/manifest.json`、`GET /xiaozhi/wake-model/<model>/<file>` 模型文件分发（非法模型名/路径穿越 404）；④ 下发双通道（DEC-2 采推荐）：OTA 响应**恒携带** `wake_word`（未设置＝默认）+ `wake_word_text` + `wake_model_url`（按请求绝对地址生成的下载根）+ WS 热更新帧 `{"type":"wake_word","wake_word":...,"text":...}`（bind/update 成功即推在线连接；设备侧下载根复用 OTA 已存值，帧不带 URL）；⑤ 会话提示词（DEC-4 采推荐）：设置非默认词 ⇒ 注入「你的唤醒词是『<词文本>』，用户会用它呼唤你。」（原称呼身份句废止）；默认/未设置 ⇒ 渲染零回归；⑥ 唤醒词文本识别匹配集合（20261203_wakeword-match-source）：服务端对 `listen.detect` 文本的唤醒判定（`listenMessageHandler`）与唤醒词回复缓存判定（`helloHandle`）所用**词文本匹配集合唯一真源＝`core/wake_words.py` 清单词文本派生**（随 `data/wakenet/wakenet.json` 词表演进，改配置重启生效）；静态配置键 `wakeup_words`（config.yaml 模板与运行配置）废止、运行时读取点清零。
 - **mobile**：注册/编辑表单「机器人称呼」输入框改「唤醒词」选择行（数据源＝服务端清单接口，默认预选你好小智；端上零硬编码词表）；详情屏展示所选唤醒词文本。
 - **embedded2**：MultiNet 链路移除 + WakeNet 模型热更新装载（机制归 `specs/specs/wake/` F-7；qemu 板面归其 F-10/AC-24）。
 
@@ -480,12 +480,15 @@ WebSocket 连接建立且会话就绪后，系统须通过小智协议提供的�
 - AC-136 会话提示词唤醒词注入：设备设置非默认 `wake_word` ⇒ 渲染产物含唤醒词句（原称呼身份句同位：固定段之前）；默认/未设置 ⇒ 与现状逐字一致（零回归对拍）。验证手段：pytest 渲染对拍。
 - AC-137 存储迁移：V 迁移新增 `t_devices.wake_word`（VARCHAR(64) NULL）并删除 `bot_name` 列；存量 bot_name 数据不迁移（统一回默认）；迁移在临时库可执行、`schema.sql` 同步。验证手段：pytest 迁移实跑。
 - AC-138 bot_name/pinyin 残留清零：`core/utils/bot_name_pinyin.py` 删除、requirements `pypinyin` 移除、全仓 `bot_name`/`bot_name_pinyin` 业务引用零命中。验证手段：静态 grep。
+- AC-203（新增 · 20261203_wakeword-match-source）服务端唤醒词文本匹配集合唯一真源：`listen.detect` 文本与文本直传输入的唤醒判定一律匹配 `core/wake_words.py` 派生的词文本集合（含清单全部词文本、随 wakenet.json 演进重启生效）；全仓运行时读取 config `wakeup_words` 的代码点为 0（config.yaml 模板与 data/.config.yaml 同步废止该键）。验证手段：pytest（集合派生含全部清单文本）+ 静态 grep（读取点 0）。
+- AC-204（新增 · 20261203_wakeword-match-source）动态词唤醒识别端到端（server 侧）：设备上报所选唤醒词文本（任一清单词，如「嗨喵喵」）被判定为唤醒——走 F-13 分档回应、不调大模型；默认词「你好小智」判定零回归；清单外文本仍走普通对话链路。验证手段：pytest（替身 LLM/TTS，不联网不占默认端口）。
 - 废止标注：AC-126~AC-130（bot_name 称呼链路与 esp-sr MultiNet 命令词）随本需求废止——正文已改写为 wake_word 口径，历史口径见台账与本条变更记录。
 - 成功度量：N/A（AC 已覆盖功能级判据）。
 - 变更记录：
   - 20261116_role-prompt 条件回写（2026-11-16）：用户条件 2 新增 F-23（受影响 AC-126~129；音频唤醒生效路径待 CHK-7，切片 B 本期不做）
   - 20261116_role-prompt 第二轮裁定回写（受影响 AC-126、AC-127、AC-130）
   - 20261118_wakenet-switch F-23 整体改写：bot_name 称呼/MultiNet 命令词链路废止，改「绑定设备选 WakeNet 内置唤醒词 + 固件热更新装载」——新增 AC-131~138、AC-126~130 废止标注（受影响 AC-126~AC-138）
+  - 20261203_wakeword-match-source F-23 补⑥识别匹配集合唯一真源 + 新增 AC-203/AC-204：静态 config `wakeup_words` 键废止（受影响 AC-203、AC-204）
 
 ## 流程描述（跨功能 · 同组件端到端）
 
@@ -922,5 +925,13 @@ wake 类入口 [F-7] → 读取本机上次交互时刻并随唤醒上报、大�
 - F-CHA-22 状态 `done` · 方向 实现暴露缺陷→需求（bugfix 边界补全，不新增 F） · 变更项：F-28 追加 AC-202（解码器生命周期并发安全） · 原因：真机日志 `ESP_OPUS_DEC: Invalid parameter, handle(0)`，定位离线提示任务重启竞态 + 会话解码器 TOCTOU；用户裁定 A（复用 worktree 追加式编辑）+ X（句柄收敛任务栈内 + ReopenDecoder/decode 同锁 + 新任务启动前等待旧任务退出） · 关联 AC-199、AC-202 · batchId `20261201_opus-dec-lifecycle-01` · 对端设计份同步：`design.md` §3.20（D-CHA-31）、`xiaozhi-esp32-embedded2-api.md` §1.24（API-CHA-18）、`integration-test.md` IP-30/IT-30（TC-CHA-25）；`xiaozhi-esp32-server-api.md` / `data-model.md` / `quickstart.md` 零变更声明。
 - 归因：属纯 Bug 修复（I-8.1）暴露的既有 AC 未显式约束的并发边界，按 I-8.1 须回五件套追加 AC；非规范漏洞，按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。
 - 裁定状态（2026-12-01 用户「A + 推荐X，按此执行」）：worktree 复用在途分支追加式编辑；DEC-13＝X（解码器生命周期互斥方案）已回流 `design.md` §3.20 解码器生命周期互斥段并核验到位。
+
+## 20261203_wakeword-match-source 需求增量（SPEC 回流 · 设计缺口补全 · 用户已裁定）
+
+> 编号基线（worktree 分支 `xiaozhi-esp32-xiaozhi-service-wakeword-src`，基于主干 `3f79b4f4`）：AC 续 AC-202 → AC-203~204、D-CHA 续 31 → 32、TC-CHA 续 25 → 26、API-CHA 续 14（§1.15 已占用）→ 15、F-CHA 续 22 → 23、IP/IT 续 30 → 31。编号水位已核无撞号。
+
+- F-CHA-23 状态 `pending-impl-sync` · 方向 设计缺口回流→需求（用户拍板后同轮落地） · 变更项：F-23 server 条目补⑥「唤醒词文本识别匹配集合唯一真源」+ 新增 AC-203（匹配集合派生自 `core/wake_words.py`、静态 `wakeup_words` 键废止读取点清零）、AC-204（动态词唤醒识别端到端 + 默认词零回归） · 原因：`20261118_wakenet-switch` 动态真源落地后服务端识别路径漏改——`listenMessageHandler`/`helloHandle` 仍匹配静态 config `wakeup_words`，两份清单漂移（动态 9 词仅 3 词重合），非默认词唤醒的 `listen.detect` 文本被当用户话语送大模型（真机同类缺陷已在固件侧 `wake_word_display` 复盘过一次） · 关联 AC-203、AC-204 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md` §3.21（D-CHA-32）、`xiaozhi-esp32-server-api.md` §1.19（API-CHA-15）、`integration-test.md` IP-31/IT-31（TC-CHA-26）；跨组件对端：`specs/specs/wake/`（F-7 上报文本持久化，其 F-CHA-10/AC-34）。
+- 归因：属既有特性（20261118_wakenet-switch）的设计缺口回流（识别路径未随动态真源同步），非规范漏洞、非纯实现偏差（识别集合语义变更须回流 AC）；按 I-4.6 准入判据不登记 feedback 候选，按 I-4.4.1 在此留归因。
+- 裁定状态（2026-12-03 用户「确认」）：口径 A（匹配集合唯一真源＝wakenet.json 词表派生、静态键彻底废止）+ 固件段一并做（上报文本按已装载模型映射）；无遗留 CHK/DEC，契约随本轮落盘冻结、实现段按已确认文件清单推进。
 
 

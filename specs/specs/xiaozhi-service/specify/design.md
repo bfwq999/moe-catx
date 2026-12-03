@@ -485,3 +485,14 @@ xiaozhi-esp32-event-xiaozhi/
 - D-CHA-31 状态 `done` · 方向 实现暴露缺陷→设计（bugfix 边界补全，AC 口径零变更、追加 AC-202） · 变更项：§3.20 新增「解码器生命周期互斥」段——① `StartOfflineHint()` 启动新播报任务前有界等待 `offline_hint_exited_`、超时仅装定时器降级；`offline_decoder_` open/decode/close 收敛播报任务栈内；② 会话解码器 `ReopenDecoder`/`OpenAudioCodec` 的 close-重建与 `DecodePacketToPlayback` 检查+decode 收敛同一专用互斥（不复用 `playback_mutex_`） · 原因：真机日志 `ESP_OPUS_DEC: Invalid parameter, handle(0)` 两帧连续，定位任务重启竞态 + TOCTOU；用户裁定方案 X（备选 Y 引用计数封装覆盖 4 调用点过度设计、Z 仅加空判竞态仍在，均不采纳） · 关联 AC-199、AC-202 · batchId `20261201_opus-dec-lifecycle-01` · 对端需求份回写：`spec.md` F-CHA-22、`xiaozhi-esp32-embedded2-api.md` API-CHA-18、`integration-test.md` TC-CHA-25。
 - 归因：属纯 Bug 修复暴露的既有 AC 未显式约束的并发边界（I-8.1 须回五件套追加 AC），非规范漏洞；按 I-4.6 不登记 feedback，按 I-4.4.1 在此留归因。
 - 裁定状态（2026-12-01 用户「A + 推荐X，按此执行」）：DEC-13＝X 已回流 §3.20 解码器生命周期互斥段并核验到位。
+
+## 3.21 唤醒词文本识别匹配集合统一（方案之纲，20261203_wakeword-match-source）
+
+- **基线门禁（本轮核对）**：已读 `xiaozhi-esp32-server/AGENTS.md`（配置驱动 / 异步优先 / loguru 统一日志 / DDL 前向-only）与宿主工程根 `AGENTS.md`；按 I-5，无「跨工程基线」小节时只核工程特有条款、不阻塞。本需求零 DDL、零 vp-config、零第三方依赖、零协议帧变更。
+- **总体取向（结论 + 理由）**：服务端唤醒词文本匹配集合改由**动态真源派生**——`core/wake_words.py` 新增 `all_texts()`（清单词文本集合），`listenMessageHandler`（detect 受理判定）与 `helloHandle`（唤醒词回复缓存判定）两处消费点统一替换；静态配置键 `wakeup_words`（config.yaml 模板与 `data/.config.yaml`）废止删除。理由：① 动态词表（wakenet.json）已是唯一真源，静态键是第二份会漂移的事实源（9 词仅 3 词重合）；② 集合派生零成本、词表演进重启生效口径与清单模块既有约定一致；③ 判定语义收敛——任何清单词文本命中即唤醒，未命中走对话，与 F-13 分档逻辑正交。
+- **影响面收敛**：`core/wake_words.py`（新增 `all_texts()`，纯派生、读既有模块级单例）、`core/handle/textHandler/listenMessageHandler.py`（`conn.config.get("wakeup_words") or []` 替换为派生集合）、`core/handle/helloHandle.py`（同口径替换）、`config.yaml` / `data/.config.yaml`（`wakeup_words` 段废止）、`tests/`（唤醒相关用例的词文本来源适配）；不改协议帧、不改 F-13 分档、不新增 provider/端点。
+- **边界与兜底**：清单真源 `wakenet.json` 缺失/损坏时 `core/wake_words.py` 模块既有内置兜底清单生效 ⇒ 派生集合恒非空，原「键缺失回退空列表」防御分支随静态键废止一并移除；判定输入仍经 `remove_punctuation_and_length` 归一，口径不变。
+- **设备端对端（跨组件，机制归 `specs/specs/wake/` F-7/AC-34）**：设备把服务端下发词文本（WS `wake_word` 帧 `text` / OTA `wake_word_text`）在**装载成功后**持久化 NVS；唤醒上报 `listen.detect.text` 一律携带当前装载模型的词文本（缺省回退默认词文本，再回退既有拼音映射 `WakeWordDisplayText`）；等效输入源（按键/控制台 wake）同口径上报当前词文本。服务端匹配集合已含全部清单词文本 ⇒ 非 default 词端到端闭环。
+- **不可动契约**：`listen.detect` / `listen start/stop` / `tts start/stop` / abort 帧格式零变更；F-13 分档判定（`was_speaking` 快照 / 间隔阈值 / 双路径互斥）零改动；`GET /xiaozhi/wake-words`、bind/update、OTA 三键、WS 热更新帧契约零改动。
+- **复杂度/自研举证**：纯服务端判定来源替换 + 固件纯逻辑扩展，零新增第三方、零新基础设施、零 DDL。
+- D-CHA-32 状态 `pending-impl-sync` · 方向 设计缺口回流→设计 · 变更项：新增 §3.21（匹配集合真源统一：`all_texts()` 派生 + 两消费点替换 + 静态键废止 + 设备端上报文本持久化对端口径） · 原因：动态词表落地后服务端识别路径漏改、清单漂移致非默认词唤醒误进大模型；用户拍板口径 A + 固件段一并做 · 关联 AC-203、AC-204 · batchId `20261203_wakeword-match-source-01` · 对端需求份回写：`spec.md` F-23（F-CHA-23）。

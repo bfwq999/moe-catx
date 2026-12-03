@@ -19,9 +19,9 @@
   },
   "codeLocation": {
     "state": "worktree",
-    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-xiaozhi-service",
-    "branch": "xiaozhi-esp32-xiaozhi-service",
-    "note": "随主组件 xiaozhi-service 需求 worktree 同步（20261117_qemu-wake 先例：不另建 wake 分支）"
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-wakeword-src",
+    "branch": "xiaozhi-esp32-xiaozhi-service-wakeword-src",
+    "note": "20261203_wakeword-match-source 固件段（F-7/AC-34 上报文本持久化）随对端 xiaozhi-service 需求 worktree 同步；原记录指向的 xiaozhi-service worktree 已不存在（陈旧，随本轮如实刷新）"
   },
   "pendingSteps": [
     {

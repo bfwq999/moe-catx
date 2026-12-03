@@ -147,15 +147,17 @@ status: implementing（唤醒链路一期能力（REQ-2~REQ-22 的主体）已�
 设备本地唤醒词模型支持**运行时切换**（热更新）：服务端下发所选唤醒词（esp-sr WakeNet 内置词集，**模型名口径**，清单固化与下发契约归 `specs/specs/xiaozhi-service/` F-23），设备按名装载——本地模型在位 ⇒ 直接热装载切换（销毁旧句柄、按名装载、检测开关/事件出口语义不变）；本地不在位 ⇒ 从服务端下载（manifest 清单 + 逐文件 sha256 校验）后装载；下载/校验失败或模型非法 ⇒ 保持/回退默认词「你好小智」且不崩溃。默认词模型随 assets 出厂预置（REQ-23/AC-28 既有资源面）。esp-sr **MultiNet 称呼命令词链路整体移除**（检测器回归单一 WakeNet；框架 `SetWakeCommand` 接口废止、`bot_name_pinyin` 装载路径删除）。物理层只报硬件事实与装载结果，选词来源与下发通道语义归 xiaozhi-service（AC-131~136），本组件不重复承载。
 
 - 输入：目标唤醒词模型名（应用层经 OTA/WS 下发通道转交；通道契约归 xiaozhi-service AC-134/AC-135）；板级模型根目录（assets `/assets/wake_word`）；服务端下载根 URL（OTA 通道携带，`wake_model_url`）。
-- 输出：装载结果可观测（装载/切换成功锚点、失败降级日志）；可用性与检测行为语义与 F-1 一致（切换不改变检测开关随状态开合、命中事件出口、词值透传）。
+- 输出：装载结果可观测（装载/切换成功锚点、失败降级日志）；可用性与检测行为语义与 F-1 一致（切换不改变检测开关随状态开合、命中事件出口、词值透传）。**词文本持久化（20261203_wakeword-match-source）**：目标模型装载成功后把服务端下发词文本持久化本地存储（NVS，空串不写）；唤醒上报词文本取持久化值——缺省回退默认词文本、再回退既有拼音映射（符号真源见 api §6）。
 - 边界/异常：本地已有所选模型 ⇒ 免下载直接切换；下载中断/校验失败 ⇒ 清理半成品、不崩、保持当前词；非法模型名（路径穿越/非法字符/超长）⇒ 拒绝装载；esp-sr srmodel 目录扫描为全局单例 ⇒ 切换经「销毁句柄 → deinit → 重新 init 扫描」链路实现（符号真源见 api §6）；板级无下载能力的形态下 `SetWakeWordModel` 缺省 `ESP_ERR_NOT_SUPPORTED`（不崩）。
 - 变更记录：`20261118_wakenet-switch` 新增本条（用户两轮指令：去 MultiNet 改 WakeNet 内置词、固件单默认模型 + 热更新下载；受影响 AC-30~AC-33）。
+- 变更记录：`20261203_wakeword-match-source` 增轮——装载成功后词文本 NVS 持久化 + 唤醒上报文本取持久化值（对端 server 识别匹配集合真源统一；受影响 AC-34）。
 
 **验收标准**：
 - **AC-30（绑 F-7）**：默认词出厂装载——设备启动默认装载出厂预置「你好小智」（wn9l_nihaoxiaozhi_tts3），装载就绪锚点在位、无 `wake model not found`；未收到服务端选词时检测行为与现状一致。验证手段：L1-QEMU UT 装载锚点 + 静态 grep。**状态：待实现（20261118_wakenet-switch）。**
 - **AC-31（绑 F-7）**：本地在位切换——目标模型已在本地模型根（含出厂默认词重选）时，热装载切换成功（锚点日志含新模型名与 freq/chunksize）、检测语义不回归（开关/事件出口/词值透传零 diff）。验证手段：L1-QEMU UT（默认词重装载分支）+ 静态 grep。**状态：待实现。**
 - **AC-32（绑 F-7）**：下载装载链与降级——本地缺失目标模型 ⇒ 按服务端 manifest 逐文件下载、sha256 校验、写盘后装载成功；下载失败/校验失败/非法模型名 ⇒ 保持或回退默认词、不崩、半成品清理。验证手段：host UT（名称门控纯函数 + manifest 解析纯函数 + 半成品路径分支）+ 静态 grep（下载/校验符号）+ qemu UT 降级分支（缺失模型 NOT_FOUND、保持默认装载）。**状态：待实现。**
 - **AC-33（绑 F-7）**：MultiNet 移除零残留——全仓（embedded2）`EspMultiNet`/`SetWakeCommand`/`bot_name_pinyin`/`mn6_cn`/multinet 资产零命中；framework `WakeDevice` 无 `SetWakeCommand`、新增 `SetWakeWordModel`（缺省 `ESP_ERR_NOT_SUPPORTED`）；三板构建退出 0。验证手段：静态 grep + 三板构建。**状态：待实现。**
+- **AC-34（绑 F-7 · 20261203_wakeword-match-source）**：**唤醒上报文本与装载模型一致**——目标模型装载成功后词文本持久化 NVS（服务端下发 text，空串不写）；唤醒上报 `listen.detect.text` 携带持久化词文本（缺省回退默认词文本、再回退既有拼音映射）；等效输入源（按键/控制台 wake）同口径上报当前词文本；切换失败回退默认词时持久化值不更新。验证手段：host 纯逻辑单测（上报文本解析：持久化优先 → 映射兜底）+ 三板构建退出 0；QEMU/真机运行级为条件项。**状态：待实现（③ IMPLEMENT 本轮）。**
 
 ## 流程描述（跨功能 · 同组件端到端）
 
@@ -248,3 +250,8 @@ status: implementing（唤醒链路一期能力（REQ-2~REQ-22 的主体）已�
 
 - F-CHA-03 状态 `done` · 方向 需求→设计（全闭环：用户 2026-11-19 批量拍板「checklist 按推荐 + 直接进入实现」，7a/7c 显式豁免） · 变更项：新增 F-7 唤醒词服务端配置与本地模型热更新装载（AC-30~33）；F-1/AC-28 资源面口径由「打包 srmodel 二进制」历史形态自然收敛为目录树形态（qemu-wake 已改，本需求继承不动正文） · 原因：用户两轮指令（原话留痕 `../changes/20261118_wakenet-switch/requirement.md` §2）——去掉 MultiNet 改 esp-sr WakeNet 内置词、固件 assets 单默认模型 + 热更新下载、服务端固化清单下发 · 关联 AC-30、AC-31、AC-32、AC-33 · batchId `20261118_wakenet-switch-01` · 对端设计份同步：`design.md` §7（D-CHA-01）、`xiaozhi-esp32-embedded2-api.md` §6 符号真源、`data-model.md` 锚点表与常量、`integration-test.md` IP-7/IT-7；跨组件对端：`specs/specs/xiaozhi-service/`（F-23 改写，其 F-CHA-03）、`specs/specs/moecat-device/`（其 F-CHA-04）、`specs/specs/qemu/`（F-10 改写，其 F-CHA-07）。
 - 归因：本条属用户需求方向变更（MultiNet 称呼命令词机制废止、改 WakeNet 内置词 + 模型下发），非规范漏洞、非实现偏差；按 I-4.6 不登记 feedback 候选。
+
+## SPEC 增量日志（20261203_wakeword-match-source）
+
+- F-CHA-10 状态 `pending-impl-sync` · 方向 跨组件设计缺口回流→需求（对端 xiaozhi-service 其 F-CHA-23） · 变更项：F-7 输出段补词文本持久化口径 + 新增 AC-34（上报文本与装载模型一致） · 原因：服务端唤醒识别匹配集合改为 wakenet.json 词表派生（静态 config `wakeup_words` 废止）后，设备端仅对默认词做拼音映射、非默认词上报 esp-sr 拼音词名服务端必不匹配——上报文本须与已装载模型对齐（持久化服务端下发 text） · 关联 AC-34 · batchId `20261203_wakeword-match-source-01` · 对端设计份同步：`design.md`（D-CHA-20）、`xiaozhi-esp32-embedded2-api.md` §6 符号真源；跨组件对端：`specs/specs/xiaozhi-service/`（F-23⑥/AC-203/204，其 F-CHA-23）。
+- 归因：属跨组件设计缺口回流（识别链路两端真源未同步），非规范漏洞；按 I-4.6 不登记 feedback 候选，按 I-4.4.1 在此留归因。

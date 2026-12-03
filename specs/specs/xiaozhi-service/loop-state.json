@@ -1,0 +1,55 @@
+{
+  "feature": "xiaozhi-service",
+  "component_path": "specs/specs/xiaozhi-service",
+  "currentStep": "IMPLEMENT",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "tasksPath": "tasks/tasks.md",
+    "designReady": true,
+    "note": "20261203_wakeword-match-source：F-23 补⑥识别匹配集合唯一真源 + AC-203/204（设计缺口回流，用户 2026-12-03 拍板口径 A + 固件段一并做，裁定状态见 spec.md 需求增量节）；本文件为按 I-8.3 补建的初版"
+  },
+  "changeState": {
+    "changeId": "20261203_wakeword-match-source",
+    "status": "implementing",
+    "batchId": "20261203_wakeword-match-source-01",
+    "note": "SPEC 回流已落盘（spec/design/server-api/integration-test 四份增量），无遗留 CHK/DEC；③ IMPLEMENT 按已确认文件清单推进"
+  },
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-wakeword-src",
+    "branch": "xiaozhi-esp32-xiaozhi-service-wakeword-src",
+    "mergedAt": null
+  },
+  "planState": {
+    "architecture": "服务端唤醒词文本匹配集合改由 core/wake_words.py 派生（wakenet.json 词表），listenMessageHandler/helloHandle 两消费点替换；静态 config wakeup_words 键废止。设备端对端：装载成功后词文本 NVS 持久化、上报取持久化值（wake 组件 F-7/AC-34）",
+    "keyContracts": "协议帧/端点零变更；F-13 分档逻辑零改动（server-api §1.19）"
+  },
+  "pendingSteps": [
+    {
+      "step": "③ IMPLEMENT：server 段（all_texts + 两消费点 + config 废止 + 测试）与固件段（NVS 持久化 + ResolveWakeReportText + host 单测）→ 交付闸门",
+      "status": "in_progress",
+      "dependsOn": "SPEC 回流已落盘、用户已拍板",
+      "outputs": ["tests/test_wake_word_match_source.py", "test/xiaozhi/test_wake_word_report.cc", "config.yaml/.config.yaml wakeup_words 废止"]
+    }
+  ],
+  "lastVerify": {
+    "round": "SPEC-20261203",
+    "result": "编号水位核对无撞号（AC-203~204/D-CHA-32/API-CHA-15/TC-CHA-26/IP-31/跨组件 wake AC-34/F-CHA-10/D-CHA-20）",
+    "note": "wake 组件 loop-state 的陈旧 codeLocation（已不存在的 xiaozhi-service worktree）随本轮刷新至本 worktree"
+  },
+  "pendingChangeIds": ["F-CHA-23", "D-CHA-32", "API-CHA-15", "TC-CHA-26"],
+  "openBatch": null,
+  "frozenBatch": {
+    "batchId": "20261203_wakeword-match-source-01",
+    "lifecycle": "implementing",
+    "members": ["F-CHA-23", "D-CHA-32", "API-CHA-15", "TC-CHA-26"],
+    "frozenAt": "2026-12-03"
+  },
+  "implementation": {
+    "allTasksDone": false,
+    "commits": [],
+    "verification": "",
+    "next": "server 段实现 + 测试 → 固件段实现 + host 单测 → 构建回归 → 阶段 C 完工归档"
+  }
+}
