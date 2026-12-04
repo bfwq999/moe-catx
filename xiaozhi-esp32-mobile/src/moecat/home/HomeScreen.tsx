@@ -23,6 +23,7 @@ import { tokens } from '../theme/tokens';
 import { asset } from '../assets/registry';
 import { useText } from '../i18n/index';
 import { navigateToDeviceManagement } from '../device/nav';
+import { navigateTo } from '../nav/index';
 import { syncDevicesFromServer } from '../device/store';
 import type { DevicesState } from '../device/store';
 import { StatusBar } from './StatusBar';
@@ -178,7 +179,12 @@ function DeviceQuickEntry(): React.ReactElement {
   return (
     <Pressable
       style={styles.deviceEntry}
-      onPress={() => navigateToDeviceManagement()}
+      onPress={() => {
+        // 〔20261203_pair-align / AC-22〕台账空（「添加设备」态）→ Pair1 配网向导；
+        // 有设备 → 保持既有 moecat-device 分发语义（注册/详情，AC-36~37 不回退）
+        if (current) navigateToDeviceManagement();
+        else navigateTo('Pair1');
+      }}
       testID="home-device-entry"
       accessibilityLabel="home-device-entry"
       accessibilityRole="button"

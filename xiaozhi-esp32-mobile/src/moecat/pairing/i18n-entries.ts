@@ -14,6 +14,15 @@ export const PAIR_TEXT_KEYS = [
   'pair.search.hint2',
   'pair.search.hint3',
   'pair.search.help',
+  // 〔20261203_pair-align〕对齐原型新增键
+  'pair.search.subtitle', // 副文案：请打开手机蓝牙…
+  'pair.search.found_title', // found 态状态标题
+  'pair.search.found_header', // 「发现 N 台设备」分区标题
+  'pair.search.card_bluetooth', // 设备卡副文「蓝牙」段
+  'pair.search.signal_strong', // 设备卡副文「信号强」段
+  'pair.search.signal_weak', // 设备卡副文「信号弱」段
+  'pair.search.not_bound', // 设备卡副文「未绑定」段
+  'pair.search.connect', // 设备卡「连接」按钮
   // Pair2 连接 Wi-Fi（无 remember 键）
   'pair.wifi.title',
   'pair.wifi.ssid',
@@ -22,6 +31,10 @@ export const PAIR_TEXT_KEYS = [
   'pair.wifi.eye',
   'pair.wifi.band_hint',
   'pair.wifi.next',
+  // 〔20261203_pair-align〕对齐原型新增键
+  'pair.wifi.subtitle', // 副文案：联网后才能和你聊天…
+  'pair.wifi.badge_24g', // SSID 行 2.4GHz 徽章
+  'pair.wifi.band_hint_full', // 完整双频合一告警文案
   // Pair3 连接中
   'pair.connect.title',
   'pair.connect.stage1',
@@ -38,6 +51,9 @@ export const PAIR_TEXT_KEYS = [
   'pair.connect.fail.permissionDenied',
   'pair.connect.fail.noDevice',
   'pair.connect.fail.unknown',
+  // 〔20261203_pair-align〕对齐原型新增键
+  'pair.connect.stage_doing', // 阶段行「进行中…」note
+  'pair.connect.back', // 失败后「返回 Pair2」重填入口
   // Pair4 配网完成
   'pair.done.title',
   'pair.done.subtitle',

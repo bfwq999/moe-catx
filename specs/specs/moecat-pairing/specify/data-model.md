@@ -26,6 +26,7 @@
 | `deviceId` | `string \| null` | 已连接设备标识（扫描列表中的设备 id）；未连接为 null | 是 |
 | `failureReason` | `FailureReason \| null` | 最近一次失败原因；成功态为 null | 否 |
 | `startedAt` | `number` | 会话建立时间戳（Date.now），用于超时判定 | 是 |
+| `ssid` | `string \| null` | 用户在 Pair2 提交的 Wi-Fi 名称（Pair4 成功页展示用；不含密码、非敏感项） | 是 |
 
 ### 2.2 配网发现项 `BleDeviceItem`
 
@@ -84,3 +85,7 @@
 
 - `20261202_ble-provisioning` 新建本份（无表声明 + 运行时结构 5 类 + 文案键集登记）。
 - `20261202_ble-provisioning/DM-CHA-02`｜状态 `pending-impl-sync`｜batchId `20261202_ble-provisioning-b1`｜方向：用户裁定回流｜变更项：文案键集删除 `pair.wifi.remember`（记住网络取消）；§2.4 补成功事件来源（标准 BluFi Wi-Fi 连接状态上报→wifiOk）与 Pair4 固件/电量占位口径｜原因：用户「记住网络不要了，其它按推荐」｜对端同步：`spec.md`（F-CHA-02）、`design.md`（D-CHA-02）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-02）｜关联 AC-1/AC-3/AC-5/AC-6/AC-7。
+
+## 变更记录
+
+- `20261203_pair-align/DM-CHA-03`｜状态 `pending-impl-sync`｜batchId `20261203_pair-align-b1`｜方向：需求→数据（AC-20 会话真实 SSID）｜变更项：§2.1 `ProvisionSession` 新增 `ssid: string | null` 字段（configure 写入、Pair4 展示、不含密码）｜对端同步：`spec.md`（F-CHA-03 / AC-20）、`design.md`（D-CHA-03）、`types.ts` 实现同步。

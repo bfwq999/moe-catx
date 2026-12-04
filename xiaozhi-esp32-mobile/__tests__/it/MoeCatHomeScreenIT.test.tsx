@@ -132,16 +132,17 @@ describe('IP-1 MoeCatHomeScreenIT', () => {
     expect(texts).toContain('轻触我，和我互动吧～'); // 首页各区块正常呈现
     const entry = root.root.find((n: any) => n.props?.testID === 'home-device-entry');
     // 点击顶部入口 → 分发 helper 先拉服务端清单（2026-11-08 用户裁定，经 120ms 合并窗口发出）
-    // → 空台账 → DeviceRegister（跨 Tab 落「我的」栈）；等待须覆盖合并窗口 + 链路结算
+    // → 空台账 → Pair1 配网向导（20261203_pair-align AC-22：入口改落首页栈）；等待须覆盖合并窗口 + 链路结算
     await act(async () => {
       entry.props.onPress();
       await new Promise((r) => setTimeout(r, 300));
     });
     texts = hostTexts(root);
-    expect(texts).toContain('设备注册'); // 进入设备注册屏（标题呈现）
+    expect(root.root.findAll((n: any) => n.props?.testID === 'pair1-screen').length).toBeGreaterThan(0); // 20261203_pair-align AC-22：进入 Pair1 配网向导（屏节点呈现）
     // AC-106（20261112_cross-tab-back）：跨主入口子页为乙栈压栈层——按 AC-4 底部主导航在子页整体
-    // 隐藏，聚焦栈改经「框架返回按钮弹回乙根屏 Me」断言（弹回成功即证 DeviceRegister 压在「我的」栈）。
-    // 旧断言（子页上 tab 栏选中态可见）固化了修复前「目标屏栈根化」的缺陷呈现，随 AC-106 修正更新。
+    // 隐藏，聚焦栈改经「框架返回按钮弹回栈根」断言（弹回成功即证 Pair1 压在栈顶）。
+    // 20261203_pair-align AC-22：空台账入口目标由 DeviceRegister（我的栈）改为 Pair1（首页栈），
+    // 故弹回后聚焦应为「底部导航-首页」。
     const back = root.root.find((n: any) => n.props?.testID === 'nav-shell-back');
     await act(async () => {
       back.props.onPress();
@@ -155,7 +156,7 @@ describe('IP-1 MoeCatHomeScreenIT', () => {
         n.props.accessibilityState?.selected === true,
     );
     expect(selected).toHaveLength(1);
-    expect(selected[0].props.accessibilityLabel).toBe('底部导航-我的'); // 弹回乙根屏 Me，聚焦「我的」
+    expect(selected[0].props.accessibilityLabel).toBe('底部导航-首页'); // 弹回栈根（首页），聚焦「首页」
   });
 
   // 断言⑤：两入口卡导航往返 + 状态保持 + 全程零网络调用（AC-17/AC-18）

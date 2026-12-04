@@ -120,7 +120,7 @@ describe('IP-1 MoeCatNavIT', () => {
         navigateTo(id as any);
       });
     }
-    expect(hostTexts(root).join()).toContain('配网第 1 步'); // D 层
+    expect(hostTexts(root).join()).toContain('添加设备') // 20261203_pair-align AC-21：外壳标题改判; // D 层
     // 返回 4 次：C、B、A、起始主页面
     const expectedTitles = ['时钟表盘', '互动触发', '表情主题包', '首页'];
     for (const title of expectedTitles) {

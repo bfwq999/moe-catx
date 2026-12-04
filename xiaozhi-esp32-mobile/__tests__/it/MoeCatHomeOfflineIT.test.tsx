@@ -103,7 +103,7 @@ describe('IP-4 MoeCatHomeOfflineIT', () => {
       repair.props.onPress();
       await new Promise((r) => setTimeout(r, 40));
     });
-    expect(hostTexts(root)).toContain('配网第 2 步'); // Pair2 placeholder screen
+    expect(hostTexts(root)).toContain('添加设备') // 20261203_pair-align AC-22：重新配网 → Pair1（外壳标题改判）; // Pair2 placeholder screen
     // sub page hides the bottom navigation (mechanism AC-4 base)
     expect(hostTexts(root)).not.toContain('睡眠');
   });
