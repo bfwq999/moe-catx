@@ -718,6 +718,11 @@ extern "C" void timezone_it_ac30_clock_face_rerender_diff(void);
 
 extern "C" void app_main(void) {
     UNITY_BEGIN();
+    // 20261202_device-info-align 第二轮：维护命令帧契约（ota IT-20 / device-reset IT-1）
+    extern void test_ota_trigger_subscribe_and_result_contract(void);
+    extern void test_factory_reset_subscribe_and_result_contract(void);
+    RUN_TEST(test_ota_trigger_subscribe_and_result_contract);
+    RUN_TEST(test_factory_reset_subscribe_and_result_contract);
     // —— 数字人渲染 + 睡眠链路 UT（CLOCK_UT_ONLY 专用构建下整体排除，见上方 #ifndef 包裹）——
     RUN_TEST(env_ready_on_target);
     // 钟表格外用例（组件级，前置到重型 dh/sleep 用例之前避免被其崩溃冲掉）：

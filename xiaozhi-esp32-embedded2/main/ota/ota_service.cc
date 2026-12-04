@@ -7,6 +7,8 @@
 // 延迟重投（SubmitDelayed），避免霸占 worker 饿死其他三个下载（2026-11-21 内存治理合并）；
 // 网络接口不可用即停止，等下次链路就绪重投。全程不建连、无内置兜底地址。
 
+#include "ota_report_policy.h"
+#include "firmware_upgrade.h"
 #include "ota_service.h"
 
 #include <algorithm>  // std::min（取址退避封顶，REQ-11）
@@ -77,7 +79,9 @@ void ParseOtaResponse(const std::string& body, framework::WebSocketConfig* cfg, 
                       std::string* out_user_token = nullptr,
                       std::string* out_wake_model = nullptr,
                       std::string* out_wake_text = nullptr,
-                      std::string* out_wake_url = nullptr) {
+                      std::string* out_wake_url = nullptr,
+                      std::string* out_firmware_url = nullptr,
+                      std::string* out_firmware_version = nullptr) {
     if (cfg == nullptr || body.empty()) return;
     if (out_has_binding != nullptr) *out_has_binding = false;
     if (out_bound != nullptr) *out_bound = false;
@@ -85,6 +89,8 @@ void ParseOtaResponse(const std::string& body, framework::WebSocketConfig* cfg, 
     if (out_wake_model != nullptr) out_wake_model->clear();
     if (out_wake_text != nullptr) out_wake_text->clear();
     if (out_wake_url != nullptr) out_wake_url->clear();
+    if (out_firmware_url != nullptr) out_firmware_url->clear();
+    if (out_firmware_version != nullptr) out_firmware_version->clear();
     cJSON* root = cJSON_Parse(body.c_str());
     if (root == nullptr) {
         ESP_LOGE(kTag, "OTA 响应非合法 JSON，解析失败");
@@ -150,6 +156,20 @@ void ParseOtaResponse(const std::string& body, framework::WebSocketConfig* cfg, 
             }
         }
     }
+    // 20261202_device-info-align 第二轮（F-7）：固件升级地址（现状未消费字段，本增量接通）
+    if (out_firmware_url != nullptr || out_firmware_version != nullptr) {
+        cJSON* fw = cJSON_GetObjectItemCaseSensitive(root, "firmware");
+        if (cJSON_IsObject(fw)) {
+            cJSON* u = cJSON_GetObjectItemCaseSensitive(fw, "url");
+            cJSON* v = cJSON_GetObjectItemCaseSensitive(fw, "version");
+            if (out_firmware_url != nullptr && cJSON_IsString(u) && u->valuestring != nullptr) {
+                *out_firmware_url = u->valuestring;
+            }
+            if (out_firmware_version != nullptr && cJSON_IsString(v) && v->valuestring != nullptr) {
+                *out_firmware_version = v->valuestring;
+            }
+        }
+    }
     cJSON_Delete(root);
 }
 
@@ -157,7 +177,9 @@ void ParseOtaResponse(const std::string& body, framework::WebSocketConfig* cfg, 
 // 取得非空 ws 地址返回 true；客户端创建失败 / 请求失败 / 响应无 url 均返回 false（计入一次失败）。
 // rssi：当前链路信号强度（dBm，未知为 0），用于按弱网口径分档设置请求超时。
 bool FetchOtaConfig(::NetworkInterface* net_if, const std::string& url, const char* mac_str,
-                    OtaService* self, framework::WebSocketConfig* out_cfg, int rssi) {
+                    OtaService* self, framework::WebSocketConfig* out_cfg, int rssi,
+                    std::string* out_firmware_url = nullptr,
+                    std::string* out_firmware_version = nullptr) {
     auto http = net_if->CreateHttp();
     if (http == nullptr) {
         ESP_LOGE(kTag, "创建 HTTP 客户端失败，放弃本次建连");
@@ -193,7 +215,7 @@ bool FetchOtaConfig(::NetworkInterface* net_if, const std::string& url, const ch
     std::string wake_text;
     std::string wake_url;
     ParseOtaResponse(body, out_cfg, &voice_timeout_ms, &has_binding, &bound, &user_token,
-                     &wake_model, &wake_text, &wake_url);
+                     &wake_model, &wake_text, &wake_url, out_firmware_url, out_firmware_version);
     // 用户 JWT 交给主题下载器：清单 / 资源下载两处 HTTP 请求据此加 Bearer 头（AC-12）。
     // 未下发时置空，服务端统一鉴权将真实拒绝，不加任何白名单豁免。
     app::SleepThemeDownloader::GetInstance().SetUserToken(user_token);
@@ -298,9 +320,64 @@ void OtaFetchJob(void* arg) {
 
 esp_err_t OtaService::Start(framework::App* app) {
     app_ = app;
+    // 20261202_device-info-align 第二轮（F-7）：订阅服务端主动下发的升级命令；
+    // 回调在 WS 收数任务上下文，只做防重入判定 + 作业投递，下载/刷写走共享 worker。
+    framework::message::MessageChannel::Instance().Subscribe(
+        "ota_trigger", [this](const framework::message::IncomingMessage&) {
+            OnOtaTriggerCommand();
+        });
     // 订阅网络链路事件：只关心 kNetworkEventBase，与状态域 / 应用域并列消费。
     return framework::EventBus::Instance().Subscribe(framework::kNetworkEventBase,
                                                      framework::kAnyEventId, this);
+}
+
+void OtaService::OnOtaTriggerCommand() {
+    auto& channel = framework::message::MessageChannel::Instance();
+    if (!ClaimOtaTask()) {
+        // 升级/取址取址进行中 → 拒绝（防重入），回报先行。
+        channel.Send("ota_trigger_result", app::BuildOtaTriggerResult(false, "busy"));
+        return;
+    }
+    channel.Send("ota_trigger_result", app::BuildOtaTriggerResult(true));
+    if (SharedDownloadService::Instance().Submit(&OtaTriggerJob, this) != ESP_OK) {
+        ReleaseOtaTask();
+        channel.Send("ota_result", app::BuildOtaResult("failed", "job_submit"));
+    }
+}
+
+void OtaService::OtaTriggerJob(void* arg) {
+    auto* self = static_cast<OtaService*>(arg);
+    auto& channel = framework::message::MessageChannel::Instance();
+    ::NetworkInterface* net_if = self->GetNetworkInterface();
+    if (net_if == nullptr) {
+        self->ReleaseOtaTask();
+        channel.Send("ota_result", app::BuildOtaResult("failed", "offline"));
+        return;
+    }
+    uint8_t mac[6] = {0};
+    if (esp_read_mac(mac, ESP_MAC_ETH) != ESP_OK) {
+        esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    }
+    char mac_str[13] = {0};
+    snprintf(mac_str, sizeof(mac_str), "%02x%02x%02x%02x%02x%02x",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    const std::string url = std::string(CONFIG_OTA_URL) + "?version=" +
+                            esp_app_get_description()->version + "&mac=" + mac_str;
+    framework::WebSocketConfig cfg{};
+    std::string fw_url;
+    std::string fw_version;
+    const bool ok = FetchOtaConfig(net_if, url, mac_str, self, &cfg, self->GetRssi(),
+                                   &fw_url, &fw_version);
+    self->ReleaseOtaTask();
+    self->ResetRetryDelay();
+    if (!ok || fw_url.empty() || !app::IsHigherVersion(fw_version, esp_app_get_description()->version)) {
+        channel.Send("ota_result", app::BuildOtaResult("no_update"));
+        return;
+    }
+    if (app::FirmwareUpgrade::Upgrade(fw_url) != ESP_OK) {
+        channel.Send("ota_result", app::BuildOtaResult("failed", "flash"));
+    }
+    // 成功路径在 FirmwareUpgrade::Upgrade 内回报 success 并重启（不返回）。
 }
 
 void OtaService::OnEvent(esp_event_base_t base, int32_t id, const void* payload) {

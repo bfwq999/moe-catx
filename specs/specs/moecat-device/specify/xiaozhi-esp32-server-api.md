@@ -40,6 +40,9 @@
 | `listDevices()` | `GET /xiaozhi/device/list` | 取 `devices` 映射为 `DeviceRecord[]{id,name,isDefault}` |
 | `setDefaultDevice(id)` | `POST /xiaozhi/device/set-default` | body `{device_id:id}`；两处用途：注册后设默认、切换选择器选中 |
 | `unbindDevice(id)` | `DELETE /xiaozhi/device/unbind/{id}` | 路径参数 |
+| `getDeviceFirmware(id)`（20261202 第二轮） | `GET /xiaozhi/device/firmware` | 契约定义见本份 S-4.1 |
+| `triggerDeviceUpgrade(id)`（20261202 第二轮） | `POST /xiaozhi/device/upgrade` | 契约定义见本份 S-4.2 |
+| `factoryResetDevice(id)`（20261202 第二轮） | `POST /xiaozhi/device/factory-reset` | 契约定义见本份 S-4.3 |
 
 ## S-3 变更记录
 
@@ -49,3 +52,34 @@
 - 2026-11-07 实现前设计质疑拍板（用户裁定「服务端升级统一体」）：S-1 整表从 legacy `{success,message}` 改写为统一响应体 `{ok,data}` / `{ok,code,message}`（对齐同服务器 login/sms 的 CHK-19 先例；机制层 `normalizeResponse` 只认 `{ok}` 体，legacy 体经 `comm.request` 必被判失败且丢载荷——原「api.ts 层翻译」口径不可实现）；改造边界锁定 handler 层映射、service 层与路径零改动、`update_role` 不动；S-2 消费口径同步（`res.ok`/`res.data`）。
 - 2026-11-08 UAT 缺陷回流（切换设备 / 注册后设默认 404 静默失败）：2026-11-07 交付时生产路由表（`http_server.py`）仅注册旧版 App 遗留路径 `/xiaozhi/device/default`，冻结契约路径 `/xiaozhi/device/set-default` 漏注册——本份头部「路径本期不新增——已存在」声明与事实不符，已修正；用户拍板「契约不动、服务端补注册」：`http_server.py` 补注册 `POST /xiaozhi/device/set-default` + OPTIONS（同 `handle_set_default`），`/xiaozhi/device/default` 保留为旧版 App（`src/services/api.ts`）遗留别名（双路同 handler）；`tests/test_http_server_routes.py` 新增 `/xiaozhi/device` 家族生产路由表回归断言（漏网根因：原 pytest 在测试自建路由表上验证 handler，未断言生产注册路径）。移动端零改动。
 - `API-CHA-01`｜状态 `done`｜需求 `20261108_device-rebind`（2026-11-08）｜变更项：S-1 bind 行（请求体加可选 `force`、失败响应区分跨账号 `code='DEVICE_BOUND_BY_OTHER'` / 同账号明确文案）、新增「抢绑语义」注记七条、S-2 `bindDevice` 签名与备注｜原因：新需求——跨账号占用从「一律拒绝」改为「确认后可抢绑、原账号自动解绑」；通道选型 DEC-1 已裁定选候选 A、DEC-2 已裁定不做额外校验、无新增生产路由｜对端同步：`spec.md`（F-CHA-03）、`design.md`（D-CHA-01）、`data-model.md`（DM-CHA-01）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-01）、`integration-test.md`（TC-CHA-01）。
+- `API-CHA-09`｜状态 `done`｜batchId `20261202_device-info-align-03`｜需求 `20261202_device-info-align` 第二轮（2026-12-03）｜变更项：S-2 依赖映射新增三行；**新增 S-4 节**（版本查询 / 触发升级 / 恢复出厂三接口契约 + 命令下发编排 + 推送转发副作用 + `t_devices` 版本落库）｜原因：用户裁定真做立即升级 + 恢复出厂（方案 A）；切分方案（用户 2026-12-03 确认）：App 接口与命令下发归本组件（`/xiaozhi/device/*` 契约事实源），固件帧契约归 `ota` / `device-reset`，App 推送帧归 `moecat-app` 机制层｜对端同步：`xiaozhi-esp32-mobile-ui.md`（UI-CHA-08 / §4.3.1 三封装签名）、`data-model.md`（DM-CHA-01 迁移）、`ota`（其 F-CHA-01 / embedded2-api §5：`ota_trigger` 帧）、`device-reset`（其 F-CHA-01 / embedded2-api C-1：`factory_reset` 帧）、`moecat-app`（推送帧旁路登记）。
+
+## S-4 20261202 第二轮：设备维护三接口与命令下发契约（7a 全按推荐裁定通过，契约已冻结）
+
+> 通用口径：统一响应体 `{ok,data}` / `{ok,code,message}`；JWT 鉴权（`/xiaozhi/device/*` 前缀既有保护范围，白名单零新增）；每路由配对 OPTIONS 预检；路由注册进 `http_server.py` 既有 add_routes 块（S-3 漏注册教训：生产路由表回归断言一并补）。命令下发复用「按 device_id 找连接 + `websocket.send` + future 等待超时」既有模式（先例 `device_handler.py` 唤醒词下发、`mcp_handler.py` future+timeout），零新框架。
+
+### S-4.1 查询设备固件版本
+
+- **consumer**：`moecat-device` `getDeviceFirmware(deviceId)`；**readChain**：business。
+- **请求**：`GET /xiaozhi/device/firmware?device_id=<id>`（Bearer）。
+- **处理逻辑**：① JWT 取 user_id + 归属校验（失败 → 404 `{ok:false,code:"DEVICE_NOT_FOUND"}`）；② `current_version` = `t_devices.firmware_version`（NULL → null）；③ `latest_version` = 按 `t_devices.model` 取固件仓库（`data/bin`）最高版本（复用 OTA 既有缓存逻辑，无匹配型号 → null）；④ `has_update` = 两者非 null 且 latest 数值比较更高（复用 `_is_higher_version`）。
+- **响应**：`{ok:true,data:{current_version:string|null, latest_version:string|null, has_update:boolean}}`（升级过程状态不走本接口——CHK-1 用户裁定推送帧）。
+- **版本落库**：设备 OTA POST（`ota_handler` 既有流程）末尾按 device_id 覆盖更新 `t_devices.model`/`firmware_version`（迁移 `V<时间戳>__add_devices_model_firmware_version.sql`，见 data-model DM-CHA-01）。
+- **覆盖 AC**：AC-45（OTA 卡标题）、AC-52（success 后重查）。
+
+### S-4.2 触发固件升级
+
+- **consumer**：`moecat-device` `triggerDeviceUpgrade(deviceId)`；**readChain**：business。
+- **请求**：`POST /xiaozhi/device/upgrade`，Body `{device_id}`。
+- **处理逻辑**：① 归属校验（同 S-4.1①）；② 在线判定（WS 连接不存在 → `{ok:false,code:"DEVICE_OFFLINE"}`，零下发）；③ 下发 `{"type":"ota_trigger","payload":{}}`（帧字段契约事实源＝`ota` 组件 embedded2-api §5，本份引用不重定义）；④ 等待上行 `ota_trigger_result`（超时 10s（7a 采纳推荐））——accepted → 响应 `{ok:true,data:{status:"triggered"}}`；rejected → `{ok:false,code:"DEVICE_REJECTED"}`；超时 → 清理 future + `{ok:false,code:"DEVICE_NO_RESPONSE"}`。
+- **推送副作用**：设备上行 `ota_progress`/`ota_result` 帧 → 服务端经绑定用户的 App 连接推送 `moecat-app` 机制层 `ota` 推送帧（`n="ota"`，`kind:"upgrade"`；帧形状与登记归 `moecat-app` 机制层增量）；推送失败不影响已受理升级（旁路语义，同 API-CHA-08 口径）。
+- **失败码**：`DEVICE_NOT_FOUND` / `DEVICE_OFFLINE` / `DEVICE_REJECTED` / `DEVICE_NO_RESPONSE`。
+- **覆盖 AC**：AC-52、AC-53。
+
+### S-4.3 触发恢复出厂
+
+- **consumer**：`moecat-device` `factoryResetDevice(deviceId)`；**readChain**：business。
+- **请求**：`POST /xiaozhi/device/factory-reset`，Body `{device_id}`。
+- **处理逻辑**：① 归属校验；② 在线判定（离线 → DEVICE_OFFLINE）；③ 下发 `{"type":"factory_reset","payload":{}}`（帧字段契约事实源＝`device-reset` 组件 embedded2-api C-1）；④ 等待上行 `factory_reset_result`（同 S-4.2 超时）——accepted → 响应 `{ok:true,data:{status:"issued"}}`（设备随后自行清空并重启、离线属预期，服务端不对断连做失败标记）；failed → `{ok:false,code:"DEVICE_RESET_FAILED"}`；超时 → DEVICE_NO_RESPONSE。
+- **推送副作用**：`reset_accepted`/`reset_failed` 经 App 连接推送 `ota` 帧（`kind:"factory_reset"`）。
+- **覆盖 AC**：AC-55。

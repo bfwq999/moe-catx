@@ -73,10 +73,22 @@ export const DEVICE_TEXT_KEYS = [
   'device.detail.ota.title', // OTA 卡版本标题
   'device.detail.ota.desc', // OTA 更新说明占位
   'device.detail.ota.notice', // OTA 升级提示
-  'device.detail.info.btname', // 蓝牙名称行标签（键名避让 IP-8 静态扫描蓝牙禁词，红线不豁免）
   'device.detail.info.wifi', // Wi-Fi 网络行标签
   'device.detail.devmode', // 开发者模式行
   'device.detail.unknown', // 信息行未知态
+  // 〔20261202_device-info-align 第二轮〕升级 / 恢复出厂 / Wi-Fi 更换占位
+  'device.detail.ota.upgrade', // 立即升级按钮
+  'device.detail.ota.upgrading', // 升级中（进行态）
+  'device.detail.ota.fail', // 升级失败就地提示
+  'device.detail.ota.success', // 升级成功提示
+  'device.detail.ota.new_version', // 发现新版本 v{{version}}
+  'device.detail.ota.current_version', // 当前版本 v{{version}}
+  'device.detail.factory_reset', // 恢复出厂设置按钮
+  'device.detail.factory_reset_title', // 恢复出厂确认标题
+  'device.detail.factory_reset_message', // 恢复出厂后果明示正文
+  'device.detail.factory_reset_ok', // 恢复出厂确认按钮
+  'device.detail.factory_reset_issued', // 已下发提示
+  'device.detail.wifi.change_todo', // Wi-Fi 更换占位提示
 ] as const;
 
 export type DeviceTextKey = (typeof DEVICE_TEXT_KEYS)[number];

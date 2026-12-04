@@ -163,6 +163,23 @@ class OTAHandler(BaseHandler):
             self.logger.bind(tag=TAG).warning(f"查询设备唤醒词失败: {e}")
             return None
 
+    def _sync_device_firmware(self, device_id: str, model: str, version: str) -> None:
+        """按 OTA 上报覆盖更新 t_devices 型号/固件版本（20261202_device-info-align DM-1）。"""
+        if not device_id:
+            return
+        try:
+            from core.user.database import get_session
+            from core.user.models import Device
+
+            with get_session() as session:
+                row = session.query(Device).filter(Device.device_id == device_id).first()
+                if row is not None:
+                    row.model = model or None
+                    row.firmware_version = version or None
+                    session.commit()
+        except Exception as e:
+            self.logger.bind(tag=TAG).warning(f"同步设备固件信息失败: {e}")
+
     def _is_device_bound(self, device_id: str) -> bool:
         """查询设备是否已绑定到任一用户（绑定事实的权威来源，REQ-30）。
 
@@ -298,6 +315,9 @@ class OTAHandler(BaseHandler):
                     device_version = ""
             if not device_version:
                 device_version = "0.0.0"
+
+            # 20261202_device-info-align DM-1：版本查询数据源——OTA POST 时覆盖落库
+            self._sync_device_firmware(device_id, device_model, device_version)
 
             return_json = {
                 "server_time": {

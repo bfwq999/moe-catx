@@ -1,0 +1,54 @@
+{
+  "feature": "device-reset",
+  "component_path": "specs/specs/device-reset",
+  "subproject": "xiaozhi-esp32-embedded2",
+  "status": "implement_delivered（20261202-device-info-align-03：实现完成、自检通过，待交付闸门）",
+  "currentStep": "IMPLEMENT_DELIVERED",
+  "specState": {
+    "specPath": "specify/spec.md",
+    "designPath": "specify/design.md",
+    "loopRound": "20261202_device-info-align（第二轮增量）",
+    "designReady": true,
+    "note": "新建组件五件套落盘：F-1 + AC-1~3 + 命令帧契约 + IP-1~2/IT-1~2（缺口 0）+ DEC-1~3 / CHK-1 待裁定；framework Format() 封装经 D-2 旁路登记"
+  },
+  "planState": {
+    "note": "方案：ResetService（main/reset/）订阅 factory_reset → 回报先行 → EraseAll + littlefs Format → esp_restart 进配网；失败不重启"
+  },
+  "pendingSteps": [
+    "交付闸门：spec tasks 勾选回填 / changes.md 状态刷新；未合并主干"
+  ],
+  "pendingChangeIds": [
+    "F-CHA-01",
+    "D-CHA-01",
+    "DM-CHA-01",
+    "API-CHA-01",
+    "TC-CHA-01"
+  ],
+  "changeSeq": 1,
+  "codeLocation": {
+    "state": "worktree",
+    "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-device-info",
+    "branch": "xiaozhi-esp32-device-info",
+    "note": "复用需求 20261202_device-info-align worktree（增量随该需求批次交付）"
+  },
+  "openBatch": null,
+  "frozenBatch": {
+    "batchId": "20261202_device-info-align-03",
+    "lifecycle": "frozen",
+    "startedAt": "2026-12-03",
+    "members": [
+      "F-CHA-01"
+    ],
+    "designMembers": [
+      "D-CHA-01",
+      "DM-CHA-01",
+      "API-CHA-01",
+      "TC-CHA-01"
+    ],
+    "rationale": "7a 全按推荐裁定、7b 回流闭环、7c 用户显式授权进实现；不再二次确认"
+  },
+  "lastVerify": {
+    "round": "20261203 ③ IMPLEMENT 阶段 C 自检",
+    "result": "mobile jest: DeviceDetail 27/27、IT-19 6/6、IT-20 6/6、push_ota 4/4；server pytest: 10/10；固件生产构建通过、QEMU 测试构建通过、host 纯逻辑 2/2 绿"
+  }
+}

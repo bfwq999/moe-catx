@@ -122,6 +122,7 @@ void App::SetupEventListeners() {
     // OTA 接口取得 ws 配置并注入 / 启动 WS（先于本类通配订阅，保证 OTA 流程在网络就绪时
     // 即被驱动）。
     ota_svc_.Start(this);
+    reset_svc_.Start(this);  // 20261202_device-info-align 第二轮：factory_reset 命令订阅
 
     // 应用生命周期管理（app-manager REQ-3/7/8）：装配各应用并注册到管理器；
     // 各应用经 SetApp 获取 framework::App，Init 完成底层订阅（网络校时 / 云端事件 / 空闲定时器）。

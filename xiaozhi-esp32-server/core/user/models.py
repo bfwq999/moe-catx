@@ -73,6 +73,9 @@ class Device(Base):
     # 优先级：role_id（结构化角色，data/roles.json 稳定 id，文件模式 D-CHA-03）>
     # role_description（自由文本，既有列）> 全局默认
     role_id = Column(Integer, nullable=True, index=True)
+    # 设备型号与固件版本（20261202_device-info-align DM-1）：设备 OTA POST 按 device_id 覆盖更新
+    model = Column(String(64), nullable=True)
+    firmware_version = Column(String(64), nullable=True)
     # 唤醒词（20261118_wakenet-switch F-23，DM-CHA-07）；NULL = 默认词
     # （你好小智 wn9l_nihaoxiaozhi_tts3）。bind/update 可选设置（清单内校验/
     # 空串清空回 NULL/缺省不变，AC-132）；下发双通道 = OTA 恒携带三键（AC-134）

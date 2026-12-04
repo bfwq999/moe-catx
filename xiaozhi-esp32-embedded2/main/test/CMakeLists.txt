@@ -21,6 +21,9 @@ idf_component_register(
         "test_clock_qemu.cc"               # 钟表（clock-theme）真实 QEMU 集成测试：测试函数本体
         "test_sleep_transition_qemu.cc"   # SleepMode 迁移崩溃负向对照 UT（测试函数）
         "test_sleep_dial_qemu.cc"         # 睡眠表盘链路回归 UT（测试函数）
+        "test_maintenance_command_it.cc"  # 20261202 第二轮：维护命令帧契约 IT（ota / reset）
+        "../ota/ota_report_policy.cc"     # 帧载荷纯函数（生产同源）
+        "../reset/reset_report_policy.cc"
         # AiChatting→SleepMode 迁移回归（2026-10-24 Double Exception 崩溃）：熄屏态强制交还
         # + 迁移并发下渲染停止 / 堆完整性。见该文件的头注释（为何像素比对 UT 测不到）。
         # 睡眠表盘资源加载/降级/并发回归（2026-10-25 移动端睡眠播放 littlefs 重启）：
@@ -80,6 +83,7 @@ idf_component_register(
         "../app/include"              # app_manager.h / app_interface.h
         "../include"                  # application.h / app_events.h（sleep_app.cc 引用）
         "../ota/include"              # ota_service.h（application.h 传递包含）
+        "../reset/include"            # reset_report_policy.h
         "../clock/include"            # clock_app.h（application.h 传递包含）
         "../alarm/include"            # alarm_app.h / alarm_store.h（IT-9 桥与测试体）
         "../emote/include"            # emote_view.h（application.h 传递包含）

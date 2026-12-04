@@ -75,7 +75,17 @@ xiaozhi-esp32-event-xiaozhi/
 
 - 可测性现状：`ParseOtaResponse` 依赖 cJSON 与 ESP 类型、未抽 host 纯逻辑单元（AGENTS"能 host 就不 QEMU"偏差项）。后续抽 `ota_wire` 纯逻辑落 host ctest 须回本 plan 更新，复用 xiaozhi-service `test/xiaozhi` 范式（列 tasks 未闭环候选，非本轮范围）。
 
-## 6. 变更记录
+## 6. 20261202_device-info-align 第二轮增量：F-7 服务端触发的固件升级（设计增量）
+
+> batchId `20261202_device-info-align-03`（2026-12-03 用户裁定真做「立即升级」，切分方案 A：固件升级能力域归本组件）。
+
+- **方案**：`OtaService` 增命令触发入口（订阅 `ota_trigger`，防重入与既有取址同源）+ 新建固件升级模块（`main/ota/`，声明头 `main/ota/include/`）：消费 F-1 取址响应中现状未消费的固件 URL，选型 **ESP-IDF 官方 `esp_https_ota` 组件**执行下载/校验/写分区/重启（DEC-1：官方组件内建分块下载、校验与回滚配合，裸写 `esp_ota_*` 无收益、自研排除——基础设施优先复用第三方）；进度/终态经 `ota_progress`/`ota_result` 帧上报（载荷构造单点纯函数，仿 `device_report_policy` 惯例）。
+- **红线复用**：下载/写分区走既有共享下载 worker（20KB 片内栈，AGENTS 下载任务红线）；失败/no_update 不重启、保持当前固件运行与在线；命令帧协议与字段契约见 `embedded2-api.md` §5。
+- **Project Structure 增量**：`main/ota/include/ota_upgrade.h` + `main/ota/ota_upgrade.cc`（升级本体）+ `main/ota/include/ota_report_policy.h/.cc`（上行帧载荷纯函数）+ `OtaService` 触发入口接线；框架层零改动。
+- **门禁符合性**：分层（全部落 `main/ota/`）、复用第三方（esp_https_ota）、构建红线（共享 worker）均符合既有 §4 核对口径，无新增违反。
+
+## 7. 变更记录
 
 - 20261020_ota 自旧 `design.md` 拆分迁入：技术上下文/结构/门禁/自研举证归本文件；接口与请求响应契约归 `xiaozhi-esp32-embedded2-api.md`（20261028_specs-rewrite 起更名，原 `embedded2-api.md`）；Kconfig/字段/常量归 `data-model.md`；验证命令归 `quickstart.md`；并按当前实现对齐（请求形态 POST+头、补录语音静默超时与绑定事实解析、生命周期门控如实标未落地）。设计口径变更点逐条见 `xiaozhi-esp32-embedded2-api.md` 偏差段。
 - 20261021 按 plan 新规范补「设计思想（总纲）」块，明确两层结构（总纲 + 详细设计），去铺垫废话。
+- `20261202_device-info-align/D-CHA-01`｜状态 `done`｜batchId `20261202_device-info-align-03`｜新增 §6 设计增量（F-7 命令触发入口 + esp_https_ota 升级本体 + 进度终态上报帧 + 共享 worker 红线复用）；原 §6 变更记录顺延为 §7。

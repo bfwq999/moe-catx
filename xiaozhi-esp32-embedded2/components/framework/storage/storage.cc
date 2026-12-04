@@ -62,6 +62,29 @@ esp_err_t Storage::Init() {
     return ESP_OK;
 }
 
+esp_err_t Storage::Format() {
+    // 恢复出厂：先卸载 /assets → 格式化分区 → 重新挂载（保持门面唯一入口，业务不直调 esp_*）。
+    esp_err_t err = esp_vfs_littlefs_unregister(kStorageBasePath);
+    if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) {
+        return err;
+    }
+    err = esp_littlefs_format(kStoragePartitionLabel);
+    if (err != ESP_OK) {
+        // 格式化失败也尝试恢复挂载，避免门面长期不可用。
+        esp_vfs_littlefs_conf_t conf = {};
+        conf.base_path = kStorageBasePath;
+        conf.partition_label = kStoragePartitionLabel;
+        conf.format_if_mount_failed = true;
+        esp_vfs_littlefs_register(&conf);
+        return err;
+    }
+    esp_vfs_littlefs_conf_t conf = {};
+    conf.base_path = kStorageBasePath;
+    conf.partition_label = kStoragePartitionLabel;
+    conf.format_if_mount_failed = true;
+    return esp_vfs_littlefs_register(&conf);
+}
+
 NvsBackend& Storage::nvs() { return nvs_instance_; }
 FileBackend& Storage::file() { return file_instance_; }
 

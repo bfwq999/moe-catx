@@ -33,7 +33,14 @@ import { useText } from '../i18n/index';
 import { useStore } from '../store/MoeCatStoreProvider';
 import { navigateTo } from '../nav/index';
 import { asset } from '../assets/registry';
-import { unbindDevice, updateDevice } from './api';
+import {
+  factoryResetDevice,
+  getDeviceFirmware,
+  triggerDeviceUpgrade,
+  unbindDevice,
+  updateDevice,
+  type DeviceFirmwareInfo,
+} from './api';
 import { getDefaultDevice, syncDevicesFromServer, useDevices } from './store';
 // 20261115_xiaozhi-role 旁路登记：信息卡「角色」行（当前角色 id 读 service 真相
 // defaultDevice.roleId + role 清单取角色名；单向依赖 role 域）；
@@ -50,6 +57,15 @@ interface HardwareFields {
   online?: unknown;
   battery?: unknown;
   charging?: unknown;
+  // 20261202 第二轮：ota 推送帧落点（机制层写入，页面只读）
+  upgrade?: {
+    kind?: unknown;
+    status?: unknown;
+    stage?: unknown;
+    progress?: unknown;
+    reason?: unknown;
+    ts?: unknown;
+  };
 }
 
 function hardwareText(value: unknown): string | null {
@@ -90,6 +106,83 @@ export function DeviceDetailScreen(): React.ReactElement {
   const [busy, setBusy] = useState(false);
   /** 空镜像回注册屏的一次性守卫（防同一次空态重复压栈） */
   const dispatchedEmpty = useRef(false);
+  // 〔20261202 第二轮〕维护交互本地态：版本比对 / 升级进行态 / 就地反馈 / 恢复出厂确认
+  const [firmware, setFirmware] = useState<DeviceFirmwareInfo | null>(null);
+  const [upgrading, setUpgrading] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [resetVisible, setResetVisible] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
+  const upgradeDeadline = useRef<number | null>(null);
+
+  // 版本比对查询（S-4.1）：聚焦与设备切换时拉取；失败走未知态，不阻断其余展示
+  useEffect(() => {
+    const id = defaultDevice?.id;
+    if (!id) {
+      setFirmware(null);
+      return;
+    }
+    let cancelled = false;
+    void getDeviceFirmware(id).then((result) => {
+      if (!cancelled && result.ok && result.data) setFirmware(result.data);
+      else if (!cancelled) setFirmware(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultDevice?.id]);
+
+  // 升级终态经机制层 `ota` 推送帧写入 device 分区 upgrade 字段组（CHK-1 推送口径）
+  useEffect(() => {
+    const status = typeof hardware.upgrade?.status === 'string' ? hardware.upgrade.status : null;
+    if (!upgrading || status === null) return;
+    if (status === 'success' || status === 'failed') {
+      setUpgrading(false);
+      upgradeDeadline.current = null;
+      setNotice(t(status === 'success' ? 'device.detail.ota.success' : 'device.detail.ota.fail'));
+      if (status === 'success' && defaultDevice) {
+        void getDeviceFirmware(defaultDevice.id).then((result) => {
+          if (result.ok && result.data) setFirmware(result.data);
+        });
+      }
+    }
+  }, [hardware.upgrade?.status, upgrading, t, defaultDevice]);
+
+  // 10 分钟兜底（7a CHK-A4）：无终态推送时解除进行态并提示状态未知
+  useEffect(() => {
+    if (!upgrading) return;
+    const timer = setInterval(() => {
+      if (upgradeDeadline.current !== null && Date.now() >= upgradeDeadline.current) {
+        upgradeDeadline.current = null;
+        setUpgrading(false);
+        setNotice(t('device.detail.ota.fail'));
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [upgrading, t]);
+
+  const onConfirmUpgrade = async (): Promise<void> => {
+    if (!defaultDevice || upgrading) return;
+    setNotice(null);
+    const result = await triggerDeviceUpgrade(defaultDevice.id);
+    if (!result.ok) {
+      setNotice(result.message ?? t('device.detail.ota.fail'));
+      return;
+    }
+    upgradeDeadline.current = Date.now() + 10 * 60 * 1000;
+    setUpgrading(true);
+  };
+
+  const onConfirmReset = async (): Promise<void> => {
+    if (!defaultDevice || resetBusy) return;
+    setResetBusy(true);
+    try {
+      const result = await factoryResetDevice(defaultDevice.id);
+      setResetVisible(false);
+      setNotice(result.ok ? t('device.detail.factory_reset_issued') : result.message ?? t('device.detail.edit.fail'));
+    } finally {
+      setResetBusy(false);
+    }
+  };
 
   const refresh = useCallback(async (): Promise<void> => {
     const ok = await syncDevicesFromServer();
@@ -132,10 +225,7 @@ export function DeviceDetailScreen(): React.ReactElement {
   };
 
   const model = hardwareText(hardware.model);
-  const board = hardwareText(hardware.board);
   const version = hardwareText(hardware.version);
-  const mac = hardwareText(hardware.mac);
-  const hardwareKnown = model !== null && board !== null && version !== null && mac !== null;
 
   // —— 20261202_device-info-align（F-10 / AC-42）：设备卡实时状态字段（分区只读）——
   const battery = clampBattery(hardware.battery);
@@ -270,20 +360,42 @@ export function DeviceDetailScreen(): React.ReactElement {
               </Text>
             </View>
           </View>
-          {/* OTA 卡（AC-45）：仅信息呈现——无「立即升级」按钮与进度条（App 侧无版本查询 /
-              升级触发接口，升级条件=底座提供该能力后另立需求，CHK-3 裁定） */}
+          {/* OTA 卡（20261202 第二轮 AC-45）：版本比对 + 立即升级按钮（服务端 S-4 契约；
+              进行态与终态经机制层 ota 推送帧驱动，10 分钟兜底） */}
           <View style={styles.card} testID="device-detail-ota">
-            <Text style={styles.cardTitle}>
-              {version !== null ? t('device.detail.ota.title', { version }) : t('device.detail.unknown')}
-            </Text>
+            <View style={styles.otaTitleRow}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" testID="device-detail-ota-icon">
+                <Path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke={tokens.accent} strokeWidth={2} fill="none" />
+              </Svg>
+              <Text style={styles.cardTitle} testID="device-detail-ota-title">
+                {firmware?.has_update && firmware.latest_version
+                  ? t('device.detail.ota.new_version', { version: firmware.latest_version })
+                  : version !== null
+                    ? t('device.detail.ota.current_version', { version })
+                    : t('device.detail.unknown')}
+              </Text>
+            </View>
             <Text style={styles.unknownText}>{t('device.detail.ota.desc')}</Text>
             <Text style={styles.unknownText}>{t('device.detail.ota.notice')}</Text>
+            {notice !== null ? (
+              <Text style={styles.failText} testID="device-detail-notice">{notice}</Text>
+            ) : null}
+            <Pressable
+              style={[styles.otaUpgradeButton, (!firmware?.has_update || upgrading) && styles.buttonDisabled]}
+              onPress={() => { void onConfirmUpgrade(); }}
+              disabled={!firmware?.has_update || upgrading}
+              testID="device-detail-ota-upgrade"
+              accessibilityRole="button"
+            >
+              <Text style={styles.otaUpgradeText}>
+                {upgrading ? t('device.detail.ota.upgrading') : t('device.detail.ota.upgrade')}
+              </Text>
+            </Pressable>
           </View>
           {/* 当前设备信息卡：七行行序 名称 / 蓝牙名称 / Wi-Fi 网络 / 设备型号 / 固件版本 /
               设备 ID / 开发者模式（AC-44），后接既有唤醒词 / 角色 / 状态行（AC-47 零回退）；
               名称行行尾编辑图标（AC-32 恰一枚） */}
           <View style={styles.card} testID="device-detail-current">
-            <Text style={styles.cardTitle}>{t('device.detail.current')}</Text>
             <View testID="device-detail-info-card">
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>{t('device.detail.name')}</Text>
@@ -300,14 +412,18 @@ export function DeviceDetailScreen(): React.ReactElement {
                 </Pressable>
               </View>
             </View>
-            {/* 蓝牙名称 / Wi-Fi 网络行（AC-44）：机制层无数据源 → 未知态，不写死原型演示值（CHK-2） */}
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>{t('device.detail.info.btname')}</Text>
-              <Text style={styles.infoValue}>{t('device.detail.unknown')}</Text>
-            </View>
+            {/* Wi-Fi 网络行（20261202 第二轮）：无数据源走未知态 +「更换」占位样式，点击零请求提示 */}
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>{t('device.detail.info.wifi')}</Text>
-              <Text style={styles.infoValue}>{t('device.detail.unknown')}</Text>
+              <Pressable
+                style={styles.infoValueWrap}
+                onPress={() => { setNotice(t('device.detail.wifi.change_todo')); }}
+                testID="device-detail-wifi-change"
+                accessibilityRole="button"
+              >
+                <Text style={styles.infoValue}>{t('device.detail.unknown')}</Text>
+                <Text style={styles.infoValue}>{t('device.detail.wifi.change_todo')}</Text>
+              </Pressable>
             </View>
             {/* 设备型号 / 固件版本行（AC-44）：取分区硬件字段，缺省未知态 */}
             <View style={styles.infoRow}>
@@ -337,6 +453,9 @@ export function DeviceDetailScreen(): React.ReactElement {
               <Text style={[styles.infoValue, styles.roleValueUnset]}>{'›'}</Text>
             </Pressable>
             </View>
+          </View>
+          {/* 次要分组（20261202 第二轮）：唤醒词 / 角色 / 状态——既有功能保留位，只读展示 */}
+          <View style={styles.card} testID="device-detail-secondary">
             {/* 唤醒词行（20261118_wakenet-switch AC-31）：展示所选唤醒词文本——服务端 list
                 恒回显 wake_word/wake_word_text；未设置/缺省回退展示默认词文本「你好小智」；
                 20261121 起行尾无编辑图标（设置归 AI 页签，CHK-9 裁定） */}
@@ -370,43 +489,30 @@ export function DeviceDetailScreen(): React.ReactElement {
               </Text>
             </View>
           </View>
-          <View style={styles.card} testID="device-detail-hardware">
-            <Text style={styles.cardTitle}>{t('device.detail.hardware')}</Text>
-            {hardwareKnown ? (
-              <>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{t('device.detail.model')}</Text>
-                  <Text style={styles.infoValue}>{model}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{t('device.detail.board')}</Text>
-                  <Text style={styles.infoValue}>{board}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{t('device.detail.firmware')}</Text>
-                  <Text style={styles.infoValue}>{version}</Text>
-                </View>
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{t('device.detail.mac')}</Text>
-                  <Text style={styles.infoValue}>{mac}</Text>
-                </View>
-              </>
-            ) : (
-              <Text style={styles.unknownText} testID="device-detail-hardware-unknown">
-                {t('device.detail.hardware_unknown')}
-              </Text>
-            )}
-          </View>
+          {/* 原「硬件规格」卡随 20261202 第二轮 F-4 废止（原型无此卡，渲染树节点数 0）；
+              型号 / 固件版本已并入上方信息卡对应行，MCU / MAC 行随卡删除 */}
+
           {/* 〔20261119_inline-edit〕「编辑设备」按钮废止（AC-7 断言节点数 0）——编辑职责由三行
               行级编辑图标承接；「注册新设备」常驻入口 2026-11-18 裁定移除（空态兜底保留） */}
-          <Pressable
-            style={styles.unbindButton}
-            onPress={() => setUnbindVisible(true)}
-            testID="device-detail-unbind"
-            accessibilityLabel="device-detail-unbind"
-          >
-            <Text style={styles.unbindText}>{t('device.detail.unbind')}</Text>
-          </Pressable>
+          {/* 20261202 第二轮：底部并列「恢复出厂设置」+「解绑设备」（原型口径） */}
+          <View style={styles.footerButtons}>
+            <Pressable
+              style={[styles.unbindButton, styles.footerButton]}
+              onPress={() => setResetVisible(true)}
+              testID="device-detail-factory-reset"
+              accessibilityRole="button"
+            >
+              <Text style={styles.unbindText}>{t('device.detail.factory_reset')}</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.unbindButton, styles.footerButton]}
+              onPress={() => setUnbindVisible(true)}
+              testID="device-detail-unbind"
+              accessibilityLabel="device-detail-unbind"
+            >
+              <Text style={styles.unbindText}>{t('device.detail.unbind')}</Text>
+            </Pressable>
+          </View>
         </>
       ) : (
         <View style={styles.emptyWrap} testID="device-detail-empty">
@@ -458,6 +564,40 @@ export function DeviceDetailScreen(): React.ReactElement {
                 testID="device-detail-unbind-ok"
               >
                 <Text style={styles.modalDangerText}>{t('device.detail.confirm')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* 20261202 第二轮 F-12 / AC-55：恢复出厂二次确认（正文明示清空配置并重启进配网） */}
+      <Modal
+        visible={resetVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setResetVisible(false)}
+      >
+        <View style={styles.modalMask}>
+          <View style={styles.modalCard} testID="device-detail-reset-modal">
+            <Text style={styles.modalTitle}>{t('device.detail.factory_reset_title')}</Text>
+            <Text style={styles.unknownText} testID="device-detail-reset-message">
+              {t('device.detail.factory_reset_message')}
+            </Text>
+            <View style={styles.modalActions}>
+              <Pressable
+                style={[styles.modalButton, styles.modalCancel]}
+                onPress={() => setResetVisible(false)}
+                testID="device-detail-reset-cancel"
+              >
+                <Text style={styles.modalCancelText}>{t('device.detail.cancel')}</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.modalButton, styles.modalDanger, resetBusy && styles.buttonDisabled]}
+                onPress={() => { void onConfirmReset(); }}
+                disabled={resetBusy}
+                testID="device-detail-reset-ok"
+              >
+                <Text style={styles.modalDangerText}>{t('device.detail.factory_reset_ok')}</Text>
               </Pressable>
             </View>
           </View>
@@ -582,6 +722,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   unbindText: { color: tokens.err, fontSize: tokens.fontSize.body, fontWeight: '700' },
+  // 20261202 第二轮：OTA 卡标题行 / 立即升级按钮 / 底部并列按钮（零色值字面量）
+  otaTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  otaUpgradeButton: {
+    backgroundColor: tokens.accent,
+    borderRadius: tokens.radius.md,
+    paddingVertical: tokens.space.md,
+    alignItems: 'center',
+    marginTop: tokens.space.sm,
+  },
+  otaUpgradeText: { color: tokens.text, fontSize: tokens.fontSize.body, fontWeight: '700' },
+  footerButtons: { flexDirection: 'row', gap: tokens.space.md },
+  footerButton: { flex: 1 },
   statusOnline: { color: tokens.ok },
   statusOffline: { color: tokens.hint },
   // —— 20261202_device-info-align 设备卡 / OTA 卡样式（零色值字面量，全取 tokens）——

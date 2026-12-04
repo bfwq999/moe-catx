@@ -148,6 +148,20 @@ status: implementing（REQ-1~6 / 11~15 已交付；REQ-7~10 生命周期状态�
   - 20261020_ota 新增本条（迁移对齐补录：两能力已落码但旧 ota 清单未承载；需求动因与消费侧判据在 `20260922_xiaozhi-service` 台账，本组件承载装配落点）
 
 
+### F-7 服务端触发的固件升级（命令入口 · 升级本体 · 进度终态上报，20261202_device-info-align 第二轮）
+
+服务端可经设备 WS 连接下发 `ota_trigger` 命令触发一次固件升级：设备防重入受理（进行中回 rejected，否则先回 accepted）→ 复用 F-1 既有取址作业获取配置 → 响应含固件 URL 且版本高于当前 → 执行**固件升级本体**（下载 → 校验 → 写 OTA 分区 → 重启，选型 ESP-IDF 官方 `esp_https_ota` 组件，DEC-1）→ 过程经 `ota_progress`、终态经 `ota_result` 帧上报；无固件 URL 或版本不更高 → `ota_result status=no_update`（不重启）；下载/校验/写分区任一失败 → `ota_result status=failed`（不重启、保持当前固件运行）。
+
+- **输入**：下行命令帧 `ota_trigger`（信封 `type`+`payload`，经既有消息通道分发，框架零改动）；服务端 OTA 响应中的固件 URL（F-1 既有响应字段，现状未消费，本条接通消费路径）。
+- **输出**：上行帧 `ota_trigger_result {status: accepted|rejected[, reason]}`、`ota_progress {stage: downloading|verifying|writing, progress: 0-100}`、`ota_result {status: success|failed|no_update[, reason][, from_version][, to_version]}`（载荷构造沿用 `device_report_policy` 单点纯函数惯例）；升级成功后 `esp_restart`，重启后按 F-1 既有流程上报新版本。
+- **边界与约束**：下载走共享下载 worker（任务栈片内红线，AGENTS 既有约束）；升级进行中防重入（复用取址防重入同款判定）；取址/装配既有 F-1~F-4 口径零改动；触发入口为唯一新增触发源（与 `kNetworkUp` 既有触发并存，互斥由防重入保证）。
+- **变更记录**：`20261202_device-info-align/F-CHA-01`｜状态 `done`｜batchId `20261202_device-info-align-03`｜方向：新需求输入→需求（用户 2026-12-03 裁定真做「立即升级」，切分方案 A：固件升级能力域归本组件，用户已确认切分）｜变更项：新增本条（受影响 AC-19~AC-21）｜契约影响：embedded2-api 新增命令帧与升级本体契约（见该份第 5 节）｜对端同步：`xiaozhi-esp32-embedded2-api.md`（第 5 节）、`design.md`（增量节）、`integration-test.md`（IP-20/IT-20）、`checklists.md` 分节、跨组件 `moecat-device`（F-CHA-09）、`moecat-app`（推送帧旁路登记）。
+
+**验收标准**：
+- **AC-19（命令触发与防重入）**：收到 `ota_trigger` → 升级未在进行中 → 先回报 `accepted` 后开始升级流程；升级进行中再收 `ota_trigger` → 回报 `rejected`（不重复进入升级）。（验证手段：QEMU/主机样本断言帧序列与防重入）
+- **AC-20（升级本体执行语义）**：服务端响应含固件 URL 且版本更高 → 下载、校验、写 OTA 分区、`esp_restart`；无固件 URL 或版本不更高 → `ota_result status=no_update` 且不重启；下载/校验/写分区失败 → `ota_result status=failed` 且不重启、设备保持当前固件运行与在线。（验证手段：host 纯逻辑单测（判定与状态机）+ QEMU 集成测试（no_update / 非法镜像失败不重启两样本，成功刷写路径留真机联调，执行策略如实标注））
+- **AC-21（进度与终态上报契约）**：升级各阶段按契约上报 `ota_progress`（stage/progress 阶段推进）与 `ota_result` 终态帧，帧形态与字段与 embedded2-api 第 5 节契约逐字段一致；载荷构造经单点纯函数、非法输入不出帧。（验证手段：帧序列断言 + 纯函数单测）
+
 ## 流程描述
 
 

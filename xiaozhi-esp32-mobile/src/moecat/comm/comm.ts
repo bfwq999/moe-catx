@@ -17,7 +17,7 @@ const DEFAULT_MERGE_WINDOW_MS = 120;
 const DEVICE_SLICE_ID = 'device';
 /** 设备事实字段全集（登记表 state params 域内字段；deviceId 为归属键，不属事实字段）。
  *  当前默认设备 id 变化时从分区移除这些键——键不存在 = 未知态（moecat-home AC-42 口径）。 */
-const DEVICE_FACT_FIELDS = ['online', 'battery', 'charging', 'mood', 'bound'] as const;
+const DEVICE_FACT_FIELDS = ['online', 'battery', 'charging', 'mood', 'bound', 'upgrade'] as const;
 
 /**
  * device 分区自定义 merge（机制内部实现，不改分区形状契约；T35 归属变更复位专用）。
@@ -238,6 +238,26 @@ function handleFrameText(text: string): void {
       `[HOME-DIAG] state帧合入 currentId=${String(currentId)} online=${String(frame.d?.online)} fields=${Object.keys(frame.d ?? {}).join(',')}`,
     );
     lastOwnedDeviceId = currentId;
+  } else if (frame.n === 'ota') {
+    // 20261202_device-info-align 第二轮：ota 推送帧按 device_id 归属过滤（与 state 同口径，
+    // 但无竞态暂存——终态帧丢即丢，不做回放）；校验通过后写 device 分区 `upgrade` 字段组。
+    const currentId = resolveCurrentDeviceId();
+    const deviceId = frame.d?.device_id;
+    if (currentId === null || typeof deviceId !== 'string' || deviceId.length === 0 || deviceId !== currentId) {
+      counters.ignoredFrames += 1;
+      return;
+    }
+    ensureDeviceSlice();
+    store.write(DEVICE_SLICE_ID, {
+      upgrade: {
+        kind: frame.d?.kind,
+        status: frame.d?.status,
+        stage: frame.d?.stage,
+        progress: frame.d?.progress,
+        reason: frame.d?.reason,
+        ts: Date.now(),
+      },
+    });
   } else {
     // imu / touch 等事件帧不按设备归属过滤（AC-56：事件条是流水）；逐字段增量合入设备分区
     ensureDeviceSlice();

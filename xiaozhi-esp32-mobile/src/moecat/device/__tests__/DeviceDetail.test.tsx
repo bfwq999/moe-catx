@@ -25,6 +25,13 @@ jest.mock('../api', () => ({
   unbindDevice: (...args: unknown[]) => mockUnbindDevice(...args),
   bindDevice: jest.fn(),
   updateDevice: (...args: unknown[]) => mockUpdateDevice(...args),
+  // 20261202 第二轮：维护三封装替身（默认无更新 / 升级失败，交互用例按需覆盖）
+  getDeviceFirmware: jest.fn(async () => ({
+    ok: true,
+    data: { current_version: null, latest_version: null, has_update: false },
+  })),
+  triggerDeviceUpgrade: jest.fn(async () => ({ ok: false, code: 'DEVICE_OFFLINE' })),
+  factoryResetDevice: jest.fn(async () => ({ ok: false, code: 'DEVICE_OFFLINE' })),
 }));
 
 jest.mock('../../nav/index', () => ({
@@ -203,7 +210,7 @@ describe('AC-32 信息卡行序与图标有无（20261121 改写：仅名称行�
   it('角色行位于信息卡内（唤醒词行之后），ID/唤醒词/角色/状态行行尾无编辑图标', async () => {
     const tree = await renderDetail();
     // 角色行与唤醒词行、名称行、状态行同处「当前设备」信息卡节点内
-    const card = tree.root.find((n: any) => n.props?.testID === 'device-detail-current');
+    const card = tree.root.find((n: any) => n.props?.testID === 'device-detail-secondary');
     const cardTexts: string[] = [];
     const walk = (node: any): void => {
       if (!node) return;
@@ -222,13 +229,14 @@ describe('AC-32 信息卡行序与图标有无（20261121 改写：仅名称行�
     expect(cardTexts).toContain('唤醒词');
     expect(cardTexts).toContain('角色');
     expect(cardTexts.indexOf('角色')).toBeGreaterThan(cardTexts.indexOf('唤醒词')); // 角色行紧随唤醒词行
-    // ID / 唤醒词 / 角色 / 状态行无编辑图标（信息卡内图标恰 1 枚：名称行；host 节点口径防重复计数）
+    // 20261202 第二轮：唤醒词 / 角色 / 状态收进次要分组，整组只读、零编辑图标；
+    // 名称行编辑图标在 device-detail-info-card 内（AC-33 口径不变）
     const iconCount = card.findAll(
       (n: any) =>
         String(n.props?.testID ?? '').startsWith('device-detail-edit-') &&
         typeof n.type === 'string',
     ).length;
-    expect(iconCount).toBe(1);
+    expect(iconCount).toBe(0);
   });
 });
 
@@ -280,8 +288,8 @@ describe('AC-9 解绑', () => {
   });
 });
 
-describe('AC-11 硬件规格只读消费', () => {
-  it('机制层 device 分区注入四字段 → 硬件卡四行呈现对应值', async () => {
+describe('AC-11 硬件规格卡废止（20261202 第二轮 F-4 / AC-11）', () => {
+  it('型号/固件并入信息卡；硬件卡与 board/mac 节点数为 0', async () => {
     mockHardwareState.current = {
       model: 'MoeCat X1',
       board: 'esp32s3',
@@ -291,15 +299,16 @@ describe('AC-11 硬件规格只读消费', () => {
     const tree = await renderDetail();
     const texts = textsOf(tree);
     expect(texts).toContain('MoeCat X1');
-    expect(texts).toContain('esp32s3');
     expect(texts).toContain('1.2.0');
-    expect(texts).toContain('AA:BB:CC:DD:EE:FF');
-    expect(texts).not.toContain('设备未连接，暂无硬件信息');
+    expect(texts).not.toContain('esp32s3');
+    expect(texts).not.toContain('AA:BB:CC:DD:EE:FF');
+    expect(tree.root.findAll((n: any) => n.props?.testID === 'device-detail-hardware').length).toBe(0);
   });
 
-  it('分区无硬件字段 → 整卡显示未知态，不白屏；交互全程对 device 分区写入数为 0', async () => {
+  it('分区无硬件字段 → 信息卡对应行未知态，不白屏；交互全程对 device 分区写入数为 0', async () => {
     const tree = await renderDetail();
-    expect(textsOf(tree)).toContain('设备未连接，暂无硬件信息');
+    expect(textsOf(tree)).toContain('未知');
+    expect(textsOf(tree)).not.toContain('设备未连接，暂无硬件信息');
     // 写入 spy：交互（右上角切换 / 行级编辑入口开启 / 解绑确认开/关）全程本组件不写 device 分区
     const writeSpy = jest.spyOn(store, 'write');
     press(tree, 'device-detail-switch');
@@ -437,8 +446,8 @@ describe('AC-43 头像资源登记', () => {
   });
 });
 
-describe('AC-44 信息卡七行行序与字段映射', () => {
-  it('AC-44 七行固定行序；型号/固件取分区、ID 取台账；蓝牙/Wi-Fi 未知态不写死', async () => {
+describe('AC-44 信息卡六行行序与字段映射（20261202 第二轮改写）', () => {
+  it('AC-44 六行固定行序、无蓝牙名称行；型号/固件取分区、ID 取台账；Wi-Fi 未知态不写死', async () => {
     mockHardwareState.current = { model: 'MoeCat X1', version: '1.2.0' };
     const tree = await renderDetail();
     const card = tree.root.find((n: any) => n.props?.testID === 'device-detail-info-card');
@@ -458,7 +467,8 @@ describe('AC-44 信息卡七行行序与字段映射', () => {
       (node.children ?? []).forEach(walk);
     };
     walk(card);
-    const expected = ['名称', '蓝牙名称', 'Wi-Fi 网络', '型号', '固件版本', 'ID', '开发者模式'];
+    const expected = ['名称', 'Wi-Fi 网络', '型号', '固件版本', 'ID', '开发者模式'];
+    expect(labels).not.toContain('蓝牙名称');
     let last = -1;
     for (const key of expected) {
       const idx = labels.indexOf(key);
@@ -478,24 +488,24 @@ describe('AC-44 信息卡七行行序与字段映射', () => {
   });
 });
 
-describe('AC-45 OTA 卡信息呈现、无升级入口', () => {
-  it('AC-45 OTA 卡呈现版本/说明/提示，渲染树无「立即升级」按钮与进度节点', async () => {
+describe('AC-45 OTA 卡信息呈现、立即升级按钮（20261202 第二轮改写）', () => {
+  it('AC-45 OTA 卡呈现版本/说明/提示与「立即升级」按钮（无新版禁用）', async () => {
     mockHardwareState.current = { version: '1.2.0' };
     const tree = await renderDetail();
     expect(tree.root.findByProps({ testID: 'device-detail-ota' })).toBeTruthy();
-    expect(textsOf(tree)).toContain('固件 v1.2.0');
-    expect(
-      tree.root.findAll((n: any) => String(n.props?.testID ?? '').includes('ota-upgrade')).length,
-    ).toBe(0);
+    expect(textsOf(tree)).toContain('当前版本 v1.2.0');
+    const upgrade = tree.root.findByProps({ testID: 'device-detail-ota-upgrade' });
+    expect(upgrade).toBeTruthy();
+    expect(upgrade.props.disabled).toBe(true); // 默认 mock 无新版 → 禁用
   });
 });
 
 describe('AC-46 无恢复出厂入口', () => {
   it('AC-46 渲染树无恢复出厂按钮；解绑按钮仍在', async () => {
     const tree = await renderDetail();
-    expect(
-      tree.root.findAll((n: any) => String(n.props?.testID ?? '').includes('factory')).length,
-    ).toBe(0);
+    const reset = tree.root.findByProps({ testID: 'device-detail-factory-reset' });
+    expect(reset).toBeTruthy();
+    expect(typeof reset.props.onPress).toBe('function');
     expect(tree.root.findByProps({ testID: 'device-detail-unbind' })).toBeTruthy();
   });
 });
@@ -519,7 +529,9 @@ describe('AC-48 零字面量', () => {
       'device.detail.charging',
       'device.detail.not_charging',
       'device.detail.ota.title',
-      'device.detail.info.btname',
+      'device.detail.ota.upgrade',
+      'device.detail.factory_reset',
+      'device.detail.wifi.change_todo',
       'device.detail.info.wifi',
       'device.detail.devmode',
       'device.detail.unknown',

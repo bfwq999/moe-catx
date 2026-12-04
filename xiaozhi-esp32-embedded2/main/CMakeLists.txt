@@ -104,6 +104,10 @@ idf_component_register(
         "state/app_net_state.cc"
         "state/binding.cc"
         "ota/ota_service.cc"
+        "ota/ota_report_policy.cc"   # 20261202 第二轮：维护帧载荷纯函数（host 可测）
+        "ota/firmware_upgrade.cc"    # 20261202 第二轮：esp_https_ota 升级本体
+        "reset/reset_service.cc"     # 20261202 第二轮：恢复出厂命令处理
+        "reset/reset_report_policy.cc"
         "ota/wake_model_update.cc"  # 唤醒词模型热更新编排（20261118_wakenet-switch，wake F-7/AC-32）
         "ota/wake_sha256.cc"         # 零依赖 SHA-256（模型文件校验；NIST 向量 host UT 锁死）
         # ── 钟表（clock-theme，20261027_rebuild-clock-theme）─────────────────────
@@ -186,14 +190,14 @@ idf_component_register(
         "alarm/pomodoro_store.cc"
         ${MAIN_REPL_SRCS}
         ${MAIN_AFE_SRCS}
-    INCLUDE_DIRS "include" "state/include" "app/include" "common/include" "ota/include" "clock/include" "emote/include" "xiaozhi/include" "digital_human/include" "sleep/include" "music_playback/include" "sound_volume/include" "screen_brightness/include" "ambient_light/include" "alarm/include" "audio/include" "ai_language/include"
+    INCLUDE_DIRS "include" "state/include" "app/include" "common/include" "ota/include" "reset/include" "clock/include" "emote/include" "xiaozhi/include" "digital_human/include" "sleep/include" "music_playback/include" "sound_volume/include" "screen_brightness/include" "ambient_light/include" "alarm/include" "audio/include" "ai_language/include"
     # WebSocket/TCP 传输栈已上提到 framework（framework REQUIRES esp-ml307，REQ-9 websocket2）；
     # OTA 响应（websocket.url/token）解析改用 IDF 组件管理器的 espressif/cjson 组件（组件名 cjson，偏差②）。
     # esp_http_server 随配网服务上提 framework（REQ-47），本组件不再直接依赖。
     # board_qemu（MAIN_BOARD_DEP，仅 BOARD=qemu）：main → board_<x> 方向合规（REQ-6）——
     #   各应用经 board_qemu::ReplExtension 注册 REPL 命令（say / human …）。非 qemu 板无 REPL
     #   业务命令，故不链接（specs/board-moe REQ-10），否则 CreateBoard() 多重定义。
-    REQUIRES framework ${MAIN_BOARD_DEP} cjson espressif__esp_new_jpeg esp_rom
+    REQUIRES framework ${MAIN_BOARD_DEP} cjson esp_https_ota bootloader_support espressif__esp_new_jpeg esp_rom
               esp_driver_gpio esp_driver_spi esp_hw_support heap esp_psram esp_system spi_flash
               wake_word  # 单槽覆盖设计：WakeModelUpdate 引 kWakeActiveSlotName 常量（2026-11-22）
               ${MAIN_AFE_DEP}

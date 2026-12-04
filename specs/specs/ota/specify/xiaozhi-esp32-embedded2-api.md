@@ -103,3 +103,27 @@ WebSocketService::Instance().Start(net_if, cfg);                                
 - **偏差⑥（2026-10-20，迁移对齐 · 门控未落地）**：核实 `Start()` 仅订阅网络事件、代码无 `armed_`/`Enter()`/`Exit()`、websocket2 无 `Stop()`/`enabled_`——REQ-7~10 设计定稿但从未落地，spec F-5 如实标注"未落地"（人工裁定保留需求，见 checklist.md DEC-1），本节 §2.3 保留为目标设计。
 - **补录（2026-10-20）**：语音静默超时（REQ-15 落点，2026-09-25）与绑定事实解析投递（REQ-30/D20 设备侧，2026-09-26）两能力已在 `ota_service.cc` 落地但旧清单未承载——本次入 spec F-6/AC-16/AC-17 与 `data-model.md` §2。
 - **补录（2026-11-09，20261109_device-http-auth 跨组件增量，需求主档在 framework）**：OTA 响应解析成功且 `websocket.token` 非空时，新增消费动作——调用 framework 凭证单点 `DeviceToken::SetToken()`（写穿透 NVS `dvc_auth`/`ws_token`，空令牌不覆盖，见 framework `data-model.md` §12）；OTA 仍为该凭证的**生产唯一写入方**，`user_token`→sleep 的既有投递零改判。关联 AC：framework AC-91；batchId：`20261109_device-http-auth-B1`。
+
+## 5. 20261202_device-info-align 第二轮增量：服务端触发的固件升级（F-7 契约）
+
+> batchId `20261202_device-info-align-03`。命令帧经既有消息通道分发（`type`+`payload` 信封，框架零改动）；上行载荷构造沿用 `device_report_policy` 单点纯函数惯例（非法/缺字段 ⇒ 返回空串 ⇒ 不出帧）。
+
+### 5.1 命令帧协议（WS，服务端↔设备）
+
+| 方向 | type | payload | 语义 |
+| --- | --- | --- | --- |
+| 服务端→设备 | `ota_trigger` | `{}` | 请求设备执行一次 OTA 检查与固件升级 |
+| 设备→服务端 | `ota_trigger_result` | `{status:"accepted"\|"rejected"[,reason]}` | 受理（accepted 先行回报，先于升级流程）/ 拒绝（升级进行中防重入） |
+| 设备→服务端 | `ota_progress` | `{stage:"downloading"\|"verifying"\|"writing", progress:0-100}` | 升级过程阶段与进度 |
+| 设备→服务端 | `ota_result` | `{status:"success"\|"failed"\|"no_update"[,reason][,from_version][,to_version]}` | 终态（failed/no_update 不重启；success 重启前回报） |
+
+### 5.2 触发入口与升级本体
+
+- **触发入口**：`app::OtaService` 新增公开「命令触发」入口——订阅 `ota_trigger` 命令；防重入判定与既有取址防重入同源（升级/取址进行中一律 `rejected`）；`kNetworkUp` 既有触发源零改动，两源互斥由同一防重入保证。
+- **升级本体**（新建 `main/ota/` 内固件升级模块，声明头 `main/ota/include/`）：消费 F-1 取址响应中的固件 URL（现状未消费字段，本增量接通）——版本高于当前（比较取响应 `firmware.version` 与运行版本）→ 经官方 `esp_https_ota` 组件执行下载/校验/写 OTA 分区（DEC-1 选型），逐阶段回调映射为 `ota_progress` 帧（downloading → verifying → writing），成功回报 `ota_result success` 后 `esp_restart`；无 URL / 版本不更高 → `no_update`；任一环节失败 → `failed[,reason]`、不重启。
+- **资源红线**：下载与写分区走既有共享下载 worker（20KB 片内栈）；不新增 PSRAM 栈任务承载 Flash 写操作。
+- **覆盖 AC**：AC-19、AC-20、AC-21。
+
+### 5.3 变更记录
+
+- `20261202_device-info-align/API-CHA-01（本组件 embedded2-api）`｜状态 `done`｜batchId `20261202_device-info-align-03`｜新建第 5 节（命令帧协议 + 触发入口 + 升级本体契约）；对端：`spec.md` F-CHA-01（F-7 / AC-19~21）、`design.md` 增量节、`integration-test.md` IP-20/IT-20。

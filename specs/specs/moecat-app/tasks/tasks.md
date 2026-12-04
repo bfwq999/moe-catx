@@ -164,3 +164,9 @@
 - [x] T46 集成测试 IT-18：MoeCatReplayDispatchIT 落地 + 回填
   - 输入: integration-test.md IP-18 四组断言（回放派发恰 1 次 / 无关不派发 / 正常帧不回归 / 复位不派发）；输出: `__tests__/it/MoeCatReplayDispatchIT.test.tsx`——真装配 + 真实推送通道注入 + applyServerList 真实写入口、订阅计数桩（comm.subscribe 真实登记、消费方只计数不写分区）；断言 4 组逐条兑现；测试类名回填 integration-test.md IP-18 小节；不变量: 装配同构（不桩 Store/Comm/Navigator）；验收点: ↔ IP-18 / IT-18（AC-107）；文件范围: 允许 `__tests__/it/MoeCatReplayDispatchIT.test.tsx`（新增）、`specs/specs/moecat-app/specify/integration-test.md`（仅回填行）；验证命令: `npx jest __tests__/it/MoeCatReplayDispatchIT.test.tsx`；依赖: T45
   - 可并行组: {T17, T44}；依赖顺序: T44 → T45 → T46（与 moecat-ai T17→T18 并行推进，文件范围不重叠）
+
+## 20261202_device-info-align 第二轮（ota 推送帧旁路登记，batchId -03）
+本需求目标：机制层新增 `ota` 推送事件并写入 `device` 分区 `upgrade` 字段组。
+本需求独立验证：jest 帧→分区断言 + IT-20 全绿。
+- [x] T47 单测先红：`__tests__/moecat/comm/push_ota.test.ts`（登记校验/device_id 归属过滤/未登记丢弃/缺字段不出帧），先跑失败；验收点↔CHK-1/DEC-1；文件范围 `src/moecat/comm/`+该测试；验证命令 jest 定向。
+- [x] T48 实现+回填：推送登记表增 `ota` 行、`device` 分区增 `upgrade` 字段组（kind/status/stage/progress/reason/ts），校验后合并写入、device_id 不匹配整帧丢弃；回填 IT 增量测试类；依赖 T47；验证命令 jest+tsc。

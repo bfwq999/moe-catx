@@ -317,6 +317,23 @@ class WebSocketServer:
                 if getattr(h, "device_id", None)
             }
 
+    async def send_to_device(self, device_id: str, message: str) -> bool:
+        """向指定设备的活跃连接下发一帧；无连接返回 False（20261202_device-info-align S-4）。"""
+        async with self._connections_lock:
+            targets = [
+                h for h in self._connections
+                if getattr(h, "device_id", None) == device_id
+            ]
+        if not targets:
+            return False
+        for handler in targets:
+            try:
+                await handler.websocket.send(message)
+            except Exception as e:
+                self.logger.bind(tag=TAG).warning(f"设备命令下发失败 device_id={device_id}: {e}")
+                return False
+        return True
+
     async def broadcast(self, message: str):
         """向所有活跃的 WebSocket 连接广播消息"""
         async with self._connections_lock:
