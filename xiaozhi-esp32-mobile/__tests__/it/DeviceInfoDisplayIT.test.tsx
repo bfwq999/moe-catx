@@ -101,14 +101,14 @@ describe('IP-19 DeviceInfoDisplayIT', () => {
     expect(hostTexts(root)).toContain('客厅小泡泡');
   });
 
-  it('AC44_info_card_rows：台账 + 分区双源拼接七行按序；蓝牙/Wi-Fi 未知态不写死演示值；开发者模式行跳 DevMode', async () => {
+  it('AC44_info_card_rows：台账 + 分区双源拼接六行按序；无蓝牙名称行；开发者模式行跳 DevMode', async () => {
     const root = await openDetail();
     await injectState({ model: 'MoeCat X1', version: '1.2.0' });
     const texts = hostTexts(root);
     expect(texts).toContain('MoeCat X1');
     expect(texts).toContain('1.2.0');
     expect(texts).toContain('d1'); // ID 行取台账
-    expect(texts).toContain('蓝牙名称');
+    expect(texts).not.toContain('蓝牙名称'); // 20261202 第二轮删行
     expect(texts).toContain('Wi-Fi 网络');
     expect(texts).not.toContain('Moe-Cat X'); // 不写死原型演示值
     expect(texts).not.toContain('Home_2.4G');
@@ -123,18 +123,18 @@ describe('IP-19 DeviceInfoDisplayIT', () => {
     expect(hostTexts(root)).toContain('该页面由 20261102_moecat-devmode 交付'); // 已跳 DevMode 占位屏（栈式导航保留下层详情屏）
   });
 
-  it('AC45_ota_card_info_only：OTA 卡呈现当前版本，渲染树无升级按钮/进度节点', async () => {
+  it('AC45_ota_card：OTA 卡呈现当前版本与立即升级按钮（20261202 第二轮）', async () => {
     const root = await openDetail();
     await injectState({ version: '1.2.0' });
     const texts = hostTexts(root);
-    expect(texts).toContain('固件 v1.2.0');
+    expect(texts).toContain('当前版本 v1.2.0');
     expect(texts).toContain('升级约 2 分钟，期间请保持设备通电');
-    expect(root.root.findAll((n: any) => String(n.props?.testID ?? '').includes('ota-upgrade')).length).toBe(0);
+    expect(root.root.findAll((n: any) => n.props?.testID === 'device-detail-ota-upgrade').length).toBeGreaterThan(0);
   });
 
-  it('AC46_no_factory_reset：渲染树无恢复出厂按钮；解绑按钮存在且二次确认可用', async () => {
+  it('AC46：恢复出厂与解绑两按钮并存、各自二次确认可用（20261202 第二轮）', async () => {
     const root = await openDetail();
-    expect(root.root.findAll((n: any) => String(n.props?.testID ?? '').includes('factory')).length).toBe(0);
+    expect(root.root.findAll((n: any) => n.props?.testID === 'device-detail-factory-reset').length).toBeGreaterThan(0);
     await act(async () => {
       root.root.findAll((n: any) => n.props?.testID === 'device-detail-unbind')[0].props.onPress();
     });

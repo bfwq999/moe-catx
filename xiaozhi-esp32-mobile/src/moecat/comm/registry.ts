@@ -39,3 +39,9 @@ registerEvent({
 });
 registerEvent({ name: 'imu', params: { action: "'picked' | 'shaken' | (absent)" }, owner: '20261102_moecat-home' });
 registerEvent({ name: 'touch', params: {}, owner: '20261102_moecat-home' });
+// 20261202_device-info-align 第二轮：升级 / 恢复出厂状态推送（服务端转发设备上行帧）
+registerEvent({
+  name: 'ota',
+  params: { device_id: 'string', kind: "'upgrade' | 'factory_reset'", status: 'string', stage: 'string?', progress: 'number?', reason: 'string?' },
+  owner: '20261202_device-info-align',
+});

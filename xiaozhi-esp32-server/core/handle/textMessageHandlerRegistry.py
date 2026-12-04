@@ -16,6 +16,12 @@ from core.handle.textHandler.xiaozhiThemeProgressMessageHandler import (
 from core.handle.textHandler.xiaozhiThemeStateMessageHandler import (
     XiaozhiThemeStateMessageHandler,
 )
+from core.handle.textHandler.maintenanceMessageHandler import (
+    FactoryResetResultTextMessageHandler,
+    OtaProgressTextMessageHandler,
+    OtaResultTextMessageHandler,
+    OtaTriggerResultTextMessageHandler,
+)
 
 TAG = __name__
 
@@ -45,6 +51,11 @@ class TextMessageHandlerRegistry:
             # digital-human（20261116_standard-emotion-set T38-7）：设备当前主题上报
             # 受理分支（server-api §1.12，AC-107/108/110；轻量、不落库、不下行）
             XiaozhiThemeStateMessageHandler(),
+            # 设备维护上行帧（20261202_device-info-align 第二轮）
+            OtaTriggerResultTextMessageHandler(),
+            OtaProgressTextMessageHandler(),
+            OtaResultTextMessageHandler(),
+            FactoryResetResultTextMessageHandler(),
         ]
 
         for handler in handlers:

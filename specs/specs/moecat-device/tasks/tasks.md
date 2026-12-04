@@ -31,3 +31,19 @@
 
 可并行组：{T25, T26, T27, T28}（文件范围互不重叠）；依赖顺序：T25, T26, T27, T28 → T29 → T30
 批次排布：批1 = T25/T26/T27/T28 并行（地基 + 测试先红）→ 批2 = T29 实现转绿 → 批3 = T30 回填与自检
+
+## 20261202_device-info-align 第二轮（原型全保真 + 升级/恢复出厂，batchId -03）
+本需求目标：详情屏第二版 + App 侧两链路 + 服务端三接口/命令下发/版本落库。
+本需求独立验证：jest + IT-19/IT-20 + server pytest 全绿、tsc 与 web build 通过。
+- [x] T31 [P] 单测先红：AC-44/45/46/49~55 派生（名带 AC 号）落 `xiaozhi-esp32-mobile/src/moecat/device/__tests__/`；验收点↔AC-44~55；文件范围仅该目录；验证命令 jest 定向（失败）。
+- [x] T32 [P] IT-20 先红：`__tests__/it/DeviceMaintenanceIT.test.tsx`（≥15 断言，真装配 sim 通道+分区）；验收点↔IP-20/IT-20；验证命令 jest 定向（失败）。
+- [x] T33 [P] 文案键：`src/moecat/device/i18n-entries.ts`+`locales/{zh,en}.ts` 补第二轮 10 键、退役废止键；验收点↔AC-48；验证命令 tsc+grep。
+- [x] T34 接口封装：`src/moecat/device/api.ts` 新增 `getDeviceFirmware/triggerDeviceUpgrade/factoryResetDevice`（统一响应体，S-4.1~3）；验收点↔AC-52/53/55；验证命令 jest+tsc。
+- [x] T35 详情屏第二版 UI：`DeviceDetailScreen.tsx` 信息卡六行+次要分组+OTA 立即升级按钮（无新版禁用）+底部并列恢复出厂/解绑+名称行箭头+Wi-Fi 更换占位；硬件卡/卡头/蓝牙行/角色编辑图标零节点；验收点↔AC-44/45/46/49/50/51；依赖 T33；验证命令 jest+tsc+build。
+- [x] T36 维护交互：升级触发→进行态→订阅 `device` 分区 upgrade 字段终态（success 重查/failed 回弹）+10 分钟兜底；恢复出厂二次确认→恰一次调用→受理提示；验收点↔AC-52~55；依赖 T34/T35/moecat-app/T47；验证命令 jest+IT-20。
+- [x] T37 回填 IT-20 类名+完工自检：单测+IT 全绿、tsc+web build；依赖 T31~T36；验证命令全量。
+- [x] T38 [P] 服务端迁移地基：`sql/migrations/V20261203100000__add_devices_model_firmware_version.sql`（两可空 ALTER）+`sql/schema.sql`+`core/user/models.py` Device 两列；禁 Python 手工 DDL/create_all；验收点↔DM-1；文件范围仅三文件；验证命令迁移 pytest 临时库。
+- [x] T39 [P] 服务端单测先红：`tests/test_device_maintenance.py`（S-4.1~3 响应体/错误码/归属/下发/转发+OTA POST 落库，名带 AC 号）先跑失败；验收点↔AC-52/53/55；验证命令 pytest 临时库+空闲端口。
+- [x] T40 服务端实现：`core/user/device_maintenance_handler.py`+`core/http_server.py` 路由（含 OPTIONS）+`core/api/ota_handler.py` 落库+future/timeout 下发+上行帧转 App `ota` 推送；验收点↔API-CHA-09；依赖 T38/T39；验证命令 pytest 定向。
+- [x] T41 服务端回填+全绿：pytest 全量+生产路由表回归断言；依赖 T40；验证命令 pytest。
+依赖顺序：T31/T32/T33/T38/T39→T34/T35→T36→T37；T38/T39→T40→T41。可并行组：{T31,T32,T33,T38,T39}。

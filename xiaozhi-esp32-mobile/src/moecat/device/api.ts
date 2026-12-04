@@ -227,3 +227,40 @@ export async function unbindDevice(deviceId: string): Promise<DeviceApiResult> {
     }),
   );
 }
+
+// 〔20261202_device-info-align 第二轮〕设备维护三封装（契约：moecat-device server 份 S-4.1~S-4.3）
+export interface DeviceFirmwareInfo {
+  current_version: string | null;
+  latest_version: string | null;
+  has_update: boolean;
+}
+
+/** 查询固件版本：GET /xiaozhi/device/firmware（升级过程状态走机制层 ota 推送帧，不在此接口） */
+export async function getDeviceFirmware(
+  deviceId: string,
+): Promise<DeviceApiResult<DeviceFirmwareInfo>> {
+  return toResult(() =>
+    comm.request<DeviceFirmwareInfo>({
+      method: 'GET',
+      path: `/xiaozhi/device/firmware?device_id=${encodeURIComponent(deviceId)}`,
+    }),
+  );
+}
+
+/** 触发固件升级：POST /xiaozhi/device/upgrade */
+export async function triggerDeviceUpgrade(deviceId: string): Promise<DeviceApiResult> {
+  return toResult(() =>
+    comm.request({ method: 'POST', path: '/xiaozhi/device/upgrade', body: { device_id: deviceId } }),
+  );
+}
+
+/** 触发恢复出厂：POST /xiaozhi/device/factory-reset */
+export async function factoryResetDevice(deviceId: string): Promise<DeviceApiResult> {
+  return toResult(() =>
+    comm.request({
+      method: 'POST',
+      path: '/xiaozhi/device/factory-reset',
+      body: { device_id: deviceId },
+    }),
+  );
+}

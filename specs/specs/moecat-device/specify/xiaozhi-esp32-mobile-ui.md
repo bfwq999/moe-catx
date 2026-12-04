@@ -7,23 +7,26 @@
 
 ## 1. 设备屏视觉规格
 
-### 1.0 我的设备屏信息展示对齐原型（20261202_device-info-align，UI-CHA-05 待裁定）
+### 1.0 我的设备屏信息展示对齐原型（第二版 · 20261202_device-info-align 第二轮，UI-CHA-08 待裁定）
 
-> 布局对账原型 `DeviceInfo.dc.html`：四块自上而下；本表为对 §1.2 详情屏的增量覆盖（不另起屏、不新增路由）。文案键落 `device.detail.*`（新增键见下），零色值 / 零文案字面量（AC-48）；颜色一律取令牌键。
+> 布局对账原型 `DeviceInfo.dc.html`：四块自上而下；本表为对 §1.2 详情屏的**第二版整体覆盖**（冲突处以本表为准：蓝牙名称行 / 「当前设备」卡头 / 硬件规格卡废止，OTA 卡渲染「立即升级」按钮，底部并列恢复出厂 + 解绑）。文案键落 `device.detail.*`（新增键见下），零色值 / 零文案字面量（AC-48）；颜色一律取令牌键。三接口与命令下发契约归本组件 server 份 S-4（S-4.1~S-4.3），固件帧契约归 `ota`（embedded2-api §5）与 `device-reset`（C-1），App 推送帧归 `moecat-app` 机制层旁路登记。
 
 | 区块 | 视觉口径（原型对账） | 数据源 / 行为 | 回链 |
 |---|---|---|---|
-| ① 设备卡 | 圆形头像（`device.info.avatar` 登记资源）+ 名称（18px 粗）+ 在线徽标（在线绿 / 离线灰）+ 进度条（渐变填充，按百分比）+ 百分比文本 + 充电文本「充电中 / 未充电」（**不显示电池容量**） | 名称取台账；在线/电量/充电取机制层 `device` 分区只读；电量非数值→未知态、条 0；无容量字样（20261202 用户纠偏 CHK-5） | AC-42/AC-43 |
-| ② OTA 卡 | 卡片（渐变描边）：更新图标 + 当前版本标题 `v{version}` + 更新说明占位文本 + 「升级约 2 分钟，期间请保持设备通电」提示 | 版本取 `device` 分区 `version`，缺省未知态；**立即升级按钮 / 进度条本期不渲染**（AC-45，升级条件=底座提供 App 侧能力） | AC-45 |
-| ③ 信息卡 ×7 行 | 行序固定：设备名称 / 蓝牙名称 / Wi-Fi 网络 / 设备型号 / 固件版本 / 设备 ID / 开发者模式；标签取 `subText`、值取 `text`、无值取 `hint`；开发者模式行尾箭头可点 | 名称/ID 取台账；型号/固件取分区 `model`/`version`；蓝牙名/Wi-Fi 无数据源→未知态不写死（CHK-2）；开发者模式 → `navigateTo('DevMode')` | AC-44 |
-| ④ 底部按钮 | 「解绑设备」按钮（描边 `err`、文字 `err`）位；恢复出厂设置按钮本期不渲染 | 解绑沿用 AC-9 二次确认；恢复出厂升级条件登记（AC-46） | AC-46/AC-47 |
-| 顶部 | 外壳标题 + 返回 + 右上角「切换设备」按钮保持现状，不新增「+」图标（CHK-4） | 切换 → `navigateTo('DeviceSwitch')`（AC-10） | AC-47 |
+| ① 设备卡 | 圆形头像（`device.info.avatar` 登记资源）+ 名称（18px 粗）+ 在线徽标（在线绿 / 离线灰）+ 进度条（渐变填充，按百分比）+ 百分比文本 + 充电文本「充电中 / 未充电」（**不显示电池容量**，第二轮维持） | 名称取台账；在线/电量/充电取机制层 `device` 分区只读；电量非数值→未知态、条 0；无容量字样（CHK-5） | AC-42/AC-43 |
+| ② OTA 卡 | 卡片（渐变描边）：下载图标 + 标题（有新版 →「发现新版本 v{latest}」；无新版 →「当前版本 v{version}」；查询失败/缺省未知态）+ 更新说明占位文本 + 「升级约 2 分钟，期间请保持设备通电」提示 + **「立即升级」渐变主按钮**（无新版禁用，AC-54） | 版本比对取本组件 server 份 S-4.1 查询（`getDeviceFirmware`）；升级触发走 F-11 / S-4.2；进行态与终态经机制层 `ota` 推送帧（`device` 分区 `upgrade` 字段组）驱动，见 F-11（AC-52/AC-53） | AC-45 / AC-52~AC-54 |
+| ③ 信息卡 ×6 行（无卡头、无蓝牙名称行） | 行序固定：设备名称（行尾箭头图标，点击 → 名称编辑弹层复用 F-9）/ Wi-Fi 网络（值 + 行尾「更换」占位样式，点击零请求就地提示）/ 设备型号 / 固件版本 / 设备 ID / 开发者模式（值固定文案「自定义 AI 大模型」+ 行尾 ›，点击 → DevMode）；标签取 `subText`、值取 `text`、无值取 `hint` | 名称/ID 取台账；型号/固件取分区 `model`/`version`；Wi-Fi 无数据源→未知态不写死（CHK-2 维持）；**蓝牙名称行删除**（第二轮裁定「蓝牙名称这个不要」，键 `device.detail.info.btname` 随行退役） | AC-44 / AC-49 / AC-50 |
+| ③′ 次要分组 | 唤醒词 / 角色 / 状态三行只读，视觉与信息卡分组区分（原型无此组，为既有功能保留位） | 展示口径 AC-31 / AC-32 不变；无编辑图标（20261121 口径维持） | AC-51 |
+| ④ 底部按钮 | **并列两按钮**：「恢复出厂设置」（描边样式，点击 → 二次确认弹层，F-12）+「解绑设备」（描边 `err`、文字 `err`，既有 AC-9） | 恢复出厂走本组件 server 份 S-4.3（`factoryResetDevice`）；解绑沿用既有 | AC-46 / AC-55 |
+| 顶部 | 外壳标题 + 返回 + 右上角「切换设备」按钮**保持现状**（第二轮裁定维持 CHK-4，不新增「+」图标） | 切换 → `navigateTo('DeviceSwitch')`（AC-10） | AC-47 |
+| 废止块 | 原「硬件规格」卡（§1.2 F-4）渲染树节点数 0；「当前设备」卡头文本 0 | 型号 / 固件版本并入信息卡对应行，MCU / MAC 行随卡删除 | AC-49 |
 
-- **新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.battery.unknown`、`device.detail.charging`（译文仅「充电中」，无容量）、`device.detail.not_charging`（译文仅「未充电」，无容量）、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.btname`（蓝牙名称行；键名避让 IP-8 静态扫描蓝牙禁词红线，实现期调整）、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`。
-- **新增资源登记**：`device.info.avatar`（DEC-2 待裁定），落 `assets/registry.entries.ts`，owner=`20261202_device-info-align`。
-- **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `done`｜对端需求份 F-10 / AC-42~AC-48；§1.2 既有规格（切换按钮 / 行级编辑 / 硬件卡）零回退。
-- **裁定回写**：`20261202_device-info-align/UI-CHA-06`｜状态 `done`｜7a 全按推荐：CHK-2 蓝牙/Wi-Fi 未知态、CHK-4 保留切换按钮不新增「+」、CHK-5 固定容量文案、DEC-2 `device.info.avatar` 专属登记——§1.0 表格原按推荐撰写，仅去条件标注。
-- **用户纠偏回写**：`20261202_device-info-align/UI-CHA-07`｜状态 `done`｜batchId `20261202_device-info-align-02`｜用户「CHK-5 不显示充电文本容量」——§1.0 设备卡充电文本去「· 2000mAh 电池」、`device.detail.charging/not_charging` 译文仅状态词。
+- **第二轮新增文案键**（`device.detail.*` 域，zh/en 两译文）：`device.detail.ota.upgrade`（立即升级）、`device.detail.ota.upgrading`（升级中…）、`device.detail.ota.fail`（升级失败兜底提示）、`device.detail.ota.success`（升级成功提示）、`device.detail.factory_reset`（恢复出厂设置）、`device.detail.factory_reset_title`、`device.detail.factory_reset_message`（正文含「将清空设备上的所有配置（含 Wi-Fi 与账号绑定），设备将重启并进入配网模式」后果明示，7a 全按推荐裁定）、`device.detail.factory_reset_ok`（确认按钮）、`device.detail.factory_reset_issued`（已下发提示）、`device.detail.wifi.change_todo`（Wi-Fi 更换占位提示，7a 全按推荐裁定）；第一轮键集维持，其中 `device.detail.info.btname` 随蓝牙名称行删除退役。
+- **新增资源登记**：无（头像 `device.info.avatar` 第一轮已登记）。
+- **变更记录**：`20261202_device-info-align/UI-CHA-05`｜状态 `done`｜第一轮初稿（对端需求份 F-10 / AC-42~AC-48）。
+- **裁定回写**：`20261202_device-info-align/UI-CHA-06`｜状态 `done`｜7a 全按推荐（CHK-2/4/5、DEC-2）。
+- **用户纠偏回写**：`20261202_device-info-align/UI-CHA-07`｜状态 `done`｜batchId `-02`｜充电文本去容量。
+- **第二轮改写**：`20261202_device-info-align/UI-CHA-08`｜状态 `pending-sync`｜batchId `20261202_device-info-align-03`｜方向：用户纠偏→界面设计（2026-12-03 四项裁定：顶部维持、真做升级/恢复出厂方案 A、信息卡全按原型收敛且删蓝牙名称行、充电文本维持无容量）｜变更项：本节整节改写为第二版（OTA 卡按钮化、信息卡六行 + 次要分组、底部并列两按钮、废止块、第二轮新增键集）｜对端：需求份 F-CHA-09（F-10 v2 / F-11 / F-12 / AC-44~46 改写 / AC-49~55）、跨组件 `ota`（F-CHA-01）、`device-reset`（F-CHA-01）、`moecat-app`（推送帧旁路登记）。
 
 ### 1.1 设备注册屏（DeviceRegister）
 
@@ -52,7 +55,7 @@
 | 行级编辑图标 ×3（20261119_inline-edit 新增） | 名称 / 唤醒词 / 角色三行行尾各一枚 SVG 编辑图标按钮（`react-native-svg` Path 绘制、取色 `accent`、命中区 ≥ 32×32、无障碍标签 `device.detail.edit.icon`）；ID / 状态行行尾无图标。点击路径见 §1.2.1 行级编辑弹层 |
 | ~~「编辑设备」按钮~~ | 〔**20261119_inline-edit 废止**〕原信息卡下方「编辑设备」按钮（跳 F-8）移除——渲染树断言该按钮节点数 0（AC-7）；F-8 编辑页整体废止（§1.4） |
 | 操作入口 | 信息卡下方纵向按钮组：①「注册新设备」`device.detail.add`（满宽、圆角 `radius.pill`、底色 `gradientPrimary`；详情态常驻入口 2026-11-18 裁定移除、空态兜底保留）→ `navigateTo('DeviceRegister')`（AC-8）；②「解绑设备」`device.detail.unbind`（描边 `err`、文字 `err`、底色半透明 `panel`、圆角 `radius.md`）→ 二次确认 `device.detail.unbind_confirm`（Alert/Dialog）→ `unbindDevice`（AC-9） |
-| 硬件规格卡 | 卡片（底色 `card`、描边 `line`、圆角 `radius.lg`）：标题 `device.detail.hardware` 取 `subText`；四行——型号 `device.detail.model`、MCU `device.detail.board`、固件 `device.detail.firmware`、MAC `device.detail.mac`，值取 `text`；设备未连接时整卡显示 `device.detail.hardware_unknown`（取 `subText`）（AC-11） |
+| ~~硬件规格卡~~ | 〔**20261202 第二轮废止（UI-CHA-08 / F-4 废止）**〕原型无此卡；型号 / 固件版本并入 §1.0 第二版信息卡对应行（数据源口径不变），MCU / MAC 行随卡删除；渲染树断言该卡节点数 0（AC-49） |
 | 刷新失败 | `device.detail.refresh_fail`（取 `err` / `subText`），不白屏（AC-12） |
 
 #### 1.2.1 行级编辑弹层（20261119_inline-edit 新增，AC-33~AC-35）
@@ -101,7 +104,7 @@
 | 注册屏提交 | `device.register.submit` | AC-3/4/5 |
 | 注册屏错误 | `device.register.empty` / `device.register.fail` | AC-3/5 |
 | 注册屏重绑确认弹层 | `device.register.rebind_title` / `device.register.rebind_message` / `device.register.rebind_ok` / `device.register.rebind_cancel` | AC-15/AC-16 |
-| 详情屏默认设备信息卡 | `device.detail.current` / `device.detail.name` / `device.detail.id` | AC-6 |
+| 详情屏默认设备信息卡 | `device.detail.name` / `device.detail.id`（~~`device.detail.current`~~ 卡头键随 20261202 第二轮删卡头退役） | AC-6 / AC-49 |
 | 详情屏唤醒词 / 状态行 | `device.detail.wake_word` / `device.detail.status` / `device.status.online` / `device.status.offline` | AC-6 / AC-31 |
 | 详情屏右上角切换小按钮 | `device.detail.switch` | AC-7 / AC-10 |
 | 详情屏编辑入口 | `device.detail.edit` | AC-7 |
@@ -111,7 +114,10 @@
 | 切换页外壳标题 / 注册入口 / 设备行 | `device.switch.title` / `device.detail.add` / `device.status.online`·`offline` | AC-22 / AC-24 |
 | 编辑页外壳标题 / 表单 / 操作 | `device.edit.title` / `device.detail.edit.name`·`wake_word`·`save`·`saving`·`name_empty`·`fail` / `device.detail.cancel` | AC-26 / AC-27 / AC-28 |
 | ~~切换按钮选择器弹层~~ | ~~`device.detail.switch_title` / `device.detail.switch_empty`~~ | 20261117 退役（弹层废止，键随实现移除） |
-| 详情屏硬件规格 | `device.detail.hardware` / `device.detail.model` / `device.detail.board` / `device.detail.firmware` / `device.detail.mac` / `device.detail.hardware_unknown` | AC-11 |
+| ~~详情屏硬件规格~~ | ~~`device.detail.hardware` / `device.detail.model` / `device.detail.board` / `device.detail.firmware` / `device.detail.mac` / `device.detail.hardware_unknown`~~ | 20261202 第二轮随 F-4 废止（型号/固件版本行并入 §1.0 v2，键 `model`/`firmware` 保留复用；`hardware`/`board`/`mac`/`hardware_unknown` 随卡退役） |
+| 详情屏立即升级（20261202 第二轮） | `device.detail.ota.upgrade` / `device.detail.ota.upgrading` / `device.detail.ota.fail` / `device.detail.ota.success` | AC-45 / AC-52 / AC-53 / AC-54 |
+| 详情屏恢复出厂（20261202 第二轮） | `device.detail.factory_reset` / `device.detail.factory_reset_title` / `device.detail.factory_reset_message` / `device.detail.factory_reset_ok` / `device.detail.factory_reset_issued` | AC-46 / AC-55 |
+| 详情屏 Wi-Fi 更换占位（20261202 第二轮） | `device.detail.wifi.change_todo` | AC-50 |
 | 详情屏空/加载/失败 | `device.detail.empty` / `device.detail.loading` / `device.detail.refresh_fail` | AC-12 |
 
 > 两屏均受主题令牌（零色值字面量）、资源注册、状态中心、文案单源约束（AC-12）；零上行请求字面量（统一经 `device/api.ts`，签名见 §4.3.1）；与机制层 `device` 实时状态分区严格分离（只读消费）；首页卡 / 我的入口行视觉归 `moecat-home` / `moecat-me`。
@@ -126,6 +132,7 @@
 - `UI-CHA-02`｜状态 `done`｜需求 `20261117_device-switch-page`（2026-11-17）｜变更项：§1.1 注册屏表单卡三输入框 + 新增「角色选择行」/「角色绑定失败提示」行、注册按钮成功流改返回来源屏；§1.2 详情屏改「右上角切换小按钮 + 编辑/注册/解绑三入口」、角色展示行与称呼/状态行补记、删除选择器弹层行；新增 §1.3 设备切换页 / §1.4 编辑设备页两节；§2 追溯表重排（弹层键标注退役）；§4.2.3 屏接线 +2 行；§4.3.1 增 `updateDevice`；§4.4 编排第 3/5 条改写 + 新增第 8/9 条；§4.5 错误语义更新｜原因：用户三条需求 + 角色屏改版指令；右上角自绘不扩外壳（DEC-12）、注册成功返回来源屏（DEC-13）、编辑页面化（DEC-14）、注册角色行复用暂存模式（DEC-15）｜对端同步：`spec.md`（F-CHA-01）、`design.md`（D-CHA-01）、`data-model.md`（DM-CHA-01）、`integration-test.md`（TC-CHA-01）、`checklist.md` 本需求分节；跨组件 `xiaozhi-service`（其 F-CHA-01 / MOB-CHA-02）。
 - `UI-CHA-03`｜状态 `done`｜需求 `20261118_wakenet-switch`（2026-11-19）｜变更项：§1.1 注册屏表单卡改「两输入框 + 唤醒词选择行」、§1.2 详情信息卡称呼行改唤醒词行、§1.4 编辑页改「名称输入框 + 唤醒词选择行」；§2 追溯表两行键更新；§4.3.1 `bindDevice` 第 4 参 `botName` → `wakeWord`、`updateDevice` patch `botName` → `wakeWord`、新增 `getWakeWords()`；§4.5 编辑失败语义措辞更新｜原因：bot_name 称呼链废止、改服务端固化 WakeNet 词集下拉选择（数据源＝`GET /xiaozhi/wake-words`，端上零硬编码词表；默认预选你好小智）｜对端同步：`spec.md`（F-CHA-04）、`design.md`（D-CHA-05）、`data-model.md`（DM-CHA-03）、`integration-test.md`（TC-CHA-03）；跨组件 `xiaozhi-service`（其 F-CHA-03）。
 - `UI-CHA-04`｜状态 `done`｜batchId `20261119_inline-edit-01`｜需求 `20261119_inline-edit`（2026-11-19）｜变更项：§1.2 详情屏改写（信息卡行序加角色行紧随唤醒词、三行行级编辑图标、原「编辑设备」按钮标注废止）、新增 §1.2.1 行级编辑弹层（名称输入弹层 / 唤醒词选择弹层 / 角色即选即绑入口）、§1.4 编辑设备页整节废止、§4.2.3 路由注册表移除 `DeviceEdit` 行｜原因：用户 2026-11-19「不要编辑设备按钮、角色放唤醒词后、三行加编辑图标单项修改立即保存」；单页行级编辑取代独立编辑页｜对端同步：`spec.md`（F-CHA-05）、`data-model.md`（DM-CHA-04）、`integration-test.md`（TC-CHA-04）、`loop-state.json`；跨组件旁路登记 `xiaozhi-service` role 域（`detail` 模式 + `role.select.bind_fail` 键）。
+- `UI-CHA-08`｜状态 `done`｜batchId `20261202_device-info-align-03`｜需求 `20261202_device-info-align` 第二轮（2026-12-03）｜变更项：§1.0 整节改写第二版（OTA 卡渲染「立即升级」按钮、信息卡六行删蓝牙名称行删卡头、次要分组、底部并列恢复出厂 + 解绑、废止硬件规格卡）、§1.2 硬件卡行标注废止、§2 追溯表退役/新增键行、§4.3.1 新增三封装签名、§4.4 编排 +2 条、§4.5 错误语义 +5 行｜原因：用户四项裁定（顶部维持 / 真做升级与恢复出厂方案 A / 信息卡全按原型收敛删蓝牙名称行 / 充电文本维持无容量）+ 切分确认（CHK-1 推送帧裁定：终态经机制层 `ota` 推送帧驱动）｜对端同步：`spec.md`（F-CHA-09）、`data-model.md`（DM-CHA-01）、`xiaozhi-esp32-server-api.md`（API-CHA-09 / S-4）、跨组件 `ota`（F-CHA-01）、`device-reset`（F-CHA-01）、`moecat-app`（推送帧旁路登记）。
 
 ## 4. 模块契约附录（mobile 侧登记处与模块签名）
 
@@ -191,6 +198,13 @@ export function setDefaultDevice(deviceId: string): Promise<DeviceApiResult>;
 export function unbindDevice(deviceId: string): Promise<DeviceApiResult>;
 export function updateDevice(deviceId: string, patch: { name: string; wakeWord: string }): Promise<DeviceApiResult>;
 export function getWakeWords(): Promise<DeviceApiResult<{ wakeWords: Array<{ model: string; text: string; isDefault: boolean }> }>>;
+// 〔20261202 第二轮（UI-CHA-08 / F-11/F-12）新增三封装——契约归本组件 server 份 S-4.1~S-4.3〕
+export function getDeviceFirmware(deviceId: string): Promise<DeviceApiResult<{
+  current_version: string | null; latest_version: string | null; has_update: boolean;
+  upgrade_status: 'idle' | 'triggered' | 'downloading' | 'verifying' | 'writing' | 'rebooting' | 'success' | 'failed';
+}>>;
+export function triggerDeviceUpgrade(deviceId: string): Promise<DeviceApiResult<{ status: 'triggered' }>>;
+export function factoryResetDevice(deviceId: string): Promise<DeviceApiResult<{ status: 'issued' }>>;
 // 〔20261117_device-switch-page 补记〕updateDevice 为存量既有封装（2026-11-17 as-built 反查，
 // 编辑保存链使用；契约形状以实现为准；bindDevice 第 4 参 wakeWord 为（20261118_wakenet-switch：botName → wakeWord）
 // 20261116_role-prompt MOB-CHA-01 增量（零填不发送该键）。
@@ -229,6 +243,8 @@ export function navigateToDeviceManagement(): void;
 7. **导航**：注册/详情/切换页/编辑页经 `navigateTo` 进出（分区单例状态保持）。
 8. **编辑**（20261117 新增）：点「编辑设备」→ `navigateTo('DeviceEdit')` → 以当前默认设备现状值回填（角色草稿优先）→（可选）角色行 → `navigateToRoleSelect(id, 'edit')` 暂存返回回显 → 点「保存」：名称校验 → `updateDevice` →〔存在草稿〕追加 `bindRole` → 成功清草稿 + 刷新镜像 + `goBack()` 返回详情（AC-27）；角色绑定失败停留本页就地提示；取消/返回零请求、`clearRoleDraft`（AC-28）。
 9. **注册页角色行**（20261117 新增）：点角色行 → `navigateToRoleSelect(id, 'register')`（id = 当前输入中的设备 id）→ 角色选择屏「注册暂存」模式选中仅写草稿 → 返回注册屏回显；ID 输入变更时草稿随迁重键（AC-19）。
+10. **立即升级**（20261202 第二轮新增，F-11）：详情屏聚焦刷新时并行 `getDeviceFirmware(id)`（S-4.1）驱动 OTA 卡标题与按钮可用态；点「立即升级」→ `triggerDeviceUpgrade(id)`（S-4.2）→ 受理后按钮进行态 + 订阅机制层 `device` 分区 `upgrade` 字段组（`ota` 推送帧写入）至终态 → success：成功提示 + 重查刷新标题；failed：失败提示 + 按钮回弹；推送超时兜底 10 分钟（7a 采纳）；失败码就地提示、零镜像副作用（AC-52/AC-53/AC-54）。
+11. **恢复出厂**（20261202 第二轮新增，F-12）：点「恢复出厂设置」→ 二次确认弹层（后果明示）→ `factoryResetDevice(id)`（S-4.3）→ 受理就地提示已下发；设备随后离线属预期、不做失败提示；取消零请求（AC-55）。
 
 ### 4.5 错误语义与依赖缺口
 
@@ -248,6 +264,11 @@ export function navigateToDeviceManagement(): void;
 | 注册成功但角色绑定失败（20261117） | 注册成功流不阻断（镜像重排、返回来源屏），就地提示 `device.register.role_fail`；未选角色零角色绑定调用 | AC-21 |
 | 编辑保存角色绑定失败（20261117） | 名称/唤醒词已在服务端生效、停留编辑页就地提示 `device.detail.edit.fail`、不回滚名称 | AC-27 |
 | 编辑名称为空 | 不调用接口，就地提示 `device.detail.edit.name_empty` | AC-27 |
+| 立即升级失败（20261202 第二轮） | `DEVICE_OFFLINE` / `DEVICE_NO_RESPONSE` / `UPGRADE_IN_PROGRESS` / `DEVICE_REJECTED` / 网络异常 → 按钮回弹、就地提示对应文案（服务端 message 或兜底键 `device.detail.ota.fail`）、镜像不变、不进入进行态 | AC-53 |
+| 升级终态 failed（20261202 第二轮） | `ota` 推送帧 `status=failed` → 就地提示、按钮恢复可点、版本标题不变 | AC-52 |
+| 升级推送超时（20261202 第二轮，7a 采纳 10 分钟兜底） | 受理后 10 分钟无终态推送 → 解除进行态、就地提示「升级状态未知」 | AC-52 |
+| 恢复出厂失败（20261202 第二轮） | `DEVICE_OFFLINE` / `DEVICE_NO_RESPONSE` / `DEVICE_RESET_FAILED` / 网络异常 → 就地提示、弹层关闭、镜像不变 | AC-55 |
+| Wi-Fi「更换」点击（20261202 第二轮） | 零网络请求、就地占位提示 `device.detail.wifi.change_todo`、不跳屏 | AC-50 |
 
 ## 20261121_ai-settings-relocate UI 增量（SPEC 步骤 4 · CHK 待裁定）
 

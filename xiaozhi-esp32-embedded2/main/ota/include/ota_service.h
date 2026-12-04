@@ -40,6 +40,9 @@ public:
 
     // 订阅网络链路事件（kNetworkEventBase 的全部 id）。必须在网络就绪前调用。
     esp_err_t Start(framework::App* app);
+    // 20261202_device-info-align 第二轮（F-7）：服务端命令触发的固件升级入口
+    void OnOtaTriggerCommand();
+    static void OtaTriggerJob(void* arg);
 
     void OnEvent(esp_event_base_t base, int32_t id, const void* payload) override;
 

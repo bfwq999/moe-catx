@@ -17,6 +17,7 @@ from core.api.timezone_handler import TimezoneHandler
 from core.api.voiceprint_handler import VoiceprintHandler
 from core.user.user_handler import UserHandler
 from core.user.device_handler import DeviceHandler
+from core.user.device_maintenance_handler import DeviceMaintenanceHandler
 from core.api.wake_model_handler import WakeModelHandler
 from core.user.role_handler import RoleHandler
 from core.api.app_ws_handler import make_app_ws_handler
@@ -44,6 +45,7 @@ class SimpleHttpServer:
         self.user_handler = UserHandler(config)
         self.websocket_server = websocket_server
         self.device_handler = DeviceHandler(config, websocket_server)
+        self.device_maintenance_handler = DeviceMaintenanceHandler(config, websocket_server)
         # 小智角色接口（20261115_xiaozhi-role §1.10/§1.11）
         self.role_handler = RoleHandler(config, websocket_server)
         self.ai_settings_handler = AiSettingsHandler(config, websocket_server)
@@ -465,7 +467,32 @@ class SimpleHttpServer:
                         ),
                         web.get(
                             "/xiaozhi/device/list",
-                            self.device_handler.handle_list,
+                        self.device_handler.handle_list,
+                        ),
+                        # 设备维护（20261202_device-info-align S-4.1~S-4.3）
+                        web.get(
+                            "/xiaozhi/device/firmware",
+                        self.device_maintenance_handler.handle_firmware,
+                        ),
+                        web.options(
+                            "/xiaozhi/device/firmware",
+                        self.device_maintenance_handler.handle_options,
+                        ),
+                        web.post(
+                            "/xiaozhi/device/upgrade",
+                        self.device_maintenance_handler.handle_upgrade,
+                        ),
+                        web.options(
+                            "/xiaozhi/device/upgrade",
+                        self.device_maintenance_handler.handle_options,
+                        ),
+                        web.post(
+                            "/xiaozhi/device/factory-reset",
+                        self.device_maintenance_handler.handle_factory_reset,
+                        ),
+                        web.options(
+                            "/xiaozhi/device/factory-reset",
+                        self.device_maintenance_handler.handle_options,
                         ),
                         web.options(
                             "/xiaozhi/device/list",

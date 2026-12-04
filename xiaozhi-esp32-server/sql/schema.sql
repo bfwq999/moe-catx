@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS t_devices (
                                                -- 设备时区偏移（分钟，东为正；480=UTC+8；20261114_device-timezone）
     role_id           INTEGER       NULL,                   -- 绑定的小智角色（data/roles.json 稳定 id；NULL=未选角色；文件模式 D-CHA-03）
     wake_word         VARCHAR(64)   NULL,                   -- 唤醒词（所选 esp-sr WakeNet 模型名，取值=服务端固化清单；NULL=默认你好小智；OTA 恒携带 + WS 热更新下发；20261118_wakenet-switch DM-CHA-07，原 bot_name 列删除）
+    model             VARCHAR(64)   NULL,                   -- 设备型号（OTA POST 覆盖更新；20261202_device-info-align DM-1）
+    firmware_version  VARCHAR(64)   NULL,                   -- 设备上报固件版本（OTA POST 覆盖更新；同上）
     created_at        DATETIME      DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME      DEFAULT CURRENT_TIMESTAMP
 );

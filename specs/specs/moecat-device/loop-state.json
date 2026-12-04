@@ -2,7 +2,7 @@
   "feature": "moecat-device",
   "component_path": "specs/specs/moecat-device",
   "subproject": "xiaozhi-esp32-mobile",
-  "status": "implement_done",
+  "status": "implement_delivered（20261202-device-info-align-03：实现完成、自检通过，待交付闸门）",
   "currentStep": "IMPLEMENT_DELIVERED",
   "specState": {
     "specPath": "specify/spec.md",
@@ -11,38 +11,41 @@
     "reviewPath": "review/review.md",
     "loopRound": "20261202_device-info-align",
     "designReady": true,
-    "note": "F-10 + AC-42~48 + P-8 已实现交付；T25~T30 全勾；实现期调整：文案键 info.bluetooth→info.btname（IP-8 蓝牙禁词红线避让，红线不豁免）"
+    "note": "第二轮（batchId 20261202_device-info-align-03）SPEC 落盘：F-10 第二版 + F-11/F-12 + AC-49~55 + F-4/AC-11 废止 + server 份 S-4 三接口契约 + DM-CHA-01 迁移 + IT-20；CHK-1 用户裁定推送帧（moecat-app 机制层旁路登记）；CHK-A1~A4 待裁定（跨组件 CHK/DEC 分落在 ota / device-reset / moecat-app 确认区）；第一轮（batchId-02）已实现待合并"
   },
   "pendingSteps": [
-    "③ IMPLEMENT 阶段 A 拆任务（充电文本仅状态词、无容量）",
-    "阶段 B 编码 + AC 单测 + IT-19",
-    "阶段 C 完工归档 + 自动合并主干 + ④代码审核 + ⑤用户验收"
+    "交付闸门：spec tasks 勾选回填 / changes.md 状态刷新；未合并主干"
   ],
   "pendingChangeIds": [
-    "F-CHA-08",
-    "D-CHA-08",
-    "UI-CHA-07",
-    "TC-CHA-07"
+    "F-CHA-09",
+    "UI-CHA-08",
+    "API-CHA-09",
+    "DM-CHA-01",
+    "TC-CHA-08"
   ],
-  "changeSeq": 8,
+  "changeSeq": 9,
   "codeLocation": {
     "state": "worktree",
     "worktreePath": "/home/leiyf/esp/xiaozhi-esp32-device-info",
     "branch": "xiaozhi-esp32-device-info",
-    "note": "沿用本需求 worktree（基线 master 4fe19ad0）；旧 moecat-ai worktree 已不存在"
+    "note": "沿用本需求 worktree（基线 master 4fe19ad0）；第二轮 SPEC 与实现增量均在该 worktree"
   },
   "openBatch": null,
   "frozenBatch": {
-    "batchId": "20261202_device-info-align-02",
+    "batchId": "20261202_device-info-align-03",
     "lifecycle": "frozen",
-    "startedAt": "2026-12-02",
-    "frozenAt": "2026-12-02",
-    "members": ["F-CHA-08"],
-    "designMembers": ["D-CHA-08", "UI-CHA-07", "TC-CHA-07"]
+    "startedAt": "2026-12-03",
+    "members": [
+      "F-CHA-09"
+    ],
+    "designMembers": [
+      "UI-CHA-08",
+      "API-CHA-09"
+    ],
+    "rationale": "7a 全按推荐裁定、7b 回流闭环、7c 用户显式授权进实现；不再二次确认"
   },
   "lastVerify": {
-    "round": "20261202 IMPLEMENT 阶段 C 完工自检",
-    "result": "PASS（DeviceDetail.test 27/27 绿；IT-19 6/6 绿；全量相关回归与基线一致——仅 2 个历史遗留失败套件 header-shell/OfflineForm 与本需求无关；tsc 零新增错误；pnpm web:build 通过；IP-8 静态扫描红线恢复全绿）",
-    "note": "变更桥 pendingChangeIds 四项均已实现转 done；待交付闸门合并主干 + ④代码审核 + ⑤用户验收"
+    "round": "20261203 ③ IMPLEMENT 阶段 C 自检",
+    "result": "mobile jest: DeviceDetail 27/27、IT-19 6/6、IT-20 6/6、push_ota 4/4；server pytest: 10/10；固件生产构建通过、QEMU 测试构建通过、host 纯逻辑 2/2 绿"
   }
 }

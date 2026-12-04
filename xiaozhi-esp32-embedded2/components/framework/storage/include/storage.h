@@ -27,6 +27,10 @@ public:
     // littlefs 挂载失败仅记日志、不阻断（降级）。
     static esp_err_t Init();
 
+    // 恢复出厂（20261202_device-info-align，device-reset）：格式化 littlefs 分区并重新挂载。
+    // 只清用户数据分区 "assets"，不触碰 OTA / 系统分区；失败返回错误码，由调用方回报 failed。
+    static esp_err_t Format();
+
     // 取后端实例（进程内唯一）。须在 Init() 之后使用。
     static NvsBackend& nvs();
     static FileBackend& file();

@@ -269,3 +269,11 @@
 - 2026-11-08 [用户纠偏→实现] **未登录抑制推送通道（消除 vite ws proxy error 刷屏根因）**：用户实见「启动/访问首页 vite ws proxy error 刷屏」根因——生产装配期未登录即 `installChannel('net')`→`push.start()`，而 `push.ts` 用创建时闭包快照 `authToken`、未登录空 token 时仍建连但不发卡，后端 fail-closed 关连、退避重连循环刷屏。修复：① `push.ts` 改为动态 `getAuthToken()` 读取、token 空时不建连（fail-closed 源头消除）、`connect` 加重入保护；② `comm.ts` 暴露 `startPush()/stopPush()`；③ `auth/index.ts` 新增 `syncPushChannel()` 在 `signIn` 成功 / 水合恢复登录态后 `startPush()`、`signOut` 后 `stopPush()`（方案B，登录后自动建连、未登录/退登后停止，并覆盖水合恢复边界）。测试同步：`__tests__/moecat/push.test.ts` 改为 mock `getAuthToken`、新增「未登录不建连」「登录后动态建连」用例；`MoeCatAuthWsIT` 用例② 升级为「未登录不建连」；`MoeCatChannelSwapIT`（IP-5④）与 `MoeCatSleepRealChannelIT`（AC-1）补登录态前提以验证「登录态下 net 通道建连」。全量回归（stash 双重验证）确认：除 pre-existing 的 `nav.test`/`MoeCatNavIT`/`DeviceApiIT`（导航/设备逻辑 + 异步泄漏，与本次无关）外无新增失败。本次只动运行时与测试，未改 spec 判据；建议回流 `spec.md` 新增 INV「未登录不建立推送通道」。
 
 - 2026-11-14 [用户裁定→设计] **旧入口物理删除收口（`TC-CHA-16`，不立需求台账，用户直接拍板）**：矩阵 IP-6 单元与目的改「旧入口擦除守卫（node:fs）」；IP-6 五要素改写——断言⑥改「旧入口专属文案回流哨兵集合命中 0」、断言⑦由「旧文件全部存在（AC-25 保留口径）」翻转为「旧入口文件全部不存在（AC-25 擦除口径）」；`MoeCatEntryIT` 同步改写（⑦ 断言 `existsSync` 全为 false，覆盖 11 旧屏 + `NekoAvatar` + `src/services/` 两文件 + `src/theme.ts` + 5 个旧测试文件）。（受影响 AC-24, AC-25, AC-26）
+
+## 20261202_device-info-align 第二轮增量：OTA/维护状态推送帧（batchId 20261202_device-info-align-03，7a 通过）
+
+- 集成点：服务端转发推送帧（`n="ota"`，载荷含 device_id/kind/status）→ 机制层推送事件登记校验 → `device` 分区 `upgrade` 字段组合并写入 → 页面经分区订阅感知（消费方 `moecat-device` IT-20）。
+- 断言：登记的 `ota` 事件帧校验通过并写入分区、`device_id` 与分区当前设备不一致整帧丢弃（归属过滤）、未登记帧名整帧丢弃、载荷缺字段不出分区写入——断言 ≥4 条（jest，机制层真装配）。
+- 为什么单元测试抓不到：推送帧解码→登记校验→分区写入横跨 comm 与 launch/store 真实装配链。
+- 装配同构声明：推送帧经真实 `comm/push` 解码路径注入，不走测试专用旁路。
+- 变更记录：`20261202_device-info-align/TC-CHA-02（本组件）`｜状态 `pending-sync`｜对端同步：本组件 `xiaozhi-esp32-mobile-api.md` 第二轮增量节、`checklists.md` 分节；跨组件 `moecat-device`（F-CHA-09）、`ota`（F-CHA-01）、`device-reset`（F-CHA-01）。

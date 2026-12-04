@@ -61,6 +61,12 @@
 - 裁定回写：`20261202_device-info-align/TC-CHA-06`｜状态 `done`｜7a 全按推荐：DEC-1 分区只读零新帧、CHK-3 两入口本期不做断言（AC-45/AC-46）确认，IT-19 六组断言口径维持。
 - 用户纠偏回写：`20261202_device-info-align/TC-CHA-07`｜状态 `done`｜batchId `20261202_device-info-align-02`｜用户「CHK-5 不显示充电文本容量」——IT-19 断言①充电文本改为仅状态词、加无容量字样断言。
 
+### IP-20 设备维护交互链路（20261202 第二轮：立即升级 / 恢复出厂 ↔ 本组件 server 份 S-4 三接口 ↔ 机制层 `ota` 推送帧 ↔ `device` 分区 `upgrade` 字段组）
+
+- 链路：详情屏按钮编排 ↔ `triggerDeviceUpgrade`/`factoryResetDevice`/`getDeviceFirmware` 三封装 ↔ 服务端契约（本组件 server 份 S-4.1~S-4.3；固件帧契约 `ota` embedded2-api §5 / `device-reset` C-1 对账）↔ 机制层推送帧落分区（`moecat-app` 机制层增量）↔ 按钮态与文案呈现。
+- 承接：IT-20（新增，20261202 第二轮，待实现）；跨组件对账——`ota` IP-20/IT-20 验固件执行与帧序列、`device-reset` IP-1/IT-1 验清空重启编排、`moecat-app` 验帧→分区登记、本组件验 App 侧调用序列与状态呈现，两侧断言不重复。
+- 缺口状态：0（新增 IT-20 承接）。
+
 ## 集成测试（IT-n）
 
 ### IT-19 `DeviceInfoDisplayIT`（jest，移动端 sim 真装配）——测试类 `__tests__/it/DeviceInfoDisplayIT.test.tsx`（20261202 实现回填，6 用例全绿）
@@ -146,6 +152,14 @@
 - 为什么单元测试抓不到：「选中即保存」的单字段调用序列、角色屏内绑定与返回时序、跨屏镜像刷新回显跨真实导航接续，桩层验不出。
 - 装配同构声明：真渲染两屏 + 真实 store + sim 回环应答按统一响应体建模。
 
+### IT-20 `DeviceMaintenanceIT`（jest，移动端 sim 真装配）——测试类 `__tests__/it/DeviceMaintenanceIT.test.tsx`（20261202 第二轮新增，待实现）
+
+- 链路：详情屏维护交互编排 ↔ 三封装 ↔ sim 通道回环（S-4.1~S-4.3 应答样本按统一响应体登记）↔ sim 注入 `ota` 推送帧序列（机制层登记→分区写入真实装配）↔ 按钮态/文案/确认弹层呈现。
+- 真实依赖：真实机制层装配（推送帧登记校验→`device` 分区 `upgrade` 字段组写入）+ 真实页面编排；仅服务端与设备为 sim 样本。
+- 断言：①升级受理→进行态→success 推送→成功提示+标题刷新；②failed 推送→失败提示+按钮回弹；③触发失败五样本（offline/no_response/in_progress/rejected/网络）→回弹+就地提示+零进行态；④无新版禁用态+零调用；⑤恢复出厂确认弹层→确认恰一次调用→受理提示；取消零请求；reset_failed 推送→就地提示；⑥Wi-Fi「更换」零请求+占位提示；⑦渲染树断言（蓝牙名称行/卡头/硬件卡节点数 0）——断言 ≥15 条。
+- 为什么单元测试抓不到：跨「页面编排↔api 封装↔机制层分区推送↔呈现」四单元的真实装配链，单测桩掉机制层后推送帧落分区与按钮态联动不可见。
+- 装配同构声明：sim 通道以生产同构装配（推送帧走真实登记校验与分区写入路径），仅网络与设备为样本。
+
 ## 单元测试（AC 派生，按 AC 号就地）
 
 - 入口分发、注册校验、注册调用、切换、解绑、错误语义、硬件展示各 AC 在 `DeviceApi.test.ts` / `DeviceNav.test.tsx` / `DeviceDetail.test.tsx` 内以 `AC<n>_` 前缀命名，可在仓库内 `grep` 定位。
@@ -155,6 +169,8 @@
 - 20261108_device-rebind 增量：AC-13/AC-14 服务端 pytest（IT-4 服务端侧）；AC-15/AC-16 移动端单测在 `DeviceRegister.test.tsx` 增补（`AC15_`/`AC16_` 前缀：弹框出现与否 / 取消零请求 / force 重发序列）。
 
 ## 变更记录
+
+- `TC-CHA-08`｜状态 `done`｜batchId `20261202_device-info-align-03`｜需求 `20261202_device-info-align` 第二轮（2026-12-03）｜变更项：新增 IP-20（设备维护交互链路）与 IT-20 `DeviceMaintenanceIT`（≥15 条断言，待实现回填）｜原因：F-CHA-09 第二轮（F-11/F-12 新交互 + 推送帧驱动口径，切分后契约归本组件 server 份 S-4）｜对端同步：`spec.md`（F-CHA-09）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-08）、`xiaozhi-esp32-server-api.md`（API-CHA-09 / S-4）；跨组件 `ota`（IP-20/IT-20）、`device-reset`（IP-1/IT-1）、`moecat-app`（机制层帧→分区 IT）。
 
 - `TC-CHA-04`｜状态 `done`｜batchId `20261119_inline-edit-01`｜需求 `20261119_inline-edit`（2026-11-19）｜变更项：IT-8 由 `DeviceEditIT` 改写为 `DeviceInlineEditIT`（承接方 F-8 编辑页 → F-9 详情屏行级编辑；原 AC-26/27/28 用例随 F-8 废止删除，新用例覆盖 AC-33/34/35；测试类文件 `DeviceEditIT.test.tsx` 删除、新建 `DeviceInlineEditIT.test.tsx`）；IP-8 标题口径注记（编辑页角色草稿链路废止，注册屏角色草稿链路保留）｜原因：F-CHA-05（「编辑设备」按钮与编辑页废止、行级编辑取代，单字段立即保存引入新调用序列耦合点）｜对端同步：`spec.md`（F-CHA-05）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-04）、`data-model.md`（DM-CHA-04）、`loop-state.json`。
 - `TC-CHA-02`｜状态 `done`｜需求 `20261117_device-switch-page`（2026-11-17）｜变更项：新增 IP-7（切换页开关链路）/ IP-8（注册/编辑角色草稿链路）、IT-6 `DeviceSwitchPageIT` / IT-7 `DeviceRegisterRoleIT` / IT-8 `DeviceEditIT`（测试类落点待 IMPLEMENT 阶段 B 实落回填）、IT-5 装配入口屏改 `DeviceSwitchScreen` 注记｜原因：F-7/F-8 新页面 + 注册成功流改版引入新跨单元耦合点（切换页编排 ↔ set-default ↔ 镜像重排；两屏角色草稿 ↔ RoleSelect 暂存 ↔ bindRole 编排）；跨组件对账 `xiaozhi-service` IP-17（其验屏交互与 api 封装、本组件验编排链与调用序列）｜对端同步：`spec.md`（F-CHA-01）、`design.md`（D-CHA-04）、`data-model.md`（DM-CHA-02）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-02）、`checklist.md` 本需求分节。

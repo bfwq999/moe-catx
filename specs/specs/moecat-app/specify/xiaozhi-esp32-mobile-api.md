@@ -1,5 +1,15 @@
 # 接口设计：xiaozhi-esp32-mobile — moecat-app 机制契约
 
+## 20261202_device-info-align 第二轮增量 · OTA/维护状态推送帧（旁路登记，API-CHA 增量）
+
+> batchId `20261202_device-info-align-03`。用户 2026-12-03 裁定（CHK-1）：升级/维护过程反馈走**服务端主动推送 App WS 帧**（不做 App 轮询）。本增量只扩机制层推送帧登记面，零业务语义。
+
+- **新推送事件**：推送帧 `n = "ota"`（沿用 `PushFrame {t:'evt', n, s, d}` 形状，data-model §3.1 不变）；载荷 `d = {device_id: string, kind: 'upgrade' | 'factory_reset', status: 'triggered' | 'downloading' | 'verifying' | 'writing' | 'rebooting' | 'success' | 'failed' | 'no_update' | 'reset_accepted' | 'reset_failed', stage?: string, progress?: number, reason?: string}`——载荷形状登记进 data-model §3.1 帧形状清单（增量行，实现期以登记表为准）。
+- **登记与消费**：机制层推送事件登记表新增 `ota` 行（登记校验既有口径，未登记整帧丢弃）；校验通过后合并写入 `device` 分区新增字段组 `upgrade`（`{kind, status, stage?, progress?, reason?, ts}`）——**仅当 `d.device_id` 与分区当前设备一致才接纳**，否则整帧丢弃（沿用归属过滤既有口径，`20261111` 增量同款）；消费方为 `moecat-device` F-11/F-12（只读，页面零帧感知不变——页面经分区订阅感知，AC-36 口径不变）。
+- **来源链路**：设备上行 `ota_progress`/`ota_result`/`factory_reset_result` 帧（契约归 `ota` embedded2-api §5 / `device-reset` embedded2-api C-1）→ 服务端转发到绑定用户的 App 连接（转发语义归 `moecat-device` server 份 S-5/S-6 副作用）。
+- **对端同步**：`moecat-device`（F-CHA-09 / UI-CHA-08）、`ota`（F-CHA-01）、`device-reset`（F-CHA-01）、`integration-test.md` 增量 IT（机制层帧→分区写入断言）。
+- **变更记录**：`20261202_device-info-align/API-CHA-02（本组件）`｜状态 `done`｜7a 全按推荐裁定通过，帧名/字段集已冻结。
+
 ## 20261111_device-switch-online 增量 · 模块契约附录：`device` 分区归属判定
 
 - **写入点唯一**：`comm` 的帧处理函数在 `store.write('device', frame.d)` 之前增加归属判定（`state` 事件专用），其余事件名与帧监听器派发顺序不变；分区注册、逐字段增量合并机制零改动。

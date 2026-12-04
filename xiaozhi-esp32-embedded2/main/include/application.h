@@ -13,6 +13,7 @@
 #include "app_net_state.h"        // app::NetStateMachine（网络轴 / 云端会话，REQ-24）
 #include "app_state_machine.h"    // app::AppStateMachine（应用主轴状态机，REQ-33①）
 #include "app_events.h"           // kAppEventBase / AppEventId（应用域出口事件，REQ-41①）
+#include "reset_service.h"  // 20261202_device-info-align 第二轮（恢复出厂）
 #include "ota_service.h"           // app::OtaService（ota 流程：网络就绪后取 ws 配置并启动 WS）
 #include "ws_service.h"        // framework::WebSocketService（websocket2 框架级能力，REQ-9）
 #include "app_manager.h"       // app::AppManager（应用生命周期管理器，app-manager）
@@ -233,7 +234,9 @@ private:
     app::NetStateMachine net_sm_{ctx_};  // 网络轴状态机（REQ-24 / REQ-28⑤）
     // 配网服务已上提为**框架能力**（wifi-provisioning REQ-11 / REQ-47）：由 framework::App
     // 默认装配持有并启动（经基类 protected 取用点 Provision() 可达），本类不再声明成员。
-    OtaService ota_svc_{};                // OTA / 云端配置服务：网络就绪后取 ws 配置并启动 WS
+    OtaService ota_svc_{};
+    ResetService reset_svc_{};  // 20261202_device-info-align 第二轮（恢复出厂）
+    // OTA / 云端配置服务：网络就绪后取 ws 配置并启动 WS
     AppManager app_manager_;              // 应用管理器：维护 current/previous 句柄，统一编排生命周期（app-manager）
     clock::ClockApp clock_app_;           // 星期表盘（clock-theme，每日底图 + 时间日期 + 动态层）
     XiaozhiApp xiaozhi_app_;              // 小智应用（app-manager 适配，合并原 XiaozhiService）

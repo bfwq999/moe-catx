@@ -213,9 +213,20 @@ const enTexts: Record<MoeCatTextKey, string> = {
   'device.detail.ota.title': 'Firmware v{{version}}',
   'device.detail.ota.desc': 'Release notes appear once the device is connected',
   'device.detail.ota.notice': 'Upgrade takes about 2 minutes, keep the device powered',
-  'device.detail.info.btname': 'BT name', // 译文避让 IP-8 静态扫描蓝牙禁词（红线不豁免）
   'device.detail.info.wifi': 'Wi-Fi network',
   'device.detail.devmode': 'Developer mode',
+  'device.detail.ota.upgrade': 'Upgrade now',
+  'device.detail.ota.upgrading': 'Upgrading…',
+  'device.detail.ota.fail': 'Upgrade failed, please retry',
+  'device.detail.ota.success': 'Firmware upgraded successfully',
+  'device.detail.ota.new_version': 'New version v{{version}} available',
+  'device.detail.ota.current_version': 'Current version v{{version}}',
+  'device.detail.factory_reset': 'Factory reset',
+  'device.detail.factory_reset_title': 'Factory reset',
+  'device.detail.factory_reset_message': 'All device settings (including Wi-Fi and account binding) will be cleared. The device will restart and enter provisioning mode.',
+  'device.detail.factory_reset_ok': 'Reset now',
+  'device.detail.factory_reset_issued': 'Issued, the device will restart',
+  'device.detail.wifi.change_todo': 'Coming soon',
   'device.detail.unknown': 'Unknown',
 
   // —— role.* domain (20261115_xiaozhi-role, role select screen/gender/age tier; mobile-ui §4.2) ——

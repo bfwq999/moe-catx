@@ -136,6 +136,25 @@
 
 - 本期无需新增图片资源（注册 / 详情界面纯文本 + 令牌样式）；临时设备选择器复用卡片样式与令牌，不新增资源。如需图标按 `assets/registry.entries.ts` 登记占位口径增补（升级条件）。
 
+## 20261202_device-info-align 第二轮增量（DM-CHA-01，7a 全按推荐裁定通过）
+
+### DM-1 `t_devices` 扩展（版本查询数据源，扩展既有表、零新建表）
+
+| 字段 | 编号 | 类型 | 可空 | 说明 |
+| --- | --- | --- | --- | --- |
+| model | DM-1.F-1 | TEXT | 是 | 设备型号，设备 OTA POST 时按 device_id 覆盖更新（回退 body `board.type`，解析复用 ota_handler 既有逻辑） |
+| firmware_version | DM-1.F-2 | TEXT | 是 | 设备上报固件版本，OTA POST 时覆盖更新 |
+
+- 迁移文件：`sql/migrations/V<创建时间戳>__add_devices_model_firmware_version.sql`（SQLite 方言 `ALTER TABLE t_devices ADD COLUMN ...` ×2，前向-only）；`sql/schema.sql` 快照同步；运行时事实源 `core/user/models.py` `Device` 增两列。禁止 Python 内手工 DDL / `create_all`。
+- 升级过程状态**不落库**（瞬态内存态 + 推送帧旁路，CHK-1 用户裁定推送）。
+
+### 文案键集增量（第一轮键补登记 + 第二轮新键）
+
+- 第一轮补登记（`device.detail.*`，zh/en）：`device.detail.battery.unknown`、`device.detail.charging`、`device.detail.not_charging`、`device.detail.ota.title`、`device.detail.ota.desc`、`device.detail.ota.notice`、`device.detail.info.name`、`device.detail.info.wifi`、`device.detail.info.model`、`device.detail.info.firmware`、`device.detail.info.id`、`device.detail.devmode`、`device.detail.unknown`（`device.detail.info.btname` 随第二轮删蓝牙名称行退役）。
+- 第二轮新增：`device.detail.ota.upgrade`、`device.detail.ota.upgrading`、`device.detail.ota.fail`、`device.detail.ota.success`、`device.detail.factory_reset`、`device.detail.factory_reset_title`、`device.detail.factory_reset_message`、`device.detail.factory_reset_ok`、`device.detail.factory_reset_issued`、`device.detail.wifi.change_todo`。
+- 实现期以本节为键集唯一登记处补录 zh/en 两译文，零文案字面量（AC-48 口径）。
+- **变更记录**：`20261202_device-info-align/DM-CHA-01`｜状态 `done`｜batchId `20261202_device-info-align-03`｜t_devices 两列迁移 + 文案键集增量登记。
+
 ## 变更记录
 
 - `DM-CHA-01`｜状态 `done`｜需求 `20261108_device-rebind`（2026-11-08）｜变更项：CHK-1/CHK-2/DEC-1/DEC-2 已裁定（均采纳推荐）｜§文案键集新增 `device.register.rebind_title` / `rebind_message` / `rebind_ok` / `rebind_cancel` 四键｜**数据模型零变更**：`t_devices` 表/字段/索引零改动、无迁移；`force` 为 `bind` 请求体可选参数（契约参数，非存储字段）；重绑弹层为临时 Alert（不新增分区、不持久化选中态）｜对端同步：`spec.md`（F-CHA-03）、`design.md`（D-CHA-01）、`xiaozhi-esp32-server-api.md`（API-CHA-01）、`xiaozhi-esp32-mobile-ui.md`（UI-CHA-01）、`integration-test.md`（TC-CHA-01）。
